@@ -27,6 +27,8 @@ tags:
     \ ever asked."
 - name: Reports
   description: "Submit and browse incident reports (public, anonymous)"
+- name: Areas
+  description: Administrative areas (public)
 - name: Taxonomy
   description: Incident categories (public)
 - name: Me
@@ -73,7 +75,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/FeatureCollection"
     post:
@@ -106,19 +108,19 @@ paths:
         "201":
           description: Created
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ReportCreatedResponse"
         "400":
           description: Validation error (problem+json)
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ReportCreatedResponse"
         "429":
           description: Too many reports from this device or network
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ReportCreatedResponse"
   /api/v1/me/recovery/email:
@@ -168,13 +170,13 @@ paths:
         "400":
           description: Wrong or expired code
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/MeResponse"
         "409":
           description: Address already used by another account
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/MeResponse"
       security:
@@ -189,7 +191,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/RecoveryCodeResponse"
       security:
@@ -212,7 +214,7 @@ paths:
         "401":
           description: "Unknown, expired or already used refresh token"
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
   /api/v1/auth/recover:
@@ -233,7 +235,7 @@ paths:
         "400":
           description: Wrong or expired code
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/AuthSession"
   /api/v1/auth/recover/email:
@@ -287,19 +289,19 @@ paths:
         "401":
           description: Challenge expired/unknown or bad signature
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/AuthSession"
         "409":
           description: This key is already registered
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/AuthSession"
         "201":
           description: Created
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/AuthSession"
   /api/v1/auth/device/login:
@@ -318,7 +320,7 @@ paths:
         "401":
           description: "Unknown or revoked device, expired challenge or bad signature"
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
   /api/v1/auth/challenge:
@@ -331,7 +333,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ChallengeResponse"
   /api/v1/me:
@@ -345,7 +347,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/MeResponse"
       security:
@@ -385,7 +387,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/MeResponse"
       security:
@@ -422,7 +424,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/LookupResponse"
   /api/v1/reports/{id}:
@@ -442,7 +444,7 @@ paths:
         "404":
           description: Unknown or not published
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ReportCardDto"
   /api/v1/reports/heatmap:
@@ -485,7 +487,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/HeatmapResponse"
   /api/v1/me/reports:
@@ -513,7 +515,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/OwnReportPage"
       security:
@@ -528,7 +530,7 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/DeviceList"
       security:
@@ -544,11 +546,39 @@ paths:
         "200":
           description: OK
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/IncidentTypeDto"
+  /api/v1/areas:
+    get:
+      tags:
+      - Areas
+      summary: List administrative areas of one level
+      description: Named in the `Accept-Language` language and sorted by that name.
+        Only `GOVERNORATE` is loaded today.
+      operationId: list_2
+      parameters:
+      - name: level
+        in: query
+        description: Area level
+        required: false
+        schema:
+          type: string
+          default: GOVERNORATE
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AreaDto"
   /api/v1/me/reports/{id}:
     delete:
       tags:

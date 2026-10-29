@@ -1,0 +1,256 @@
+{
+  "app": { "name": "Taxistes" },
+  "nav": {
+    "skip": "Aller au contenu",
+    "label": "Navigation principale",
+    "map": "Carte",
+    "taxi": "Chercher un taxi",
+    "report": "Signaler",
+    "account": "Compte",
+    "myAccount": "Mon compte",
+    "language": "Langue",
+    "about": "Confidentialité et à propos"
+  },
+  "footer": {
+    "tagline": "Signalements anonymes, sans pub ni traceur.",
+    "osm": "Données cartographiques"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "optional": "facultatif",
+    "cancel": "Annuler",
+    "done": "Terminé",
+    "copy": "Copier",
+    "copied": "Copié",
+    "backToMap": "Retour à la carte"
+  },
+  "errors": {
+    "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+    "server": "Le service est momentanément indisponible. Réessayez dans quelques minutes.",
+    "unexpected": "Une erreur inattendue s'est produite.",
+    "rateLimited": "Trop de demandes depuis cet appareil ou ce réseau. Réessayez dans une heure.",
+    "mapLoad": "Impossible de charger les signalements de cette zone."
+  },
+  "map": {
+    "label": "Carte des signalements",
+    "title": "Où les problèmes de taxi se produisent",
+    "subtitle": "Chaque point est un signalement anonyme, placé à environ 100 m près.",
+    "reportCta": "Signaler un incident",
+    "mode": "Affichage",
+    "points": "Points",
+    "heatmap": "Densité",
+    "period": "Période",
+    "periods": { "week": "7 derniers jours", "month": "30 derniers jours", "year": "12 derniers mois", "all": "Depuis le début" },
+    "types": "Types",
+    "allTypes": "Tous les types",
+    "count": "{{count}} signalement(s) dans cette zone",
+    "countTruncated": "Plus de {{count}} signalements : zoomez pour tout voir",
+    "legend": "Légende",
+    "severity": "Gravité",
+    "openReport": "Voir le signalement"
+  },
+  "taxi": {
+    "title": "Chercher un taxi",
+    "lead": "Consultez les signalements publiés pour un véhicule. Aucune information sur le chauffeur ni sur les personnes qui ont signalé.",
+    "searchBy": "Rechercher par",
+    "byPlate": "Plaque",
+    "byNumber": "Numéro de taxi",
+    "plate": "Plaque d'immatriculation",
+    "platePlaceholder": "123 TU 4567",
+    "plateHint": "Chiffres arabes ou latins, « TU » ou « تونس », avec ou sans espaces.",
+    "number": "Numéro du taxi",
+    "numberPlaceholder": "ex. 42",
+    "numberShort": "N° {{number}}",
+    "governorate": "Gouvernorat",
+    "anyGovernorate": "Tous les gouvernorats",
+    "search": "Rechercher",
+    "reports": "signalement(s)",
+    "period": "Du {{first}} au {{last}}",
+    "noReports": {
+      "title": "Pas assez de signalements",
+      "body": "Aucun signalement publié pour ce taxi, ou pas encore assez pour l'afficher."
+    },
+    "disclaimer": "Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne."
+  },
+  "report": {
+    "title": "Signaler un incident",
+    "lead": "Pas besoin de compte. Seul le type d'incident est obligatoire.",
+    "type": { "title": "Que s'est-il passé ?", "required": "Choisissez un type d'incident." },
+    "taxi": {
+      "title": "Quel taxi ?",
+      "hint": "Facultatif. La plaque ou le numéro permettent de regrouper les signalements d'un même véhicule."
+    },
+    "when": "Date et heure",
+    "whenInvalid": "Indiquez une date qui n'est pas dans le futur.",
+    "where": {
+      "title": "Quand et où ?",
+      "place": "Lieu",
+      "hint": "Touchez la carte pour placer un repère, ou utilisez votre position. Facultatif.",
+      "mapLabel": "Carte pour placer le lieu de l'incident",
+      "useMyPosition": "Ma position",
+      "removePin": "Retirer le repère",
+      "tapHint": "Aucun lieu choisi",
+      "geoDenied": "Accès à la position refusé. Placez le repère à la main.",
+      "geoUnavailable": "Position indisponible. Placez le repère à la main.",
+      "precision": "Précision enregistrée",
+      "approximate": "Environ 100 m",
+      "exact": "Exacte",
+      "approximateHint": "Seule une case d'environ 100 m est enregistrée. Le point exact n'est jamais conservé.",
+      "exactHint": "Le point exact est gardé pour les modérateurs. La carte publique n'affiche qu'environ 100 m près.",
+      "governorate": "Gouvernorat",
+      "unknownPlace": "Je ne sais pas / je préfère ne pas dire"
+    },
+    "details": {
+      "title": "Détails",
+      "label": "Description",
+      "hint": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone.",
+      "required": "Décrivez l'incident quand vous choisissez « Autre »."
+    },
+    "submit": {
+      "anonymous": "Envoyé anonymement. Créez un compte si vous voulez pouvoir le retrouver ou le retirer.",
+      "linked": "Ce signalement sera lié à votre pseudonyme, pour que vous puissiez le retrouver ou le retirer. Il reste anonyme pour les autres.",
+      "fix": "Corrigez les champs en rouge.",
+      "send": "Envoyer le signalement",
+      "sending": "Envoi…"
+    },
+    "done": {
+      "title": "Merci pour votre signalement",
+      "published": "Il apparaît déjà sur la carte, à environ 100 m près.",
+      "pending": "Il sera visible après vérification par un modérateur.",
+      "governorate": "Gouvernorat : {{name}}",
+      "linked": "Vous le retrouverez dans « Mon compte ».",
+      "anonymous": "Il n'est lié à aucun compte.",
+      "toMap": "Voir la carte",
+      "another": "Nouveau signalement",
+      "myReports": "Mes signalements"
+    }
+  },
+  "card": {
+    "severity": "Gravité {{level}} sur 5",
+    "when": "Date",
+    "where": "Gouvernorat",
+    "unknownPlace": "Non précisé",
+    "precision": "Précision",
+    "privacy": "Le texte libre, l'identité de la personne qui signale et la position exacte ne sont jamais publiés."
+  },
+  "precision": {
+    "EXACT": "Exacte (visible des modérateurs seulement)",
+    "APPROX_100M": "Environ 100 m",
+    "AREA_ONLY": "Gouvernorat seulement",
+    "undefined": "Lieu non précisé",
+    "null": "Lieu non précisé"
+  },
+  "status": {
+    "PENDING": "En attente",
+    "PUBLISHED": "Publié",
+    "HIDDEN": "Masqué",
+    "REMOVED": "Supprimé",
+    "WITHDRAWN": "Retiré"
+  },
+  "platform": { "WEB": "Navigateur web", "IOS": "iPhone", "ANDROID": "Android" },
+  "account": {
+    "title": "Compte anonyme",
+    "lead": "Un compte est facultatif. Il sert seulement à retrouver et retirer vos propres signalements.",
+    "why": {
+      "title": "Comment ça marche",
+      "own": "Vos signalements sont liés à un pseudonyme tiré au hasard, jamais à votre identité.",
+      "noData": "Ni nom, ni téléphone, ni mot de passe.",
+      "key": "Ce navigateur crée une clé secrète qui ne le quitte jamais et qui prouve que c'est vous.",
+      "optional": "Vous recevrez un code de récupération pour retrouver le compte sur un autre appareil."
+    },
+    "create": "Créer un compte anonyme",
+    "recover": {
+      "open": "J'ai déjà un compte : le récupérer sur ce navigateur",
+      "hint": "Utilisez le code de récupération reçu à la création, ou l'adresse e-mail de récupération si vous en avez ajouté une.",
+      "with": "Récupérer avec",
+      "byCode": "Code de récupération",
+      "byEmail": "E-mail",
+      "code": "Code de récupération",
+      "email": "Adresse e-mail de récupération",
+      "sendCode": "Recevoir un code",
+      "emailSent": "Si cette adresse est liée à un compte, un code vient d'y être envoyé.",
+      "emailCode": "Code reçu par e-mail",
+      "submit": "Récupérer le compte",
+      "othersSignedOut": "Les autres appareils du compte seront déconnectés."
+    },
+    "signedInAs": "Votre pseudonyme",
+    "since": "Compte créé le {{date}}",
+    "newPseudonym": "Tirer un nouveau pseudonyme",
+    "reports": {
+      "title": "Mes signalements",
+      "empty": "Vous n'avez encore envoyé aucun signalement avec ce compte.",
+      "withdraw": "Retirer",
+      "withdrawConfirm": "Le retirer de la carte et des statistiques ?",
+      "more": "Afficher plus"
+    },
+    "recovery": {
+      "title": "Récupération du compte",
+      "lead": "Pour retrouver votre compte si vous perdez ce navigateur.",
+      "codeHeading": "Code de récupération",
+      "hasCode": "Un code de récupération est actif. Il n'est montré qu'une fois.",
+      "noCode": "Aucun code de récupération actif.",
+      "newCode": "Générer un nouveau code",
+      "codeTitle": "Votre code de récupération",
+      "codeBody": "Notez-le ou enregistrez-le en lieu sûr. Il ne sera plus jamais affiché, et c'est le seul moyen de retrouver ce compte sans e-mail.",
+      "saved": "J'ai enregistré ce code",
+      "emailHeading": "E-mail de récupération (facultatif)",
+      "emailLead": "Stocké chiffré et utilisé uniquement pour vous envoyer un code de récupération.",
+      "email": "Adresse e-mail",
+      "addEmail": "Recevoir un code de vérification",
+      "confirmEmail": "Vérifier",
+      "emailSet": "E-mail de récupération : {{email}}",
+      "removeEmail": "Supprimer l'e-mail",
+      "emailUnavailable": "La récupération par e-mail n'est pas disponible sur ce serveur.",
+      "emailSaved": "E-mail de récupération enregistré."
+    },
+    "devices": {
+      "title": "Appareils connectés",
+      "current": "Cet appareil",
+      "lastUsed": "Dernière utilisation : {{date}}",
+      "revoke": "Déconnecter"
+    },
+    "danger": {
+      "title": "Quitter",
+      "signOut": "Se déconnecter de ce navigateur",
+      "signOutBody": "La clé de ce navigateur sera révoquée et effacée. Pour revenir, il faudra votre code de récupération ou votre e-mail de récupération.",
+      "signOutConfirm": "Se déconnecter",
+      "erase": "Supprimer mon compte",
+      "eraseBody": "Pseudonyme, appareils et données de récupération seront supprimés. Vos signalements restent sur la carte sans aucun lien avec vous, sauf si vous les retirez aussi.",
+      "withdrawToo": "Retirer aussi tous mes signalements",
+      "eraseConfirm": "Supprimer définitivement"
+    },
+    "erased": "Votre compte a été supprimé."
+  },
+  "about": {
+    "title": "Confidentialité",
+    "lead": "Taxistes permet de signaler les abus de chauffeurs de taxi en Tunisie sans jamais révéler qui signale.",
+    "anonymous": {
+      "title": "Anonyme par défaut",
+      "body": "Signaler ne demande aucun compte. Le compte, facultatif, repose sur une clé d'appareil et un pseudonyme aléatoire : jamais de nom, de téléphone ni de mot de passe."
+    },
+    "location": {
+      "title": "Lieu minimisé",
+      "body": "Seul le point que vous confirmez est envoyé, jamais un trajet. La carte publique arrondit tout à environ 100 m. Le gouvernorat est calculé sur nos serveurs, sans service de géocodage externe."
+    },
+    "noTrackers": {
+      "title": "Aucun traceur",
+      "body": "Pas de statistiques d'audience ni de publicité. Pendant la phase de test, le fond de carte vient d'OpenFreeMap ; il sera hébergé par nos soins avant le lancement."
+    },
+    "vehicle": {
+      "title": "Un taxi est un véhicule",
+      "body": "Les fiches résument des signalements par plaque ou numéro. Elles ne montrent jamais le texte libre, ni la personne qui signale, ni le lieu exact."
+    },
+    "moderation": {
+      "title": "Modération",
+      "body": "Les descriptions ne sont lues que par les modérateurs. Les signalements abusifs peuvent être masqués ou supprimés."
+    },
+    "rights": {
+      "title": "Vos droits",
+      "body": "Vous pouvez retirer vos signalements ou supprimer votre compte à tout moment depuis « Mon compte ». L'adresse IP ne sert qu'à limiter les abus, sous forme d'empreinte renouvelée chaque jour."
+    },
+    "credits": {
+      "title": "Sources et licences",
+      "body": "Fond de carte © contributeurs OpenStreetMap (ODbL). Limites des gouvernorats : geoBoundaries (ODbL). Code sous licence AGPL-3.0."
+    }
+  }
+}

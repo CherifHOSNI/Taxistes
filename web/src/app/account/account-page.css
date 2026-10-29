@@ -1,0 +1,55 @@
+.bullets {
+  margin: 0 0 16px;
+  padding-inline-start: 20px;
+}
+
+.bullets li + li {
+  margin-block-start: 6px;
+}
+
+.recover {
+  margin-block-start: 16px;
+}
+
+.recover .segmented {
+  margin-block-end: 16px;
+}
+
+.nowrap {
+  flex-wrap: nowrap;
+}
+
+.profile h1 {
+  font-size: 1.8rem;
+}
+
+.spaced {
+  margin-block-start: 20px;
+}
+
+.devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.devices li {
+  padding-block: 10px;
+  border-block-end: 1px solid var(--border);
+}
+
+.devices li:last-child {
+  border-block-end: none;
+}
+
+.grow {
+  flex: 1;
+}
+
+.block {
+  display: block;
+}
+
+.danger .alert .row {
+  margin-block-start: 8px;
+}

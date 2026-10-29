@@ -1,5 +1,6 @@
 package tn.taxistes.geo;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 public interface AdminAreaRepository extends JpaRepository<AdminArea, UUID> {
 
 	Optional<AdminArea> findByCode(String code);
+
+	List<AdminArea> findByLevel(AdminAreaLevel level);
 
 	long countByLevelAndGeomIsNull(AdminAreaLevel level);
 

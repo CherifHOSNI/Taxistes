@@ -1,0 +1,256 @@
+{
+  "app": { "name": "Taxistes" },
+  "nav": {
+    "skip": "Skip to content",
+    "label": "Main navigation",
+    "map": "Map",
+    "taxi": "Look up a taxi",
+    "report": "Report",
+    "account": "Account",
+    "myAccount": "My account",
+    "language": "Language",
+    "about": "Privacy & about"
+  },
+  "footer": {
+    "tagline": "Anonymous reports, no ads, no trackers.",
+    "osm": "Map data"
+  },
+  "common": {
+    "loading": "Loading…",
+    "optional": "optional",
+    "cancel": "Cancel",
+    "done": "Done",
+    "copy": "Copy",
+    "copied": "Copied",
+    "backToMap": "Back to the map"
+  },
+  "errors": {
+    "offline": "No connection. Check your network and try again.",
+    "server": "The service is temporarily unavailable. Try again in a few minutes.",
+    "unexpected": "Something unexpected went wrong.",
+    "rateLimited": "Too many requests from this device or network. Try again in an hour.",
+    "mapLoad": "Couldn't load the reports for this area."
+  },
+  "map": {
+    "label": "Map of reports",
+    "title": "Where taxi problems happen",
+    "subtitle": "Each dot is an anonymous report, placed to within about 100 m.",
+    "reportCta": "Report an incident",
+    "mode": "Display",
+    "points": "Points",
+    "heatmap": "Density",
+    "period": "Period",
+    "periods": { "week": "Last 7 days", "month": "Last 30 days", "year": "Last 12 months", "all": "All time" },
+    "types": "Types",
+    "allTypes": "All types",
+    "count": "{{count}} report(s) in this area",
+    "countTruncated": "More than {{count}} reports: zoom in to see them all",
+    "legend": "Legend",
+    "severity": "Severity",
+    "openReport": "Open report"
+  },
+  "taxi": {
+    "title": "Look up a taxi",
+    "lead": "See the published reports for a vehicle. Nothing about the driver or about the people who reported.",
+    "searchBy": "Search by",
+    "byPlate": "Plate",
+    "byNumber": "Taxi number",
+    "plate": "Licence plate",
+    "platePlaceholder": "123 TU 4567",
+    "plateHint": "Arabic or Latin digits, “TU” or “تونس”, with or without spaces.",
+    "number": "Taxi number",
+    "numberPlaceholder": "e.g. 42",
+    "numberShort": "No. {{number}}",
+    "governorate": "Governorate",
+    "anyGovernorate": "All governorates",
+    "search": "Search",
+    "reports": "report(s)",
+    "period": "From {{first}} to {{last}}",
+    "noReports": {
+      "title": "Not enough reports",
+      "body": "No published reports for this taxi, or not enough yet to show."
+    },
+    "disclaimer": "These figures summarise passenger reports. They don't prove wrongdoing and don't identify anyone."
+  },
+  "report": {
+    "title": "Report an incident",
+    "lead": "No account needed. Only the incident type is required.",
+    "type": { "title": "What happened?", "required": "Choose an incident type." },
+    "taxi": {
+      "title": "Which taxi?",
+      "hint": "Optional. The plate or number groups reports about the same vehicle."
+    },
+    "when": "Date and time",
+    "whenInvalid": "Enter a date that isn't in the future.",
+    "where": {
+      "title": "When and where?",
+      "place": "Place",
+      "hint": "Tap the map to drop a pin, or use your position. Optional.",
+      "mapLabel": "Map to place the incident",
+      "useMyPosition": "My position",
+      "removePin": "Remove pin",
+      "tapHint": "No place chosen",
+      "geoDenied": "Location access denied. Place the pin by hand.",
+      "geoUnavailable": "Position unavailable. Place the pin by hand.",
+      "precision": "Stored precision",
+      "approximate": "About 100 m",
+      "exact": "Exact",
+      "approximateHint": "Only a cell of about 100 m is stored. The exact point is never kept.",
+      "exactHint": "The exact point is kept for moderators. The public map only shows it to within about 100 m.",
+      "governorate": "Governorate",
+      "unknownPlace": "I don't know / I'd rather not say"
+    },
+    "details": {
+      "title": "Details",
+      "label": "Description",
+      "hint": "Never published: only moderators read it. Don't write names or phone numbers.",
+      "required": "Describe the incident when you choose “Other”."
+    },
+    "submit": {
+      "anonymous": "Sent anonymously. Create an account if you want to find or withdraw it later.",
+      "linked": "This report will be linked to your pseudonym so you can find or withdraw it. It stays anonymous to everyone else.",
+      "fix": "Fix the fields in red.",
+      "send": "Send report",
+      "sending": "Sending…"
+    },
+    "done": {
+      "title": "Thank you for your report",
+      "published": "It's already on the map, to within about 100 m.",
+      "pending": "It will be visible once a moderator has checked it.",
+      "governorate": "Governorate: {{name}}",
+      "linked": "You'll find it under “My account”.",
+      "anonymous": "It isn't linked to any account.",
+      "toMap": "See the map",
+      "another": "New report",
+      "myReports": "My reports"
+    }
+  },
+  "card": {
+    "severity": "Severity {{level}} of 5",
+    "when": "Date",
+    "where": "Governorate",
+    "unknownPlace": "Not given",
+    "precision": "Precision",
+    "privacy": "Free text, the reporter's identity and the exact position are never published."
+  },
+  "precision": {
+    "EXACT": "Exact (moderators only)",
+    "APPROX_100M": "About 100 m",
+    "AREA_ONLY": "Governorate only",
+    "undefined": "Place not given",
+    "null": "Place not given"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "PUBLISHED": "Published",
+    "HIDDEN": "Hidden",
+    "REMOVED": "Removed",
+    "WITHDRAWN": "Withdrawn"
+  },
+  "platform": { "WEB": "Web browser", "IOS": "iPhone", "ANDROID": "Android" },
+  "account": {
+    "title": "Anonymous account",
+    "lead": "An account is optional. It only lets you find and withdraw your own reports.",
+    "why": {
+      "title": "How it works",
+      "own": "Your reports are linked to a random pseudonym, never to your identity.",
+      "noData": "No name, no phone number, no password.",
+      "key": "This browser creates a secret key that never leaves it and proves it's you.",
+      "optional": "You'll get a recovery code to move the account to another device."
+    },
+    "create": "Create an anonymous account",
+    "recover": {
+      "open": "I already have an account: bring it to this browser",
+      "hint": "Use the recovery code you got when creating it, or your recovery e-mail if you added one.",
+      "with": "Recover with",
+      "byCode": "Recovery code",
+      "byEmail": "E-mail",
+      "code": "Recovery code",
+      "email": "Recovery e-mail address",
+      "sendCode": "Send me a code",
+      "emailSent": "If this address belongs to an account, a code has just been sent to it.",
+      "emailCode": "Code from the e-mail",
+      "submit": "Recover account",
+      "othersSignedOut": "The account's other devices will be signed out."
+    },
+    "signedInAs": "Your pseudonym",
+    "since": "Account created on {{date}}",
+    "newPseudonym": "Draw a new pseudonym",
+    "reports": {
+      "title": "My reports",
+      "empty": "You haven't sent any report with this account yet.",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Remove it from the map and the statistics?",
+      "more": "Show more"
+    },
+    "recovery": {
+      "title": "Account recovery",
+      "lead": "To get your account back if you lose this browser.",
+      "codeHeading": "Recovery code",
+      "hasCode": "A recovery code is active. It's only ever shown once.",
+      "noCode": "No active recovery code.",
+      "newCode": "Generate a new code",
+      "codeTitle": "Your recovery code",
+      "codeBody": "Write it down or store it somewhere safe. It will never be shown again, and it's the only way to recover this account without e-mail.",
+      "saved": "I've saved this code",
+      "emailHeading": "Recovery e-mail (optional)",
+      "emailLead": "Stored encrypted and only used to send you a recovery code.",
+      "email": "E-mail address",
+      "addEmail": "Send a verification code",
+      "confirmEmail": "Verify",
+      "emailSet": "Recovery e-mail: {{email}}",
+      "removeEmail": "Remove e-mail",
+      "emailUnavailable": "E-mail recovery isn't available on this server.",
+      "emailSaved": "Recovery e-mail saved."
+    },
+    "devices": {
+      "title": "Signed-in devices",
+      "current": "This device",
+      "lastUsed": "Last used: {{date}}",
+      "revoke": "Sign out"
+    },
+    "danger": {
+      "title": "Leave",
+      "signOut": "Sign out of this browser",
+      "signOutBody": "This browser's key will be revoked and erased. To come back you'll need your recovery code or recovery e-mail.",
+      "signOutConfirm": "Sign out",
+      "erase": "Delete my account",
+      "eraseBody": "Pseudonym, devices and recovery data will be deleted. Your reports stay on the map without any link to you, unless you withdraw them too.",
+      "withdrawToo": "Also withdraw all my reports",
+      "eraseConfirm": "Delete for good"
+    },
+    "erased": "Your account has been deleted."
+  },
+  "about": {
+    "title": "Privacy",
+    "lead": "Taxistes lets you report abusive taxi drivers in Tunisia without ever revealing who reported.",
+    "anonymous": {
+      "title": "Anonymous by default",
+      "body": "Reporting needs no account. The optional account is a device key and a random pseudonym: never a name, phone number or password."
+    },
+    "location": {
+      "title": "Minimal location",
+      "body": "Only the point you confirm is sent, never a trip. The public map rounds everything to about 100 m. The governorate is worked out on our servers, without any external geocoding service."
+    },
+    "noTrackers": {
+      "title": "No trackers",
+      "body": "No audience analytics and no ads. During the test phase the base map comes from OpenFreeMap; it will be self-hosted before launch."
+    },
+    "vehicle": {
+      "title": "A taxi is a vehicle",
+      "body": "Taxi pages summarise reports by plate or number. They never show free text, the reporter or the exact place."
+    },
+    "moderation": {
+      "title": "Moderation",
+      "body": "Descriptions are read by moderators only. Abusive reports can be hidden or removed."
+    },
+    "rights": {
+      "title": "Your rights",
+      "body": "You can withdraw your reports or delete your account at any time under “My account”. IP addresses are only used to limit abuse, as a fingerprint that changes every day."
+    },
+    "credits": {
+      "title": "Sources and licences",
+      "body": "Base map © OpenStreetMap contributors (ODbL). Governorate boundaries: geoBoundaries (ODbL). Code under AGPL-3.0."
+    }
+  }
+}

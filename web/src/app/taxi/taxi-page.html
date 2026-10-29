@@ -1,0 +1,97 @@
+<div class="page">
+  <h1>{{ 'taxi.title' | transloco }}</h1>
+  <p class="lead">{{ 'taxi.lead' | transloco }}</p>
+
+  <form class="card" role="search" (submit)="$event.preventDefault(); search()">
+    <div class="segmented" role="radiogroup" [attr.aria-label]="'taxi.searchBy' | transloco">
+      <label><input type="radio" name="criteria" [checked]="criteria() === 'plate'" (change)="criteria.set('plate')" /><span>{{ 'taxi.byPlate' | transloco }}</span></label>
+      <label><input type="radio" name="criteria" [checked]="criteria() === 'number'" (change)="criteria.set('number')" /><span>{{ 'taxi.byNumber' | transloco }}</span></label>
+    </div>
+
+    <div class="search-fields">
+      @if (criteria() === 'plate') {
+        <div class="field grow">
+          <label for="lookup-plate">{{ 'taxi.plate' | transloco }}</label>
+          <input id="lookup-plate" type="search" class="ltr-input" maxlength="32" autocomplete="off"
+            [placeholder]="'taxi.platePlaceholder' | transloco" name="plate" [ngModel]="plateInput()"
+            (ngModelChange)="plateInput.set($event)" />
+          <span class="hint">{{ 'taxi.plateHint' | transloco }}</span>
+        </div>
+      } @else {
+        <div class="field grow">
+          <label for="lookup-number">{{ 'taxi.number' | transloco }}</label>
+          <input id="lookup-number" type="search" class="ltr-input" maxlength="32" autocomplete="off"
+            [placeholder]="'taxi.numberPlaceholder' | transloco" name="number" [ngModel]="numberInput()"
+            (ngModelChange)="numberInput.set($event)" />
+        </div>
+        <div class="field grow">
+          <label for="lookup-governorate">{{ 'taxi.governorate' | transloco }}</label>
+          <select id="lookup-governorate" name="governorate" [ngModel]="governorateInput()"
+            (ngModelChange)="governorateInput.set($event)">
+            <option value="">{{ 'taxi.anyGovernorate' | transloco }}</option>
+            @for (g of ref.governorates.value(); track g.code) {
+              <option [value]="g.code">{{ g.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <button type="submit" class="btn btn-dark search-btn" [disabled]="!hasCriteria() || searching()">
+        <app-icon name="search" [size]="18" />{{ 'taxi.search' | transloco }}
+      </button>
+    </div>
+  </form>
+
+  <app-error [error]="error()" />
+
+  <div aria-live="polite">
+    @if (searching()) {
+      <p class="muted">{{ 'common.loading' | transloco }}</p>
+    } @else if (matches(); as list) {
+      @if (!list.length) {
+        <section class="card empty">
+          <h2>{{ 'taxi.noReports.title' | transloco }}</h2>
+          <p class="muted">{{ 'taxi.noReports.body' | transloco }}</p>
+        </section>
+      }
+      @for (taxi of list; track taxi.id) {
+        <article class="card taxi">
+          <header class="taxi-head">
+            <div>
+              @if (taxi.plate) {
+                <span class="plate ltr-input">{{ taxi.plate }}</span>
+              }
+              @if (taxi.taxiNumber) {
+                <span class="chip">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>
+              }
+              @if (taxi.governorate?.name) {
+                <span class="chip">{{ taxi.governorate!.name }}</span>
+              }
+            </div>
+            <div class="total">
+              <strong>{{ taxi.totalReports }}</strong>
+              <span class="muted small">{{ 'taxi.reports' | transloco: { count: taxi.totalReports } }}</span>
+            </div>
+          </header>
+
+          <ul class="bars">
+            @for (row of typeRows(taxi); track row.code) {
+              <li>
+                <span class="bar-label"><span class="dot" [style.background]="row.color"></span>{{ row.label }}</span>
+                <span class="bar"><span [style.width.%]="row.share" [style.background]="row.color"></span></span>
+                <span class="bar-count">{{ row.count }}</span>
+              </li>
+            }
+          </ul>
+
+          <p class="muted small">
+            {{ 'taxi.period' | transloco: {
+              first: (taxi.firstReportedAt | date: 'mediumDate' : undefined : lang()),
+              last: (taxi.lastReportedAt | date: 'mediumDate' : undefined : lang())
+            } }}
+          </p>
+        </article>
+      }
+      <p class="alert small">{{ 'taxi.disclaimer' | transloco }}</p>
+    }
+  </div>
+</div>

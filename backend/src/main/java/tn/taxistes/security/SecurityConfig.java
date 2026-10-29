@@ -32,7 +32,7 @@ class SecurityConfig {
 			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers(HttpMethod.GET,
-						"/api/v1/incident-types",
+						"/api/v1/incident-types", "/api/v1/areas",
 						"/api/v1/reports", "/api/v1/reports/heatmap", "/api/v1/reports/*",
 						"/api/v1/taxis/lookup",
 						"/actuator/health", "/actuator/health/**",

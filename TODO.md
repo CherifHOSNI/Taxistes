@@ -1,0 +1,116 @@
+# TODO — remarques et points d'attention
+
+Liste tenue à jour au fil des phases. Cocher une ligne quand elle est traitée, avec le commit qui la règle.
+Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge-going-to-wild-forest.md`).
+
+## 🔴 À traiter avant toute mise en ligne publique
+
+- [ ] **Seuil d'affichage des taxis (§9.12) non implémenté.** `GET /taxis/lookup` montre aujourd'hui les compteurs
+      dès le premier signalement. Le seuil prévu est d'au moins 3 signalements publiés venant d'au moins 2 appareils
+      distincts, appliqué en SQL dans `TaxiStatsRepository`. En dessous, la réponse doit être identique à « aucun
+      signalement ». `AccountApiIT.signedInReportsCanBeListedAndWithdrawn` vérifie `totalReports = 0` : ce test devra
+      changer en même temps.
+- [ ] **Effacement de compte incomplet côté vie privée.** `DELETE /me` met `reporter_user_id` à NULL, mais
+      `anon_install_hash` reste sur les signalements. Si l'app envoyait aussi `X-Install-Id`, les signalements de
+      l'ancien compte restent reliables entre eux. Le mettre aussi à NULL lors de l'effacement.
+- [ ] **Durée de conservation à définir** pour les signalements `WITHDRAWN`, `REMOVED` et `HIDDEN` (conservés
+      indéfiniment aujourd'hui), pour `anon_install_hash` et pour le texte libre.
+- [ ] **Attestation des appareils (§9.10)** : Play Integrity (Android), App Attest (iOS), Turnstile (web, avec
+      signalements web toujours `PENDING`). À exiger aussi sur `POST /auth/device/register`. Prévu en Phase 6.
+- [ ] **Juridique** :
+  - relecture par un juriste de l'exposition publique des plaques (loi organique 2004-63, diffamation) ;
+  - déclaration INPDP ;
+  - formulaire de droit de réponse et de contestation (§9.13) ;
+  - note publique sur ce que l'attestation Play Integrity révèle à Google.
+- [ ] **Licence** : l'OpenAPI annonce `AGPL-3.0-or-later`, mais le dépôt n'a pas de fichier `LICENSE`.
+- [ ] **Tuiles de carte auto-hébergées (§4)** : le web charge aujourd'hui le style OpenFreeMap, donc chaque
+      visiteur envoie son IP à un tiers. Construire l'extrait PMTiles de la Tunisie (Phase 7) et pointer
+      `MAP_STYLE_URL` / `MAP_ORIGINS` dessus. La page « Confidentialité » le dit explicitement en attendant.
+- [ ] **Secrets de production** : `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK` et `TAXISTES_EMAIL_KEY` doivent être
+      définis, sinon l'app retombe sur des valeurs de dev (avec seulement un WARN dans les logs).
+
+## 🟠 Évolutions déjà décidées, pas encore codées
+
+- [ ] **Trois modes de localisation (§9.1–9.8)** : EXACT, APPROXIMATE ou AREA (délégation / municipalité /
+      quartier). Le code utilise encore `shareExactLocation` + `governorateCode`. Migration `V5__gazetteer.sql`.
+- [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
+- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V6__drivers.sql`, file de modération.
+- [ ] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : la table `report_flag`
+      existe, pas d'endpoint (Phase 6).
+- [ ] **Comptes staff et modération** (Phase 6) : mot de passe + TOTP, file `/admin`.
+
+## 🟡 Dette technique et robustesse
+
+- [ ] **Compteur `taxi.report_count`** : il compte tous les signalements, y compris `PENDING`. Il est
+      décrémenté au retrait, mais pas quand un modérateur masque ou supprime. Le recalculer, ou le supprimer
+      puisqu'il ne sert qu'au tri.
+- [ ] **Course possible sur le pseudonyme** : `AppUserRepository.allocatePseudonym` vérifie puis insère. Deux
+      inscriptions simultanées tirant le même pseudonyme donnent un 500 (très rare). Rattraper la violation
+      d'unicité et réessayer.
+- [ ] **Jeton expiré envoyé sur `/auth/*`** : si un client envoie un `Authorization` expiré sur
+      `/auth/refresh` ou `/auth/device/login`, il reçoit un 401. Soit ignorer le bearer sur ces routes, soit le
+      documenter pour les clients.
+- [ ] **Rate limiting en mémoire** (`RateLimitFilter`) : il ne fonctionne que sur une seule instance. Passer à
+      Bucket4j avec un backend partagé avant de lancer plusieurs instances.
+- [ ] **Abus de `/auth/recover/email`** : la seule protection est le plafond par IP, plus 60 s entre deux
+      envois pour une même adresse. Envisager un plafond quotidien par adresse.
+- [ ] **Rotation des clés impossible** :
+  - JWT : une seule clé, pas de `kid` multiple ni de JWKS ;
+  - e-mail : pas de version de clé dans le chiffré ;
+  - pepper : le changer invalide tous les hashes (codes de récupération, e-mails, installations).
+  Prévoir un identifiant de version.
+- [ ] **`ActiveDeviceTokenValidator`** fait une requête SQL par appel authentifié. Ajouter un cache court si
+      la charge le justifie.
+- [ ] **`api/openapi.yaml` est copié à la main** depuis `backend/target/`. Ajouter à la CI une vérification
+      qui échoue si les deux fichiers diffèrent. (Côté web, la CI vérifie déjà que `schema.d.ts` correspond
+      à `api/openapi.yaml`.)
+- [ ] **Réponses 200 absentes du contrat** : les endpoints qui déclarent seulement leurs erreurs
+      (`/reports/{id}`, `/auth/refresh`, `/auth/device/login`, `/auth/recover`, `/me/recovery/email/confirm`)
+      n'ont pas de réponse 200 typée dans l'OpenAPI, et les réponses d'erreur y sont typées avec le schéma de
+      succès. Le web contourne en utilisant `components.schemas` ; les clients natifs générés en souffriront.
+- [ ] **Tests e2e web absents de la CI** : `npm run e2e` (Playwright) ne tourne qu'en local, contre un
+      backend lancé avec `TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP=1000`. Ajouter un job avec PostGIS + backend.
+- [ ] **Web, signalements toujours `PUBLISHED`** : §9.10 prévoit que les signalements web restent `PENDING`
+      (avec Turnstile) faute d'attestation. Aujourd'hui `X-Client-Platform: WEB` ne change rien côté serveur
+      (Phase 6).
+- [ ] **Web, plusieurs onglets** : la rotation du jeton de rafraîchissement relit IndexedDB avant chaque
+      renouvellement, mais deux onglets qui renouvellent exactement en même temps peuvent déclencher la
+      détection de réutilisation. Le client retombe alors sur une signature de challenge (pas de perte de
+      session), au prix d'une requête de plus. Un `BroadcastChannel` ou un verrou Web Locks réglerait ça.
+- [ ] **CI** :
+  - passer `actions/checkout`, `actions/setup-java` et `actions/upload-artifact` en v5 (Node 20 déprécié) ;
+  - `ubuntu-latest` bascule vers Ubuntu 26.
+
+## 🔵 Pièges connus (à garder en tête en codant)
+
+- **Jackson 3 / Spring Boot 4** : un champ JSON absent pour un type primitif (`boolean`, `int`) dans un record
+  de requête donne un 400. Utiliser les wrappers (`Boolean`, `Integer`).
+- **Messages i18n** : `spring.messages.always-use-message-format=true`. Toute apostrophe doit être doublée
+  (`''`) dans **les trois** fichiers `messages*.properties`, anglais compris (`can''t`).
+- **Tests d'intégration en local** : sans Docker ils sont ignorés sans échouer, donc « BUILD SUCCESS » seul
+  ne prouve rien. Avec Colima :
+  `export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock" TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`.
+  Envisager un `~/.testcontainers.properties` ou un script pour ne plus avoir à l'exporter.
+- **Flyway** : ne jamais modifier une migration déjà poussée (V1 à V4). Toujours en ajouter une nouvelle.
+- **CSP du web** (`web/nginx/security-headers.inc.template`) : `script-src 'self'` sans `unsafe-inline`.
+  C'est pour ça que `inlineCritical` est désactivé dans `angular.json` (Beasties ajoute un script inline).
+  Les `add_header` nginx ne s'héritent pas dans une `location` qui en déclare : toujours inclure le fichier.
+- **MapLibre 6** cherche son worker à côté de son module, ce que le bundler casse : il est copié dans
+  `maplibre/` (`angular.json`) et fixé par `setWorkerUrl`. nginx doit le servir en `text/javascript`.
+- **Proxy `/api`** : nginx efface l'en-tête `Origin`, sinon Spring compare l'origine à l'hôte relayé et
+  refuse les écritures en 403.
+- **Locales Angular** : toute nouvelle langue doit être enregistrée dans `web/src/main.ts`
+  (`registerLocaleData`), sinon le `DatePipe` lève une erreur et casse le rendu.
+- **Liste des pseudonymes** (`Pseudonyms`) : on peut ajouter des mots, jamais en retirer, sinon les pseudonymes
+  déjà attribués ne s'affichent plus.
+
+## ⚪ Décisions encore ouvertes
+
+- [ ] Hébergement (tout est conteneurisé et 12-factor en attendant).
+- [ ] Fournisseur SMTP pour la récupération par e-mail. Sans SMTP, l'endpoint répond 503.
+- [ ] Remontée des crashs dans les apps (sans tracker tiers ?).
+- [ ] Derja : écriture arabe seulement, ou aussi l'arabizi ?
+- [ ] Visibilité du dépôt GitHub (privé aujourd'hui).
+- [ ] Faire relire par un locuteur natif les textes en dialecte tunisien : `messages_ar_TN.properties`, les types
+      d'incidents dans `V2__seed_incident_types.sql`, les mots de `Pseudonyms`, et `web/public/i18n/ar-TN.json`
+      (écrit en Phase 3, jamais relu).

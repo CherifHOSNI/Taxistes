@@ -6,11 +6,11 @@ English · Français · تونسي.
 | Component | Stack | Status |
 |---|---|---|
 | `backend/` | Java 25 · Spring Boot 4 · PostgreSQL 16 + PostGIS | **Phase 2 done** — reporting API, map queries, taxi lookup, i18n, rate limiting, anonymous device accounts |
-| `web/` | Angular · MapLibre GL | planned (Phase 3) |
+| `web/` | Angular 22 · MapLibre GL · PWA | **Phase 3 done** — map, report form, taxi lookup, anonymous account, fr/en/ar-TN with RTL ([`web/README.md`](web/README.md)) |
 | `android/` | Kotlin · Jetpack Compose · MapLibre | planned (Phase 4) |
 | `ios/` | Swift · SwiftUI · MapLibre | planned (Phase 5) |
 | `api/` | OpenAPI contract shared by all clients | exported by the backend build |
-| `infra/` | Docker Compose, Nginx, map tiles | PostGIS compose ready |
+| `infra/` | Docker Compose, Nginx, map tiles | PostGIS + API + web (nginx) compose; tiles not self-hosted yet |
 
 Design principles are in [`docs/privacy-design.md`](docs/privacy-design.md): no account needed to
 report, no personal data required ever, locations coarsened to ~100 m, no third-party trackers.
@@ -59,7 +59,10 @@ Accounts are optional and anonymous (device key pair + random pseudonym). A clie
 
 Swagger UI: <http://localhost:8080/swagger-ui.html> · Health: <http://localhost:8080/actuator/health>
 
-Full stack in containers: `docker compose -f infra/docker-compose.yml --profile full up --build`.
+Full stack in containers: `docker compose -f infra/docker-compose.yml --profile full up --build` (web app on
+<http://localhost:8088>).
+
+Web app in development: `cd web && npm ci && npm start` → <http://localhost:4200> (see [`web/README.md`](web/README.md)).
 
 ## Configuration
 
@@ -101,7 +104,7 @@ Testcontainers and are **skipped automatically when Docker is unavailable**; CI 
 
 ## Roadmap
 
-1. ~~Scaffold~~ 2. ~~Core reporting API~~ 3. ~~Identity (device keypair, pseudonyms, recovery)~~ 4. Angular web
+1. ~~Scaffold~~ 2. ~~Core reporting API~~ 3. ~~Identity (device keypair, pseudonyms, recovery)~~ 4. ~~Angular web~~
 5. Android 6. iOS 7. Moderation & abuse (staff accounts, flags, App Attest / Play Integrity)
 8. Hardening & launch (self-hosted Tunisia tiles, retention jobs, legal review)
 

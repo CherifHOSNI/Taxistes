@@ -1,0 +1,168 @@
+<div class="page">
+  @if (created(); as done) {
+    <section class="card done" aria-live="polite">
+      <div class="done-mark"><app-icon name="check" [size]="28" /></div>
+      <h1>{{ 'report.done.title' | transloco }}</h1>
+      @if (done.status === 'PUBLISHED') {
+        <p>{{ 'report.done.published' | transloco }}</p>
+      } @else {
+        <p>{{ 'report.done.pending' | transloco }}</p>
+      }
+      @if (done.governorate?.name) {
+        <p class="muted">{{ 'report.done.governorate' | transloco: { name: done.governorate!.name } }}</p>
+      }
+      @if (session.signedIn()) {
+        <p class="muted">{{ 'report.done.linked' | transloco }}</p>
+      } @else {
+        <p class="muted">{{ 'report.done.anonymous' | transloco }}</p>
+      }
+      <div class="row">
+        <a class="btn btn-dark" routerLink="/">{{ 'report.done.toMap' | transloco }}</a>
+        <button type="button" class="btn" (click)="reset()">{{ 'report.done.another' | transloco }}</button>
+        @if (session.signedIn()) {
+          <a class="btn" routerLink="/account">{{ 'report.done.myReports' | transloco }}</a>
+        }
+      </div>
+    </section>
+  } @else {
+    <h1>{{ 'report.title' | transloco }}</h1>
+    <p class="lead">{{ 'report.lead' | transloco }}</p>
+
+    <form novalidate (submit)="$event.preventDefault(); submit()">
+      <!-- 1. What happened -->
+      <fieldset class="card">
+        <legend><h2>{{ 'report.type.title' | transloco }}</h2></legend>
+        @if (ref.incidentTypes.isLoading() && !ref.incidentTypes.value().length) {
+          <p class="muted">{{ 'common.loading' | transloco }}</p>
+        }
+        @if (ref.incidentTypes.error()) {
+          <app-error [error]="ref.incidentTypes.error()" />
+        }
+        <div class="type-grid" role="radiogroup" [attr.aria-invalid]="submitted() && errors().type">
+          @for (t of ref.incidentTypes.value(); track t.code) {
+            <label class="type-card" [class.selected]="incidentType() === t.code">
+              <input type="radio" name="incidentType" [value]="t.code" [checked]="incidentType() === t.code"
+                (change)="incidentType.set(t.code!)" required />
+              <span class="type-head">
+                <span class="dot" [style.background]="severityColor(t.severity)"></span>
+                <strong>{{ t.label }}</strong>
+              </span>
+              @if (t.description) {
+                <span class="muted small">{{ t.description }}</span>
+              }
+            </label>
+          }
+        </div>
+        @if (submitted() && errors().type) {
+          <p class="field-error">{{ 'report.type.required' | transloco }}</p>
+        }
+      </fieldset>
+
+      <!-- 2. Which taxi -->
+      <fieldset class="card">
+        <legend><h2>{{ 'report.taxi.title' | transloco }}</h2></legend>
+        <p class="muted small">{{ 'report.taxi.hint' | transloco }}</p>
+        <div class="two-cols">
+          <div class="field">
+            <label for="plate">{{ 'taxi.plate' | transloco }}</label>
+            <input id="plate" type="text" class="ltr-input" maxlength="32" autocomplete="off"
+              [placeholder]="'taxi.platePlaceholder' | transloco" name="plate" [ngModel]="plate()"
+              (ngModelChange)="plate.set($event)" />
+          </div>
+          <div class="field">
+            <label for="taxiNumber">{{ 'taxi.number' | transloco }}</label>
+            <input id="taxiNumber" type="text" class="ltr-input" maxlength="32" autocomplete="off"
+              [placeholder]="'taxi.numberPlaceholder' | transloco" name="taxiNumber" [ngModel]="taxiNumber()"
+              (ngModelChange)="taxiNumber.set($event)" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 3. When and where -->
+      <fieldset class="card">
+        <legend><h2>{{ 'report.where.title' | transloco }}</h2></legend>
+        <div class="field">
+          <label for="occurredAt">{{ 'report.when' | transloco }}</label>
+          <input id="occurredAt" type="datetime-local" [max]="maxDate" name="occurredAt" required
+            [class.invalid]="submitted() && errors().occurredAt" [ngModel]="occurredAt()"
+            (ngModelChange)="occurredAt.set($event)" />
+          @if (submitted() && errors().occurredAt) {
+            <span class="field-error">{{ 'report.whenInvalid' | transloco }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <span class="label">{{ 'report.where.place' | transloco }}</span>
+          <span class="hint">{{ 'report.where.hint' | transloco }}</span>
+          <app-location-picker [(point)]="point" />
+        </div>
+
+        @if (point()) {
+          <div class="field">
+            <span class="label" id="precision-label">{{ 'report.where.precision' | transloco }}</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="precision-label">
+              <label><input type="radio" name="precision" [checked]="precision() === 'approximate'"
+                (change)="precision.set('approximate')" /><span>{{ 'report.where.approximate' | transloco }}</span></label>
+              <label><input type="radio" name="precision" [checked]="precision() === 'exact'"
+                (change)="precision.set('exact')" /><span>{{ 'report.where.exact' | transloco }}</span></label>
+            </div>
+            <span class="hint">
+              {{ (precision() === 'exact' ? 'report.where.exactHint' : 'report.where.approximateHint') | transloco }}
+            </span>
+          </div>
+        } @else {
+          <div class="field">
+            <label for="governorate">{{ 'report.where.governorate' | transloco }}</label>
+            <select id="governorate" name="governorate" [ngModel]="governorateCode()"
+              (ngModelChange)="governorateCode.set($event)">
+              <option value="">{{ 'report.where.unknownPlace' | transloco }}</option>
+              @for (g of ref.governorates.value(); track g.code) {
+                <option [value]="g.code">{{ g.name }}</option>
+              }
+            </select>
+          </div>
+        }
+      </fieldset>
+
+      <!-- 4. Details -->
+      <fieldset class="card">
+        <legend><h2>{{ 'report.details.title' | transloco }}</h2></legend>
+        <div class="field">
+          <label for="description">
+            {{ 'report.details.label' | transloco }}
+            @if (!needsDescription()) {
+              <span class="muted">({{ 'common.optional' | transloco }})</span>
+            }
+          </label>
+          <textarea id="description" name="description" [maxlength]="descriptionMax"
+            [class.invalid]="submitted() && errors().description" [ngModel]="description()"
+            (ngModelChange)="description.set($event)" [attr.aria-describedby]="'description-hint'"></textarea>
+          <span id="description-hint" class="hint">
+            {{ 'report.details.hint' | transloco }} · {{ description().length }}/{{ descriptionMax }}
+          </span>
+          @if (submitted() && errors().description) {
+            <span class="field-error">{{ 'report.details.required' | transloco }}</span>
+          }
+        </div>
+      </fieldset>
+
+      <section class="card submit-card">
+        <p class="small">
+          <app-icon name="shield" [size]="18" />
+          @if (session.signedIn()) {
+            {{ 'report.submit.linked' | transloco }}
+          } @else {
+            {{ 'report.submit.anonymous' | transloco }}
+          }
+        </p>
+        <app-error [error]="error()" />
+        @if (submitted() && !valid()) {
+          <p class="field-error" role="alert">{{ 'report.submit.fix' | transloco }}</p>
+        }
+        <button type="submit" class="btn btn-primary submit" [disabled]="sending()">
+          {{ (sending() ? 'report.submit.sending' : 'report.submit.send') | transloco }}
+        </button>
+      </section>
+    </form>
+  }
+</div>

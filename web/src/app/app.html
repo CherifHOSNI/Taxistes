@@ -1,0 +1,43 @@
+<a class="skip-link" href="#main">{{ 'nav.skip' | transloco }}</a>
+
+<header class="app-header">
+  <a class="brand" routerLink="/" [attr.aria-label]="'app.name' | transloco">
+    <span class="brand-mark" aria-hidden="true">T</span>
+    <span class="brand-name">{{ 'app.name' | transloco }}</span>
+  </a>
+
+  <nav class="main-nav" [attr.aria-label]="'nav.label' | transloco">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <app-icon name="map" /><span>{{ 'nav.map' | transloco }}</span>
+    </a>
+    <a routerLink="/taxi" routerLinkActive="active">
+      <app-icon name="search" /><span>{{ 'nav.taxi' | transloco }}</span>
+    </a>
+    <a routerLink="/report" routerLinkActive="active" class="nav-cta">
+      <app-icon name="report" /><span>{{ 'nav.report' | transloco }}</span>
+    </a>
+    <a routerLink="/account" routerLinkActive="active">
+      <app-icon name="user" />
+      <span>{{ (session.signedIn() ? 'nav.myAccount' : 'nav.account') | transloco }}</span>
+    </a>
+  </nav>
+
+  <label class="lang-picker">
+    <span class="visually-hidden">{{ 'nav.language' | transloco }}</span>
+    <select (change)="setLanguage($any($event.target).value)">
+      @for (lang of languages; track lang) {
+        <option [value]="lang" [attr.lang]="lang" [selected]="lang === language.current()">{{ languageNames[lang] }}</option>
+      }
+    </select>
+  </label>
+</header>
+
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <a routerLink="/about">{{ 'nav.about' | transloco }}</a>
+  <span>{{ 'footer.tagline' | transloco }}</span>
+  <span>{{ 'footer.osm' | transloco }} © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span>
+</footer>

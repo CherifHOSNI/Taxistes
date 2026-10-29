@@ -1,0 +1,194 @@
+<div class="page page-narrow">
+  <app-recovery-code-dialog [code]="recoveryCode()" (closed)="recoveryCode.set(null)" />
+
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice()! | transloco }}</p>
+  }
+  <app-error [error]="error()" />
+
+  @if (!session.ready()) {
+    <p class="muted">{{ 'common.loading' | transloco }}</p>
+  } @else if (!session.signedIn()) {
+    <h1>{{ 'account.title' | transloco }}</h1>
+    <p class="lead">{{ 'account.lead' | transloco }}</p>
+
+    <section class="card">
+      <h2>{{ 'account.why.title' | transloco }}</h2>
+      <ul class="bullets">
+        <li>{{ 'account.why.own' | transloco }}</li>
+        <li>{{ 'account.why.noData' | transloco }}</li>
+        <li>{{ 'account.why.key' | transloco }}</li>
+        <li>{{ 'account.why.optional' | transloco }}</li>
+      </ul>
+      <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="createAccount()">
+        <app-icon name="key" [size]="18" />{{ 'account.create' | transloco }}
+      </button>
+    </section>
+
+    <section class="card">
+      <button type="button" class="btn-link" [attr.aria-expanded]="recoverOpen()" (click)="recoverOpen.set(!recoverOpen())">
+        {{ 'account.recover.open' | transloco }}
+      </button>
+      @if (recoverOpen()) {
+        <form class="recover" (submit)="$event.preventDefault(); recover()">
+          <p class="muted small">{{ 'account.recover.hint' | transloco }}</p>
+          <div class="segmented" role="radiogroup" [attr.aria-label]="'account.recover.with' | transloco">
+            <label><input type="radio" name="recoverMode" [checked]="recoverMode() === 'code'" (change)="recoverMode.set('code')" /><span>{{ 'account.recover.byCode' | transloco }}</span></label>
+            <label><input type="radio" name="recoverMode" [checked]="recoverMode() === 'email'" (change)="recoverMode.set('email')" /><span>{{ 'account.recover.byEmail' | transloco }}</span></label>
+          </div>
+
+          @if (recoverMode() === 'code') {
+            <div class="field">
+              <label for="recovery-code">{{ 'account.recover.code' | transloco }}</label>
+              <input id="recovery-code" type="text" class="ltr-input" autocomplete="off" spellcheck="false"
+                placeholder="XXXXX-XXXXX-XXXXX-XXXXX" name="code" [ngModel]="codeInput()" (ngModelChange)="codeInput.set($event)" />
+            </div>
+            <button type="submit" class="btn btn-dark" [disabled]="busy() || !codeInput().trim()">
+              {{ 'account.recover.submit' | transloco }}
+            </button>
+          } @else {
+            <div class="field">
+              <label for="recover-email">{{ 'account.recover.email' | transloco }}</label>
+              <div class="row nowrap">
+                <input id="recover-email" type="email" class="ltr-input" autocomplete="email" name="email"
+                  [ngModel]="emailInput()" (ngModelChange)="emailInput.set($event)" />
+                <button type="button" class="btn" [disabled]="busy() || !emailInput().trim()" (click)="sendRecoveryEmail()">
+                  {{ 'account.recover.sendCode' | transloco }}
+                </button>
+              </div>
+            </div>
+            @if (emailCodeSent()) {
+              <p class="alert small">{{ 'account.recover.emailSent' | transloco }}</p>
+              <div class="field">
+                <label for="recover-email-code">{{ 'account.recover.emailCode' | transloco }}</label>
+                <input id="recover-email-code" type="text" class="ltr-input" inputmode="numeric" autocomplete="one-time-code"
+                  name="emailCode" [ngModel]="emailCodeInput()" (ngModelChange)="emailCodeInput.set($event)" />
+              </div>
+              <button type="submit" class="btn btn-dark" [disabled]="busy() || !emailCodeInput().trim()">
+                {{ 'account.recover.submit' | transloco }}
+              </button>
+            }
+          }
+          <p class="muted small">{{ 'account.recover.othersSignedOut' | transloco }}</p>
+        </form>
+      }
+    </section>
+  } @else {
+    <section class="card profile">
+      <p class="muted small">{{ 'account.signedInAs' | transloco }}</p>
+      <h1>{{ session.me()?.pseudonym ?? '…' }}</h1>
+      @if (session.me()?.createdAt) {
+        <p class="muted small">{{ 'account.since' | transloco: { date: (session.me()!.createdAt | date: 'longDate' : undefined : lang()) } }}</p>
+      }
+      <button type="button" class="btn btn-small" [disabled]="busy()" (click)="regeneratePseudonym()">
+        {{ 'account.newPseudonym' | transloco }}
+      </button>
+    </section>
+
+    <app-my-reports />
+
+    <section class="card">
+      <h2>{{ 'account.recovery.title' | transloco }}</h2>
+      <p class="muted small">{{ 'account.recovery.lead' | transloco }}</p>
+
+      <h3>{{ 'account.recovery.codeHeading' | transloco }}</h3>
+      <p class="small">
+        {{ (session.me()?.recovery?.recoveryCode ? 'account.recovery.hasCode' : 'account.recovery.noCode') | transloco }}
+      </p>
+      <button type="button" class="btn btn-small" [disabled]="busy()" (click)="newRecoveryCode()">
+        {{ 'account.recovery.newCode' | transloco }}
+      </button>
+
+      <h3 class="spaced">{{ 'account.recovery.emailHeading' | transloco }}</h3>
+      @if (session.me()?.recovery?.email; as masked) {
+        <p class="small">{{ 'account.recovery.emailSet' | transloco: { email: masked } }}</p>
+        <button type="button" class="btn btn-small btn-danger" [disabled]="busy()" (click)="removeEmail()">
+          {{ 'account.recovery.removeEmail' | transloco }}
+        </button>
+      } @else if (session.me()?.recovery?.emailRecoveryAvailable === false) {
+        <p class="muted small">{{ 'account.recovery.emailUnavailable' | transloco }}</p>
+      } @else {
+        <p class="muted small">{{ 'account.recovery.emailLead' | transloco }}</p>
+        <form (submit)="$event.preventDefault(); emailPending() ? confirmEmail() : startEmail()">
+          <div class="field">
+            <label for="new-email">{{ 'account.recovery.email' | transloco }}</label>
+            <input id="new-email" type="email" class="ltr-input" autocomplete="email" name="newEmail"
+              [readonly]="emailPending()" [ngModel]="newEmail()" (ngModelChange)="newEmail.set($event)" />
+          </div>
+          @if (emailPending()) {
+            <div class="field">
+              <label for="new-email-code">{{ 'account.recover.emailCode' | transloco }}</label>
+              <input id="new-email-code" type="text" class="ltr-input" inputmode="numeric" autocomplete="one-time-code"
+                name="newEmailCode" [ngModel]="newEmailCode()" (ngModelChange)="newEmailCode.set($event)" />
+            </div>
+            <div class="row">
+              <button type="submit" class="btn btn-dark btn-small" [disabled]="busy() || !newEmailCode().trim()">
+                {{ 'account.recovery.confirmEmail' | transloco }}
+              </button>
+              <button type="button" class="btn btn-small" (click)="emailPending.set(false)">{{ 'common.cancel' | transloco }}</button>
+            </div>
+          } @else {
+            <button type="submit" class="btn btn-small" [disabled]="busy() || !newEmail().trim()">
+              {{ 'account.recovery.addEmail' | transloco }}
+            </button>
+          }
+        </form>
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'account.devices.title' | transloco }}</h2>
+      <ul class="devices">
+        @for (d of devices(); track d.id) {
+          <li class="row">
+            <span class="grow">
+              <strong>{{ 'platform.' + d.platform | transloco }}</strong>
+              @if (d.current) {
+                <span class="chip">{{ 'account.devices.current' | transloco }}</span>
+              }
+              <span class="muted small block">
+                {{ 'account.devices.lastUsed' | transloco: { date: (d.lastUsedAt | date: 'mediumDate' : undefined : lang()) } }}
+              </span>
+            </span>
+            @if (!d.current) {
+              <button type="button" class="btn btn-small btn-danger" [disabled]="busy()" (click)="revoke(d)">
+                {{ 'account.devices.revoke' | transloco }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card danger">
+      <h2>{{ 'account.danger.title' | transloco }}</h2>
+      <div class="row">
+        <button type="button" class="btn btn-small" (click)="dangerOpen.set('signOut')">{{ 'account.danger.signOut' | transloco }}</button>
+        <button type="button" class="btn btn-small btn-danger" (click)="dangerOpen.set('erase')">{{ 'account.danger.erase' | transloco }}</button>
+      </div>
+
+      @if (dangerOpen() === 'signOut') {
+        <div class="alert alert-warning">
+          <p>{{ 'account.danger.signOutBody' | transloco }}</p>
+          <div class="row">
+            <button type="button" class="btn btn-small btn-dark" [disabled]="busy()" (click)="signOut()">{{ 'account.danger.signOutConfirm' | transloco }}</button>
+            <button type="button" class="btn btn-small" (click)="dangerOpen.set(null)">{{ 'common.cancel' | transloco }}</button>
+          </div>
+        </div>
+      }
+      @if (dangerOpen() === 'erase') {
+        <div class="alert alert-error">
+          <p>{{ 'account.danger.eraseBody' | transloco }}</p>
+          <label class="row nowrap small">
+            <input type="checkbox" [checked]="withdrawOnErase()" (change)="withdrawOnErase.set(!withdrawOnErase())" />
+            {{ 'account.danger.withdrawToo' | transloco }}
+          </label>
+          <div class="row">
+            <button type="button" class="btn btn-small btn-danger" [disabled]="busy()" (click)="erase()">{{ 'account.danger.eraseConfirm' | transloco }}</button>
+            <button type="button" class="btn btn-small" (click)="dangerOpen.set(null)">{{ 'common.cancel' | transloco }}</button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

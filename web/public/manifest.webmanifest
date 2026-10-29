@@ -1,0 +1,19 @@
+{
+  "name": "Taxistes — signaler les abus de taxi",
+  "short_name": "Taxistes",
+  "description": "Signalements anonymes des abus de chauffeurs de taxi en Tunisie.",
+  "lang": "fr",
+  "dir": "auto",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1B1F2A",
+  "background_color": "#F5F6F8",
+  "scope": "./",
+  "start_url": "./",
+  "categories": ["utilities", "travel"],
+  "icons": [
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

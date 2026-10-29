@@ -1,0 +1,110 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import type { components } from './schema';
+
+/** Types generated from `api/openapi.yaml` (`npm run api:types`). */
+type Schemas = components['schemas'];
+
+export type AreaDto = Schemas['AreaDto'];
+export type IncidentType = Schemas['IncidentTypeDto'];
+export type CreateReportRequest = Schemas['CreateReportRequest'];
+export type ReportCreated = Schemas['ReportCreatedResponse'];
+export type ReportCard = Schemas['ReportCardDto'];
+export type HeatmapResponse = Schemas['HeatmapResponse'];
+export type TaxiSummary = Schemas['TaxiSummaryDto'];
+export type LookupResponse = Schemas['LookupResponse'];
+export type ChallengeResponse = Schemas['ChallengeResponse'];
+export type KeyProof = Schemas['KeyProof'];
+export type AuthSession = Schemas['AuthSession'];
+export type TokenResponse = Schemas['TokenResponse'];
+export type MeResponse = Schemas['MeResponse'];
+export type OwnReport = Schemas['OwnReportDto'];
+export type OwnReportPage = Schemas['OwnReportPage'];
+export type Device = Schemas['DeviceDto'];
+export type DeviceList = Schemas['DeviceList'];
+export type ReportStatus = NonNullable<OwnReport['status']>;
+export type LocationPrecision = NonNullable<OwnReport['locationPrecision']>;
+
+/** GeoJSON returned by `GET /reports`; `properties` are set by `ReportService.toFeature`. */
+export interface ReportFeatureProperties {
+  id: string;
+  incidentType: string;
+  occurredAt: string;
+  governorate: string | null;
+  precision: LocationPrecision;
+}
+
+export interface ReportFeatureCollection {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    geometry: { type: 'Point'; coordinates: [number, number] };
+    properties: ReportFeatureProperties;
+  }[];
+}
+
+/** RFC 9457 body of every API error (`ApiExceptionHandler`, `RateLimitFilter`). */
+export interface Problem {
+  status: number;
+  title?: string;
+  detail?: string;
+  code?: string;
+  errors?: { field: string; message: string }[];
+}
+
+export const API = '/api/v1';
+
+export interface MapQuery {
+  bbox: [number, number, number, number];
+  since?: string;
+  types?: string[];
+}
+
+/** Public, anonymous endpoints. Account endpoints live in {@link AccountApi}. */
+@Injectable({ providedIn: 'root' })
+export class PublicApi {
+  private readonly http = inject(HttpClient);
+
+  incidentTypes(): Observable<IncidentType[]> {
+    return this.http.get<IncidentType[]>(`${API}/incident-types`);
+  }
+
+  governorates(): Observable<AreaDto[]> {
+    return this.http.get<AreaDto[]>(`${API}/areas`, { params: { level: 'GOVERNORATE' } });
+  }
+
+  reports(query: MapQuery): Observable<ReportFeatureCollection> {
+    return this.http.get<ReportFeatureCollection>(`${API}/reports`, { params: mapParams(query) });
+  }
+
+  heatmap(query: MapQuery, zoom: number): Observable<HeatmapResponse> {
+    return this.http.get<HeatmapResponse>(`${API}/reports/heatmap`, {
+      params: mapParams(query).set('zoom', Math.round(zoom)),
+    });
+  }
+
+  report(id: string): Observable<ReportCard> {
+    return this.http.get<ReportCard>(`${API}/reports/${encodeURIComponent(id)}`);
+  }
+
+  createReport(body: CreateReportRequest): Observable<ReportCreated> {
+    return this.http.post<ReportCreated>(`${API}/reports`, body);
+  }
+
+  lookupTaxi(criteria: { plate?: string; number?: string; governorate?: string }): Observable<LookupResponse> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(criteria)) {
+      if (value) params = params.set(key, value);
+    }
+    return this.http.get<LookupResponse>(`${API}/taxis/lookup`, { params });
+  }
+}
+
+function mapParams(query: MapQuery): HttpParams {
+  let params = new HttpParams().set('bbox', query.bbox.map((n) => n.toFixed(5)).join(','));
+  if (query.since) params = params.set('since', query.since);
+  if (query.types?.length) params = params.set('types', query.types.join(','));
+  return params;
+}

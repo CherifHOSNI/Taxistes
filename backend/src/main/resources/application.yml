@@ -47,6 +47,8 @@ management:
         enabled: true
 
 springdoc:
+  # Controllers don't declare `produces`; without this the contract says */* and generated clients treat bodies as blobs.
+  default-produces-media-type: application/json
   api-docs:
     path: /v3/api-docs
   swagger-ui:
