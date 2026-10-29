@@ -89,6 +89,12 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       présents (`@Schema(requiredMode = REQUIRED)` ou un `ContractCustomizer`).
 - [ ] **Android, tests instrumentés hors CI** : ils demandent un émulateur et un backend. Ajouter un job avec
       émulateur (`reactivecircus/android-emulator-runner`) et le backend en service.
+- [ ] **iOS, App Attest** : l'app envoie les en-têtes (`AppAttestor`), le serveur ne les vérifie pas encore
+      (Phase 6). Équipe de signature et entitlement `production` à prévoir avant TestFlight.
+- [ ] **iOS, tests UI et d'intégration hors CI** : ils demandent un backend (`TEST_RUNNER_TAXISTES_IT_BASE_URL`)
+      et un runner macOS avec Xcode. Ajouter un job macOS.
+- [ ] **`HEAD /api/v1/areas/bundle` répond 401** alors que `GET` est public (constaté depuis l'app iOS) :
+      autoriser `HEAD` dans `SecurityConfig`, ou l'ignorer.
 - [ ] **CI** :
   - passer `actions/checkout`, `actions/setup-java` et `actions/upload-artifact` en v5 (Node 20 déprécié) ;
   - `ubuntu-latest` bascule vers Ubuntu 26.
@@ -113,6 +119,10 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   refuse les écritures en 403.
 - **Locales Angular** : toute nouvelle langue doit être enregistrée dans `web/src/main.ts`
   (`registerLocaleData`), sinon le `DatePipe` lève une erreur et casse le rendu.
+- **iOS** : le `.xcodeproj` est généré par XcodeGen (`ios/project.yml`), ne jamais le modifier à la main.
+  Swift 6 avec isolation `MainActor` par défaut : les modèles et la géométrie sont marqués `nonisolated`.
+  L'app embarque `api/gazetteer-bundle.json`, et ses tests rejouent `api/area-lookup-fixture.json` : régénérer les
+  deux avec `GazetteerExportIT` à chaque nouvelle version des données.
 - **Android** : Gradle/AGP ne tournent pas sur le JDK 27, utiliser `openjdk@21` (`JAVA_HOME`). Le client API
   est régénéré à chaque build depuis `api/openapi.yaml` : un champ `Map<String, Object>` dans un DTO casse le
   plugin kotlinx.serialization (d'où `ReportFeatureProperties`). Dans un commentaire KDoc, `/*` ouvre un
@@ -131,5 +141,5 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] Visibilité du dépôt GitHub (privé aujourd'hui).
 - [ ] Faire relire par un locuteur natif les textes en dialecte tunisien : `messages_ar_TN.properties`, les types
       d'incidents dans `V2__seed_incident_types.sql`, les mots de `Pseudonyms`, et `web/public/i18n/ar-TN.json`
-      (écrit en Phase 3, jamais relu), ainsi que
+      (écrit en Phase 3, jamais relu), ainsi que `ios/Taxistes/Resources/Localizable.xcstrings` (Phase 5) et
       `android/app/src/main/res/values-ar/strings.xml` (Phase 4).

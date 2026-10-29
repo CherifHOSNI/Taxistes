@@ -1,0 +1,305 @@
+import Foundation
+
+// Wire shapes of the Taxistes API v1, mirroring the backend DTOs (`backend/src/main/java/tn/taxistes/**/…Dtos.java`).
+// Hand-written like the web client: the exported OpenAPI file still lacks several typed 200 responses (TODO.md).
+
+// MARK: - Shared
+
+nonisolated struct LatLon: Codable, Hashable, Sendable {
+    var lat: Double
+    var lon: Double
+}
+
+nonisolated enum AreaLevel: String, Codable, Sendable, CaseIterable {
+    case governorate = "GOVERNORATE"
+    case delegation = "DELEGATION"
+    case municipality = "MUNICIPALITY"
+    case sector = "SECTOR"
+    case neighbourhood = "NEIGHBOURHOOD"
+    case unknown
+
+    init(from decoder: Decoder) throws {
+        self = AreaLevel(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+    }
+}
+
+/// An administrative area, named in the language of the request.
+nonisolated struct Area: Codable, Hashable, Sendable {
+    var code: String
+    var name: String
+    var level: AreaLevel
+}
+
+nonisolated enum LocationMode: String, Codable, Sendable, CaseIterable {
+    case exact = "EXACT"
+    case approximate = "APPROXIMATE"
+    case area = "AREA"
+}
+
+nonisolated enum ReportStatus: String, Codable, Sendable {
+    case pending = "PENDING"
+    case published = "PUBLISHED"
+    case hidden = "HIDDEN"
+    case removed = "REMOVED"
+    case withdrawn = "WITHDRAWN"
+    case unknown
+
+    init(from decoder: Decoder) throws {
+        self = ReportStatus(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+    }
+}
+
+nonisolated enum ClientPlatform: String, Codable, Sendable {
+    case ios = "IOS"
+    case android = "ANDROID"
+    case web = "WEB"
+}
+
+/// RFC 9457 problem details, as returned by every error response.
+nonisolated struct Problem: Codable, Sendable {
+    var title: String?
+    var status: Int?
+    var detail: String?
+    var code: String?
+}
+
+// MARK: - Taxonomy
+
+nonisolated struct IncidentType: Codable, Hashable, Sendable, Identifiable {
+    var code: String
+    var severity: Int
+    var label: String
+    var description: String?
+    var id: String { code }
+
+    static let otherCode = "OTHER"
+}
+
+// MARK: - Reports
+
+/// Where it happened. EXACT and APPROXIMATE send `point` only; AREA sends `areaCode` only.
+nonisolated struct ReportLocation: Codable, Hashable, Sendable {
+    var mode: LocationMode
+    var point: LatLon?
+    var areaCode: String?
+}
+
+nonisolated struct CreateReportRequest: Codable, Hashable, Sendable {
+    var taxiNumber: String?
+    var plate: String?
+    var incidentType: String
+    var description: String?
+    var occurredAt: Date?
+    var location: ReportLocation?
+}
+
+nonisolated struct ReportCreated: Codable, Sendable {
+    var id: UUID
+    var status: ReportStatus
+    var locationMode: LocationMode?
+    var area: Area?
+    var governorate: Area?
+    var createdAt: Date
+}
+
+nonisolated struct ReportCard: Codable, Sendable {
+    var id: UUID
+    var incidentType: String
+    var occurredAt: Date?
+    var governorate: Area?
+    var area: Area?
+    var location: LatLon?
+    var locationMode: LocationMode?
+    var createdAt: Date?
+}
+
+nonisolated struct OwnReport: Codable, Sendable, Identifiable {
+    var id: UUID
+    var incidentType: String
+    var status: ReportStatus
+    var occurredAt: Date?
+    var createdAt: Date?
+    var taxiNumber: String?
+    var plate: String?
+    var description: String?
+    var governorate: Area?
+    var area: Area?
+    var location: LatLon?
+    var locationMode: LocationMode?
+}
+
+nonisolated struct OwnReportPage: Codable, Sendable {
+    var items: [OwnReport]
+    var page: Int
+    var size: Int
+    var totalItems: Int
+}
+
+/// The published points of `GET /reports` (a GeoJSON FeatureCollection), reduced to what the map uses.
+nonisolated struct ReportFeatureCollection: Codable, Sendable {
+    struct Feature: Codable, Sendable {
+        struct Geometry: Codable, Sendable { var coordinates: [Double] }
+        struct Properties: Codable, Sendable {
+            var id: UUID
+            var incidentType: String
+            var occurredAt: Date?
+            var governorate: String?
+            var locationMode: LocationMode?
+        }
+        var geometry: Geometry
+        var properties: Properties
+    }
+    var features: [Feature]
+}
+
+nonisolated struct Heatmap: Codable, Sendable {
+    struct Cell: Codable, Sendable { var lon: Double; var lat: Double; var count: Int }
+    var cellSizeDeg: Double
+    var cells: [Cell]
+}
+
+nonisolated struct AreaStats: Codable, Sendable {
+    struct Stat: Codable, Sendable { var code: String; var name: String; var centroid: LatLon?; var count: Int }
+    var level: AreaLevel
+    var areas: [Stat]
+}
+
+// MARK: - Taxis
+
+nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
+    var id: UUID
+    var plate: String?
+    var taxiNumber: String?
+    var governorate: Area?
+    var totalReports: Int
+    var byIncidentType: [String: Int]
+    var firstReportedAt: Date?
+    var lastReportedAt: Date?
+}
+
+nonisolated struct TaxiLookup: Codable, Sendable {
+    var matches: [TaxiSummary]
+}
+
+// MARK: - Areas
+
+nonisolated struct AreaBundle: Codable, Sendable {
+    var version: String
+    var areas: [BundleArea]
+}
+
+nonisolated struct BundleArea: Codable, Sendable {
+    var code: String
+    var level: AreaLevel
+    var parent: String?
+    var governorate: String?
+    var delegation: String?
+    var municipality: String?
+    var nameEn: String?
+    var nameFr: String?
+    var nameAr: String?
+    /// [lon, lat]
+    var centroid: [Double]?
+    /// [west, south, east, north]
+    var bbox: [Double]?
+    /// GeoJSON MultiPolygon coordinates, [lon, lat].
+    var polygons: [[[[Double]]]]?
+}
+
+// MARK: - Identity
+
+nonisolated struct Challenge: Codable, Sendable {
+    var challenge: String
+    var expiresAt: Date?
+}
+
+nonisolated struct KeyProof: Codable, Sendable {
+    var publicKeyJwk: String
+    var challenge: String
+    var signature: String
+}
+
+nonisolated struct RegisterRequest: Codable, Sendable {
+    var key: KeyProof
+    var platform: ClientPlatform
+    var locale: String?
+}
+
+nonisolated struct LoginRequest: Codable, Sendable {
+    var deviceId: UUID
+    var challenge: String
+    var signature: String
+}
+
+nonisolated struct RefreshRequest: Codable, Sendable {
+    var refreshToken: String
+}
+
+nonisolated struct RecoverRequest: Codable, Sendable {
+    var recoveryCode: String?
+    var email: String?
+    var emailCode: String?
+    var key: KeyProof
+    var platform: ClientPlatform
+}
+
+nonisolated struct EmailRequest: Codable, Sendable {
+    var email: String
+}
+
+nonisolated struct EmailConfirmRequest: Codable, Sendable {
+    var email: String
+    var code: String
+}
+
+nonisolated struct AuthSession: Codable, Sendable {
+    var userId: UUID
+    var deviceId: UUID
+    var pseudonym: String
+    var recoveryCode: String?
+    var accessToken: String
+    var accessTokenExpiresAt: Date
+    var refreshToken: String
+    var refreshTokenExpiresAt: Date
+}
+
+nonisolated struct TokenResponse: Codable, Sendable {
+    var accessToken: String
+    var accessTokenExpiresAt: Date
+    var refreshToken: String
+    var refreshTokenExpiresAt: Date
+}
+
+nonisolated struct Me: Codable, Sendable {
+    struct Recovery: Codable, Sendable {
+        var recoveryCode: Bool
+        var email: String?
+        var emailRecoveryAvailable: Bool
+    }
+    var id: UUID
+    var pseudonym: String
+    var locale: String?
+    var createdAt: Date
+    var recovery: Recovery
+}
+
+nonisolated struct UpdateMeRequest: Codable, Sendable {
+    var locale: String?
+    var regeneratePseudonym: Bool?
+}
+
+nonisolated struct Device: Codable, Sendable, Identifiable {
+    var id: UUID
+    var platform: ClientPlatform?
+    var createdAt: Date?
+    var lastUsedAt: Date?
+    var current: Bool
+}
+
+nonisolated struct DeviceList: Codable, Sendable {
+    var devices: [Device]
+}
+
+nonisolated struct RecoveryCodeResponse: Codable, Sendable {
+    var recoveryCode: String
+}

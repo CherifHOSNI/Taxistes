@@ -1,0 +1,119 @@
+# XcodeGen spec: `xcodegen generate` (run inside ios/) writes Taxistes.xcodeproj, which is not committed.
+name: Taxistes
+options:
+  bundleIdPrefix: tn.taxistes
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 6.31.0
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    Debug:
+      # The simulator reaches the Mac's localhost; a device needs the Mac's LAN address here.
+      TAXISTES_API_BASE_URL: http://localhost:8080
+    Release:
+      TAXISTES_API_BASE_URL: https://api.taxistes.tn
+
+targets:
+  Taxistes:
+    type: application
+    platform: iOS
+    sources:
+      - path: Taxistes
+      # Exported by the backend's GazetteerExportIT: AREA mode works offline from the first launch.
+      - path: ../api/gazetteer-bundle.json
+        buildPhase: resources
+    dependencies:
+      - package: MapLibre
+    entitlements:
+      path: Taxistes/Taxistes.entitlements
+      properties:
+        com.apple.developer.devicecheck.appattest-environment: development
+    info:
+      path: Taxistes/Info.plist
+      properties:
+        CFBundleDisplayName: Taxistes
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr, ar]
+        CFBundleAllowMixedLocalizations: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Your position is only used to place a report, and never leaves the phone unless you send it.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        TaxistesAPIBaseURL: $(TAXISTES_API_BASE_URL)
+        # Until the self-hosted Tunisia PMTiles exist (TODO.md): same dev style as the web.
+        TaxistesMapStyleURL: https://tiles.openfreemap.org/styles/liberty
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tn.taxistes.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+
+  TaxistesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TaxistesTests
+      - path: ../api/gazetteer-bundle.json
+        buildPhase: resources
+      - path: ../api/area-lookup-fixture.json
+        buildPhase: resources
+    dependencies:
+      - target: Taxistes
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tn.taxistes.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Taxistes.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Taxistes
+
+  TaxistesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TaxistesUITests
+    dependencies:
+      - target: Taxistes
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tn.taxistes.app.uitests
+        # XCTestCase overrides are nonisolated; the UI calls are marked @MainActor where needed.
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Taxistes
+
+schemes:
+  Taxistes:
+    build:
+      targets:
+        Taxistes: all
+        TaxistesTests: [test]
+        TaxistesUITests: [test]
+    test:
+      gatherCoverageData: false
+      targets:
+        - TaxistesTests
+        - TaxistesUITests
