@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>07 — Signaler, étape 4 : récapitulatif et confirmation</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <text x="20" y="84" class="s">‹ Retour</text>
+  <text x="195" y="84" text-anchor="middle" class="h2">Signaler</text>
+
+  <rect x="20" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="112" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="204" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="296" y="104" width="74" height="4" rx="2" fill="#1B1F2A"/>
+  <text x="20" y="130" class="s">Étape 4 sur 4</text>
+
+  <text x="20" y="166" class="h1">Vérifiez avant d'envoyer</text>
+
+  <rect x="20" y="186" width="350" height="230" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="214" class="lbl" style="fill:#6B7280">TAXI</text>
+  <text x="36" y="236" class="b" style="font-family:'Courier New',monospace;font-weight:600">123 TUN 4567 · Tunis</text>
+  <line x1="36" y1="252" x2="354" y2="252" stroke="#E5E7EB"/>
+  <text x="36" y="276" class="lbl" style="fill:#6B7280">INCIDENT</text>
+  <text x="36" y="298" class="b">Compteur éteint / surfacturation</text>
+  <line x1="36" y1="314" x2="354" y2="314" stroke="#E5E7EB"/>
+  <text x="36" y="338" class="lbl" style="fill:#6B7280">LIEU ET HEURE</text>
+  <text x="36" y="360" class="b">Aujourd'hui, 14:35 · Tunis (~100 m)</text>
+  <line x1="36" y1="376" x2="354" y2="376" stroke="#E5E7EB"/>
+  <text x="36" y="398" class="s">Publié sous le pseudonyme Ombre-4821. Aucun nom ni IP enregistré.</text>
+
+  <!-- Confirmation -->
+  <rect x="20" y="436" width="350" height="92" rx="12" fill="#DCFCE7"/>
+  <circle cx="52" cy="482" r="16" fill="#16A34A"/>
+  <path d="M44 482 l6 6 l10 -12" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="80" y="478" class="b" style="font-weight:600">Signalement envoyé</text>
+  <text x="80" y="498" class="s">Statut : Publié. Il peut être masqué par un modérateur.</text>
+  <text x="80" y="514" class="s">Merci d'aider les autres passagers.</text>
+
+  <text x="20" y="560" class="s">Vous pouvez aussi signaler le même taxi plus tard.</text>
+
+  <rect x="20" y="604" width="350" height="48" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="195" y="633" text-anchor="middle" class="b" style="font-weight:600">Voir ma fiche du taxi</text>
+
+  <rect x="20" y="760" width="350" height="54" rx="12" fill="#FFC727"/>
+  <text x="195" y="793" text-anchor="middle" class="btn">Terminé</text>
+</svg>

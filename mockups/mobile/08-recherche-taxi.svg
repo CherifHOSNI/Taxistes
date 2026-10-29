@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+  </style>
+  <title>08 — Recherche d'un taxi</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <text x="20" y="84" class="h1">Rechercher un taxi</text>
+
+  <rect x="20" y="104" width="350" height="48" rx="24" fill="#FFFFFF" stroke="#1B1F2A" stroke-width="2"/>
+  <circle cx="44" cy="128" r="7" fill="none" stroke="#6B7280" stroke-width="2"/>
+  <line x1="49" y1="133" x2="54" y2="138" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/>
+  <text x="66" y="133" class="b" style="font-family:'Courier New',monospace;font-weight:600">123 TUN</text>
+
+  <!-- Suggestions -->
+  <rect x="20" y="164" width="350" height="128" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="192" class="lbl" style="fill:#6B7280">RÉSULTATS</text>
+
+  <rect x="20" y="202" width="350" height="1" fill="#E5E7EB"/>
+  <text x="36" y="230" class="b" style="font-family:'Courier New',monospace;font-weight:600">123 TUN 4567</text>
+  <text x="36" y="248" class="s">Tunis · 3 signalements</text>
+  <text x="354" y="236" text-anchor="end" class="s">›</text>
+
+  <rect x="20" y="256" width="350" height="1" fill="#E5E7EB"/>
+  <text x="36" y="282" class="b" style="font-family:'Courier New',monospace;font-weight:600">123 TUN 4012</text>
+  <text x="36" y="300" class="s">Ariana · 1 signalement</text>
+  <text x="354" y="288" text-anchor="end" class="s">›</text>
+
+  <!-- Recherche par numéro -->
+  <text x="20" y="330" class="s">Vous cherchez par numéro de taxi ? Changez de critère.</text>
+  <rect x="20" y="346" width="350" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="195" y="373" text-anchor="middle" class="b" style="font-weight:600">Chercher par numéro (T-0427)</text>
+
+  <!-- État vide -->
+  <rect x="20" y="420" width="350" height="180" rx="12" fill="#FFFFFF"/>
+  <circle cx="195" cy="470" r="22" fill="#F5F6F8"/>
+  <path d="M187 466 h16 v12 h-16 z" fill="none" stroke="#6B7280" stroke-width="2"/>
+  <text x="195" y="520" text-anchor="middle" class="h2">Aucun signalement pour ce taxi</text>
+  <text x="195" y="542" text-anchor="middle" class="s">Vérifiez la plaque ou signalez le premier incident.</text>
+  <text x="195" y="576" text-anchor="middle" class="s">Message de l'API : taxi.notFound</text>
+</svg>

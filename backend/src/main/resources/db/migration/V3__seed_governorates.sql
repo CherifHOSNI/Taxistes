@@ -1,0 +1,27 @@
+-- The 24 governorates of Tunisia (ISO 3166-2:TN). Geometry is loaded at startup from
+-- classpath:geo/tun-adm1.geojson (geoBoundaries, ODbL) by AdminAreaGeometryLoader.
+INSERT INTO admin_area (id, code, level, name_en, name_fr, name_ar) VALUES
+    (gen_random_uuid(), 'TN-11', 'GOVERNORATE', 'Tunis',       'Tunis',        'تونس'),
+    (gen_random_uuid(), 'TN-12', 'GOVERNORATE', 'Ariana',      'Ariana',       'أريانة'),
+    (gen_random_uuid(), 'TN-13', 'GOVERNORATE', 'Ben Arous',   'Ben Arous',    'بن عروس'),
+    (gen_random_uuid(), 'TN-14', 'GOVERNORATE', 'Manouba',     'La Manouba',   'منوبة'),
+    (gen_random_uuid(), 'TN-21', 'GOVERNORATE', 'Nabeul',      'Nabeul',       'نابل'),
+    (gen_random_uuid(), 'TN-22', 'GOVERNORATE', 'Zaghouan',    'Zaghouan',     'زغوان'),
+    (gen_random_uuid(), 'TN-23', 'GOVERNORATE', 'Bizerte',     'Bizerte',      'بنزرت'),
+    (gen_random_uuid(), 'TN-31', 'GOVERNORATE', 'Beja',        'Béja',         'باجة'),
+    (gen_random_uuid(), 'TN-32', 'GOVERNORATE', 'Jendouba',    'Jendouba',     'جندوبة'),
+    (gen_random_uuid(), 'TN-33', 'GOVERNORATE', 'Kef',         'Le Kef',       'الكاف'),
+    (gen_random_uuid(), 'TN-34', 'GOVERNORATE', 'Siliana',     'Siliana',      'سليانة'),
+    (gen_random_uuid(), 'TN-41', 'GOVERNORATE', 'Kairouan',    'Kairouan',     'القيروان'),
+    (gen_random_uuid(), 'TN-42', 'GOVERNORATE', 'Kasserine',   'Kasserine',    'القصرين'),
+    (gen_random_uuid(), 'TN-43', 'GOVERNORATE', 'Sidi Bouzid', 'Sidi Bouzid',  'سيدي بوزيد'),
+    (gen_random_uuid(), 'TN-51', 'GOVERNORATE', 'Sousse',      'Sousse',       'سوسة'),
+    (gen_random_uuid(), 'TN-52', 'GOVERNORATE', 'Monastir',    'Monastir',     'المنستير'),
+    (gen_random_uuid(), 'TN-53', 'GOVERNORATE', 'Mahdia',      'Mahdia',       'المهدية'),
+    (gen_random_uuid(), 'TN-61', 'GOVERNORATE', 'Sfax',        'Sfax',         'صفاقس'),
+    (gen_random_uuid(), 'TN-71', 'GOVERNORATE', 'Gafsa',       'Gafsa',        'قفصة'),
+    (gen_random_uuid(), 'TN-72', 'GOVERNORATE', 'Tozeur',      'Tozeur',       'توزر'),
+    (gen_random_uuid(), 'TN-73', 'GOVERNORATE', 'Kebili',      'Kébili',       'قبلي'),
+    (gen_random_uuid(), 'TN-81', 'GOVERNORATE', 'Gabes',       'Gabès',        'قابس'),
+    (gen_random_uuid(), 'TN-82', 'GOVERNORATE', 'Medenine',    'Médenine',     'مدنين'),
+    (gen_random_uuid(), 'TN-83', 'GOVERNORATE', 'Tataouine',   'Tataouine',    'تطاوين');

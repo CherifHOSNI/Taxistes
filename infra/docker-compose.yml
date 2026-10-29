@@ -1,0 +1,45 @@
+# Local stack. `docker compose up -d` starts only the database (the backend runs from the IDE
+# or `./mvnw spring-boot:run`, which also auto-starts this file). `--profile full` adds the API.
+name: taxistes
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    labels:
+      # lets spring-boot-docker-compose recognise a PostGIS image as a Postgres service connection
+      org.springframework.boot.service-connection: postgres
+    environment:
+      POSTGRES_DB: taxistes
+      POSTGRES_USER: taxistes
+      POSTGRES_PASSWORD: taxistes
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taxistes -d taxistes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ../backend
+    profiles: ["full"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/taxistes
+      DB_USERNAME: taxistes
+      DB_PASSWORD: taxistes
+      TAXISTES_PEPPER: ${TAXISTES_PEPPER:-dev-pepper-change-me}
+      TAXISTES_JWT_JWK: ${TAXISTES_JWT_JWK:-}
+      TAXISTES_EMAIL_KEY: ${TAXISTES_EMAIL_KEY:-}
+      TAXISTES_CORS_ORIGINS: ${TAXISTES_CORS_ORIGINS:-http://localhost:4200}
+      TAXISTES_TRUST_PROXY: "false"
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+    ports:
+      - "8080:8080"
+
+volumes:
+  dbdata:

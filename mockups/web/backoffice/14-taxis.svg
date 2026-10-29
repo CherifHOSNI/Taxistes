@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .th{font-size:12px;font-weight:600;fill:#6B7280}
+    .pill{font-size:12px;font-weight:600}
+    .plate{font-family:"Courier New",monospace;font-weight:700;font-size:14px}
+    .btn{font-size:14px;font-weight:600}
+  </style>
+  <title>Back-office — 14 Taxis agrégés et fusion</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <text x="40" y="106" class="nav">Tableau de bord</text>
+  <text x="40" y="146" class="nav">Modération</text>
+  <rect x="16" y="168" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="194" class="nav" style="fill:#FFFFFF;font-weight:600">Taxis</text>
+  <text x="40" y="234" class="nav">Types d'incidents</text>
+  <text x="40" y="274" class="nav">Journal d'actions</text>
+  <text x="40" y="314" class="nav">Comptes staff</text>
+
+  <text x="272" y="70" class="h1">Taxis</text>
+  <text x="272" y="94" class="s">Véhicules agrégés à partir des signalements. Jamais de personne.</text>
+  <rect x="1116" y="50" width="290" height="40" rx="8" fill="#1B1F2A"/>
+  <text x="1261" y="75" text-anchor="middle" class="btn" style="fill:#FFFFFF">Fusionner deux entrées…</text>
+
+  <rect x="272" y="116" width="1136" height="44" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="292" y="143" class="b" style="font-family:'Courier New',monospace">Plaque ou numéro</text>
+  <rect x="640" y="122" width="1" height="32" fill="#E5E7EB"/>
+  <text x="660" y="143" class="b" style="fill:#6B7280">Gouvernorat : tous ▾</text>
+  <rect x="1020" y="122" width="1" height="32" fill="#E5E7EB"/>
+  <text x="1040" y="143" class="b" style="fill:#6B7280">Tri : signalements ▾</text>
+
+  <rect x="272" y="176" width="1136" height="604" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="212" class="th">IDENTIFIANT</text>
+  <text x="520" y="212" class="th">TYPE</text>
+  <text x="620" y="212" class="th">GOUVERNORAT</text>
+  <text x="820" y="212" class="th">SIGNALEMENTS</text>
+  <text x="980" y="212" class="th">PREMIÈRE OBS.</text>
+  <text x="1170" y="212" class="th">DERNIÈRE OBS.</text>
+  <text x="1320" y="212" class="th">ACTION</text>
+  <line x1="272" y1="226" x2="1408" y2="226" stroke="#E5E7EB"/>
+
+  <text x="296" y="262" class="plate">123 TUN 4567</text>
+  <text x="520" y="262" class="pill" style="fill:#1B1F2A">Plaque</text>
+  <text x="620" y="262" class="b">Tunis</text>
+  <text x="820" y="262" class="b" style="font-weight:600">7</text>
+  <text x="980" y="262" class="b">03/2026</text>
+  <text x="1170" y="262" class="b">Aujourd'hui</text>
+  <text x="1320" y="262" class="b" style="fill:#2563EB;font-weight:600">Détail</text>
+  <line x1="272" y1="280" x2="1408" y2="280" stroke="#F5F6F8"/>
+
+  <text x="296" y="316" class="plate">T-0427</text>
+  <text x="520" y="316" class="pill" style="fill:#6B7280">Numéro</text>
+  <text x="620" y="316" class="b">Ariana</text>
+  <text x="820" y="316" class="b" style="font-weight:600">2</text>
+  <text x="980" y="316" class="b">01/2026</text>
+  <text x="1170" y="316" class="b">Hier</text>
+  <text x="1320" y="316" class="b" style="fill:#2563EB;font-weight:600">Détail</text>
+  <line x1="272" y1="334" x2="1408" y2="334" stroke="#F5F6F8"/>
+
+  <text x="296" y="370" class="plate">245 TUN 1190</text>
+  <text x="520" y="370" class="pill" style="fill:#1B1F2A">Plaque</text>
+  <text x="620" y="370" class="b">Ben Arous</text>
+  <text x="820" y="370" class="b" style="font-weight:600">4</text>
+  <text x="980" y="370" class="b">02/2026</text>
+  <text x="1170" y="370" class="b">Il y a 3 j</text>
+  <text x="1320" y="370" class="b" style="fill:#2563EB;font-weight:600">Détail</text>
+  <line x1="272" y1="388" x2="1408" y2="388" stroke="#F5F6F8"/>
+
+  <!-- Suggestion de fusion -->
+  <rect x="296" y="404" width="1088" height="84" rx="10" fill="#FFF7DB"/>
+  <text x="316" y="434" class="b" style="font-weight:600">Suggestion de fusion : T-0427 ↔ 123 TUN 4012</text>
+  <text x="316" y="456" class="s">Même gouvernorat (Ariana), mêmes types, intervalle de 2 jours. Fusion manuelle uniquement.</text>
+  <rect x="1200" y="446" width="170" height="32" rx="8" fill="#1B1F2A"/>
+  <text x="1285" y="467" text-anchor="middle" class="btn" style="fill:#FFFFFF">Examiner la fusion</text>
+
+  <line x1="272" y1="508" x2="1408" y2="508" stroke="#F5F6F8"/>
+  <text x="296" y="548" class="s">Pagination : 25 par page · 3 taxis sur 1 042 affichés.</text>
+  <text x="296" y="580" class="s">Règle : une plaque est unique ; un numéro de taxi n'est unique qu'au sein d'un gouvernorat.</text>
+</svg>

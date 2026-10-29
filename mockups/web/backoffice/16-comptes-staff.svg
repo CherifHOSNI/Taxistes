@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .th{font-size:12px;font-weight:600;fill:#6B7280}
+    .pill{font-size:12px;font-weight:600}
+    .btn{font-size:14px;font-weight:600}
+  </style>
+  <title>Back-office — 16 Comptes staff (administrateur)</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <text x="40" y="106" class="nav">Tableau de bord</text>
+  <text x="40" y="146" class="nav">Modération</text>
+  <text x="40" y="186" class="nav">Taxis</text>
+  <text x="40" y="226" class="nav">Types d'incidents</text>
+  <text x="40" y="266" class="nav">Journal d'actions</text>
+  <rect x="16" y="288" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="314" class="nav" style="fill:#FFFFFF;font-weight:600">Comptes staff</text>
+
+  <text x="272" y="70" class="h1">Comptes staff</text>
+  <text x="272" y="94" class="s">Réservé aux administrateurs. Aucun mot de passe n'est affiché.</text>
+  <rect x="1156" y="50" width="250" height="40" rx="8" fill="#1B1F2A"/>
+  <text x="1281" y="75" text-anchor="middle" class="btn" style="fill:#FFFFFF">+ Inviter un membre</text>
+
+  <rect x="272" y="116" width="1136" height="360" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="152" class="th">E-MAIL</text>
+  <text x="620" y="152" class="th">RÔLE</text>
+  <text x="780" y="152" class="th">2FA (TOTP)</text>
+  <text x="940" y="152" class="th">CRÉÉ LE</text>
+  <text x="1090" y="152" class="th">STATUT</text>
+  <text x="1300" y="152" class="th">ACTION</text>
+  <line x1="272" y1="166" x2="1408" y2="166" stroke="#E5E7EB"/>
+
+  <text x="296" y="200" class="b">admin@taxistes.tn</text>
+  <rect x="620" y="184" width="84" height="24" rx="12" fill="#1B1F2A"/><text x="662" y="200" text-anchor="middle" class="pill" style="fill:#FFFFFF">ADMIN</text>
+  <text x="780" y="200" class="b" style="fill:#16A34A;font-weight:600">Activé</text>
+  <text x="940" y="200" class="b">03/2026</text>
+  <rect x="1090" y="184" width="66" height="24" rx="12" fill="#DCFCE7"/><text x="1123" y="200" text-anchor="middle" class="pill" style="fill:#16A34A">Actif</text>
+  <text x="1300" y="200" class="b" style="fill:#6B7280">—</text>
+  <line x1="272" y1="218" x2="1408" y2="218" stroke="#F5F6F8"/>
+
+  <text x="296" y="252" class="b">moderation@taxistes.tn</text>
+  <rect x="620" y="236" width="104" height="24" rx="12" fill="#E5E7EB"/><text x="672" y="252" text-anchor="middle" class="pill">MODERATOR</text>
+  <text x="780" y="252" class="b" style="fill:#16A34A;font-weight:600">Activé</text>
+  <text x="940" y="252" class="b">04/2026</text>
+  <rect x="1090" y="236" width="66" height="24" rx="12" fill="#DCFCE7"/><text x="1123" y="252" text-anchor="middle" class="pill" style="fill:#16A34A">Actif</text>
+  <text x="1300" y="252" class="b" style="fill:#2563EB;font-weight:600">Désactiver</text>
+  <line x1="272" y1="270" x2="1408" y2="270" stroke="#F5F6F8"/>
+
+  <text x="296" y="304" class="b">moderation2@taxistes.tn</text>
+  <rect x="620" y="288" width="104" height="24" rx="12" fill="#E5E7EB"/><text x="672" y="304" text-anchor="middle" class="pill">MODERATOR</text>
+  <text x="780" y="304" class="b" style="fill:#D97706;font-weight:600">À configurer</text>
+  <text x="940" y="304" class="b">09/2026</text>
+  <rect x="1090" y="288" width="104" height="24" rx="12" fill="#FEF3C7"/><text x="1142" y="304" text-anchor="middle" class="pill" style="fill:#D97706">Invitation</text>
+  <text x="1300" y="304" class="b" style="fill:#2563EB;font-weight:600">Renvoyer</text>
+  <line x1="272" y1="322" x2="1408" y2="322" stroke="#F5F6F8"/>
+
+  <text x="296" y="356" class="b" style="fill:#6B7280">ancien.modo@taxistes.tn</text>
+  <rect x="620" y="340" width="104" height="24" rx="12" fill="#E5E7EB"/><text x="672" y="356" text-anchor="middle" class="pill">MODERATOR</text>
+  <text x="780" y="356" class="b" style="fill:#6B7280">Activé</text>
+  <text x="940" y="356" class="b">01/2026</text>
+  <rect x="1090" y="340" width="90" height="24" rx="12" fill="#FEE2E2"/><text x="1135" y="356" text-anchor="middle" class="pill" style="fill:#DC2626">Désactivé</text>
+  <text x="1300" y="356" class="b" style="fill:#2563EB;font-weight:600">Réactiver</text>
+
+  <!-- Règles -->
+  <rect x="272" y="500" width="1136" height="200" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="540" class="h2">Règles d'accès</text>
+  <text x="296" y="572" class="b">· MODERATOR : publier, masquer, retirer et restaurer des signalements ; examiner les abus.</text>
+  <text x="296" y="600" class="b">· ADMIN : tout le précédent, plus les taxis (fusion), la taxonomie et les comptes staff.</text>
+  <text x="296" y="628" class="b">· Désactiver un compte coupe ses sessions ; l'historique de ses actions est conservé.</text>
+  <text x="296" y="672" class="s">Un membre ne peut pas se désactiver lui-même. Les comptes sans 2FA activée ne peuvent pas agir.</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:52px;font-weight:700}
+    .h2{font-size:20px;font-weight:600}
+    .b{font-size:16px}
+    .s{font-size:13px;fill:#6B7280}
+    .nav{font-size:15px;font-weight:500}
+    .btn{font-size:16px;font-weight:600}
+    .kpi{font-size:34px;font-weight:700}
+  </style>
+  <title>Web public — 01 Accueil</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <!-- Barre de navigation -->
+  <rect width="1440" height="72" fill="#FFFFFF"/>
+  <rect x="48" y="22" width="28" height="28" rx="7" fill="#FFC727"/>
+  <text x="88" y="44" class="h2">Taxistes</text>
+  <text x="250" y="44" class="nav">Carte</text>
+  <text x="326" y="44" class="nav">Statistiques</text>
+  <text x="446" y="44" class="nav">Rechercher un taxi</text>
+  <text x="634" y="44" class="nav">Confidentialité</text>
+  <text x="1080" y="44" class="nav" style="fill:#6B7280">Espace staff</text>
+  <rect x="1236" y="18" width="156" height="36" rx="18" fill="#1B1F2A"/>
+  <text x="1314" y="41" text-anchor="middle" class="nav" style="fill:#FFFFFF">Signaler</text>
+
+  <!-- Hero -->
+  <text x="48" y="160" class="s" style="font-weight:600;fill:#1B1F2A">ANONYME · SANS COMPTE OBLIGATOIRE</text>
+  <text x="48" y="230" class="h1">Signalez un incident</text>
+  <text x="48" y="290" class="h1" style="fill:#B8860B">en moins de deux minutes.</text>
+  <text x="48" y="338" class="b" style="fill:#4B5563">Refus de course, compteur trafiqué, insultes : vos signalements</text>
+  <text x="48" y="362" class="b" style="fill:#4B5563">aident les autres passagers à choisir le bon taxi.</text>
+
+  <!-- Recherche plaque -->
+  <rect x="48" y="400" width="560" height="60" rx="30" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <text x="76" y="437" class="b" style="fill:#6B7280">Plaque ou numéro de taxi, ex. 123 TUN 4567</text>
+  <rect x="620" y="400" width="170" height="60" rx="30" fill="#1B1F2A"/>
+  <text x="705" y="436" text-anchor="middle" class="btn" style="fill:#FFFFFF">Rechercher</text>
+
+  <rect x="48" y="484" width="220" height="52" rx="12" fill="#FFC727"/>
+  <text x="158" y="516" text-anchor="middle" class="btn">Signaler un incident</text>
+  <rect x="284" y="484" width="220" height="52" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="394" y="516" text-anchor="middle" class="btn">Voir la carte</text>
+
+  <!-- Chiffres -->
+  <rect x="48" y="590" width="172" height="110" rx="12" fill="#FFFFFF"/>
+  <text x="68" y="642" class="kpi">1 284</text>
+  <text x="68" y="668" class="s">signalements publiés</text>
+  <rect x="236" y="590" width="172" height="110" rx="12" fill="#FFFFFF"/>
+  <text x="256" y="642" class="kpi">24</text>
+  <text x="256" y="668" class="s">gouvernorats couverts</text>
+  <rect x="424" y="590" width="172" height="110" rx="12" fill="#FFFFFF"/>
+  <text x="444" y="642" class="kpi">8</text>
+  <text x="444" y="668" class="s">types d'incidents</text>
+
+  <!-- Panneau carte -->
+  <rect x="700" y="128" width="692" height="640" rx="16" fill="#E8EEF2"/>
+  <path d="M1000 190 L1080 215 L1130 300 L1160 400 L1120 470 L1100 560 L1040 650 L1000 720 L960 690 L940 600 L890 530 L870 440 L840 360 L880 270 L930 210 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="1040" cy="300" r="11" fill="#DC2626"/>
+  <circle cx="1100" cy="380" r="9" fill="#F59E0B"/>
+  <circle cx="990" cy="420" r="9" fill="#F97316"/>
+  <circle cx="1070" cy="560" r="12" fill="#DC2626"/>
+  <circle cx="1010" cy="610" r="8" fill="#84CC16"/>
+  <circle cx="918" cy="520" r="9" fill="#F59E0B"/>
+  <rect x="724" y="700" width="200" height="48" rx="10" fill="#FFFFFF"/>
+  <text x="824" y="729" text-anchor="middle" class="s" style="fill:#1B1F2A;font-weight:600">Tunis · 412 signalements</text>
+  <text x="1366" y="150" text-anchor="end" class="s">Carte indicative · données publiées</text>
+
+  <!-- Footer -->
+  <line x1="48" y1="812" x2="1392" y2="812" stroke="#E5E7EB"/>
+  <text x="48" y="850" class="s">© Taxistes · Aucun nom de passager ni de chauffeur n'est publié.</text>
+  <text x="1392" y="850" text-anchor="end" class="s">fr · en · ar-TN</text>
+</svg>

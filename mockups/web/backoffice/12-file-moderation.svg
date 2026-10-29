@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .th{font-size:12px;font-weight:600;fill:#6B7280}
+    .pill{font-size:12px;font-weight:600}
+    .plate{font-family:"Courier New",monospace;font-weight:700;font-size:14px}
+  </style>
+  <title>Back-office — 12 File de modération</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <text x="40" y="106" class="nav">Tableau de bord</text>
+  <rect x="16" y="120" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="146" class="nav" style="fill:#FFFFFF;font-weight:600">Modération</text>
+  <text x="40" y="186" class="nav">Taxis</text>
+  <text x="40" y="226" class="nav">Types d'incidents</text>
+  <text x="40" y="266" class="nav">Journal d'actions</text>
+  <text x="40" y="306" class="nav">Comptes staff</text>
+
+  <text x="272" y="70" class="h1">File de modération</text>
+  <text x="272" y="94" class="s">23 signalements en attente · trié par gravité décroissante</text>
+
+  <!-- Filtres -->
+  <rect x="272" y="116" width="150" height="36" rx="18" fill="#1B1F2A"/><text x="347" y="139" text-anchor="middle" class="pill" style="fill:#FFFFFF">En attente (23)</text>
+  <rect x="432" y="116" width="130" height="36" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/><text x="497" y="139" text-anchor="middle" class="pill">Signalés (6)</text>
+  <rect x="572" y="116" width="120" height="36" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/><text x="632" y="139" text-anchor="middle" class="pill">Masqués</text>
+  <rect x="1096" y="116" width="200" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="1114" y="139" class="s" style="fill:#1B1F2A">Recherche : plaque, pseudonyme</text>
+  <rect x="1306" y="116" width="102" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="1322" y="139" class="s" style="fill:#1B1F2A">Gouv. ▾</text>
+
+  <!-- Tableau -->
+  <rect x="272" y="172" width="1136" height="600" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="208" class="th">GRAVITÉ</text>
+  <text x="372" y="208" class="th">REÇU</text>
+  <text x="472" y="208" class="th">TAXI</text>
+  <text x="640" y="208" class="th">TYPE</text>
+  <text x="862" y="208" class="th">GOUV.</text>
+  <text x="962" y="208" class="th">SIGNALÉ PAR</text>
+  <text x="1110" y="208" class="th">DRAPEAUX</text>
+  <text x="1230" y="208" class="th">ACTION</text>
+  <line x1="272" y1="220" x2="1408" y2="220" stroke="#E5E7EB"/>
+
+  <rect x="296" y="236" width="36" height="22" rx="11" fill="#DC2626"/><text x="314" y="251" text-anchor="middle" class="pill" style="fill:#FFFFFF">5</text>
+  <text x="372" y="251" class="s" style="fill:#1B1F2A">14:02</text>
+  <text x="472" y="251" class="plate">123 TUN 4567</text>
+  <text x="640" y="251" class="b">Harcèlement</text>
+  <text x="862" y="251" class="b">Tunis</text>
+  <text x="962" y="251" class="b">Ombre-4821</text>
+  <rect x="1110" y="238" width="22" height="18" rx="9" fill="#FEE2E2"/><text x="1121" y="251" text-anchor="middle" class="s" style="fill:#DC2626;font-weight:600">2</text>
+  <rect x="1230" y="236" width="90" height="30" rx="8" fill="#1B1F2A"/><text x="1275" y="256" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">Examiner</text>
+  <line x1="272" y1="278" x2="1408" y2="278" stroke="#F5F6F8"/>
+
+  <rect x="296" y="292" width="36" height="22" rx="11" fill="#F97316"/><text x="314" y="307" text-anchor="middle" class="pill" style="fill:#FFFFFF">4</text>
+  <text x="372" y="307" class="s" style="fill:#1B1F2A">13:40</text>
+  <text x="472" y="307" class="plate">245 TUN 1190</text>
+  <text x="640" y="307" class="b">Insultes</text>
+  <text x="862" y="307" class="b">Ben Arous</text>
+  <text x="962" y="307" class="b">Faris-0937</text>
+  <rect x="1110" y="294" width="22" height="18" rx="9" fill="#F5F6F8"/><text x="1121" y="307" text-anchor="middle" class="s">0</text>
+  <rect x="1230" y="292" width="90" height="30" rx="8" fill="#1B1F2A"/><text x="1275" y="312" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">Examiner</text>
+  <line x1="272" y1="334" x2="1408" y2="334" stroke="#F5F6F8"/>
+
+  <rect x="296" y="348" width="36" height="22" rx="11" fill="#F59E0B"/><text x="314" y="363" text-anchor="middle" class="pill" style="fill:#FFFFFF">3</text>
+  <text x="372" y="363" class="s" style="fill:#1B1F2A">12:15</text>
+  <text x="472" y="363" class="plate">118 TUN 0937</text>
+  <text x="640" y="363" class="b">Surfacturation</text>
+  <text x="862" y="363" class="b">Sousse</text>
+  <text x="962" y="363" class="b">Anonyme</text>
+  <rect x="1110" y="350" width="22" height="18" rx="9" fill="#FEE2E2"/><text x="1121" y="363" text-anchor="middle" class="s" style="fill:#DC2626;font-weight:600">1</text>
+  <rect x="1230" y="348" width="90" height="30" rx="8" fill="#1B1F2A"/><text x="1275" y="368" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">Examiner</text>
+  <line x1="272" y1="390" x2="1408" y2="390" stroke="#F5F6F8"/>
+
+  <rect x="296" y="404" width="36" height="22" rx="11" fill="#84CC16"/><text x="314" y="419" text-anchor="middle" class="pill" style="fill:#1B1F2A">2</text>
+  <text x="372" y="419" class="s" style="fill:#1B1F2A">11:58</text>
+  <text x="472" y="419" class="plate">T-0427</text>
+  <text x="640" y="419" class="b">Refus de s'arrêter</text>
+  <text x="862" y="419" class="b">Ariana</text>
+  <text x="962" y="419" class="b">Anonyme</text>
+  <rect x="1110" y="406" width="22" height="18" rx="9" fill="#F5F6F8"/><text x="1121" y="419" text-anchor="middle" class="s">0</text>
+  <rect x="1230" y="404" width="90" height="30" rx="8" fill="#1B1F2A"/><text x="1275" y="424" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">Examiner</text>
+  <line x1="272" y1="446" x2="1408" y2="446" stroke="#F5F6F8"/>
+
+  <rect x="296" y="460" width="36" height="22" rx="11" fill="#22C55E"/><text x="314" y="475" text-anchor="middle" class="pill" style="fill:#FFFFFF">1</text>
+  <text x="372" y="475" class="s" style="fill:#1B1F2A">09:30</text>
+  <text x="472" y="475" class="plate">301 TUN 2210</text>
+  <text x="640" y="475" class="b">Fume dans le taxi</text>
+  <text x="862" y="475" class="b">Monastir</text>
+  <text x="962" y="475" class="b">Ombre-4821</text>
+  <rect x="1110" y="462" width="22" height="18" rx="9" fill="#F5F6F8"/><text x="1121" y="475" text-anchor="middle" class="s">0</text>
+  <rect x="1230" y="460" width="90" height="30" rx="8" fill="#1B1F2A"/><text x="1275" y="480" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">Examiner</text>
+  <line x1="272" y1="502" x2="1408" y2="502" stroke="#F5F6F8"/>
+
+  <text x="296" y="560" class="s">Les lignes sont triées par gravité, puis par date. Les abus signalés remontent en tête.</text>
+  <text x="296" y="580" class="s">Pagination : 25 par page · Exporter en CSV désactivé (données sensibles).</text>
+</svg>

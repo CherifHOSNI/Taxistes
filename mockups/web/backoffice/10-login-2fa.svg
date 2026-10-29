@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:26px;font-weight:700}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>Back-office — 10 Connexion staff avec 2FA</title>
+  <rect width="1440" height="900" fill="#1B1F2A"/>
+
+  <rect x="570" y="150" width="300" height="600" rx="16" fill="#FFFFFF"/>
+  <rect x="705" y="176" width="30" height="30" rx="8" fill="#FFC727"/>
+  <text x="720" y="236" text-anchor="middle" class="h1" style="font-size:22px">Espace staff</text>
+  <text x="720" y="258" text-anchor="middle" class="s">Modérateurs et administrateurs uniquement</text>
+
+  <text x="594" y="300" class="lbl">E-mail professionnel</text>
+  <rect x="594" y="312" width="252" height="42" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="608" y="338" class="b">moderation@taxistes.tn</text>
+
+  <text x="594" y="378" class="lbl">Mot de passe</text>
+  <rect x="594" y="390" width="252" height="42" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="608" y="416" class="b" style="letter-spacing:2px">••••••••••</text>
+
+  <text x="594" y="466" class="lbl">Code d'authentification (6 chiffres)</text>
+  <rect x="594" y="478" width="36" height="44" rx="6" fill="#F5F6F8" stroke="#1B1F2A" stroke-width="2"/><text x="612" y="508" text-anchor="middle" class="b" style="font-size:18px;font-weight:600">4</text>
+  <rect x="638" y="478" width="36" height="44" rx="6" fill="#F5F6F8" stroke="#E5E7EB"/><text x="656" y="508" text-anchor="middle" class="b" style="font-size:18px;font-weight:600">8</text>
+  <rect x="682" y="478" width="36" height="44" rx="6" fill="#F5F6F8" stroke="#E5E7EB"/><text x="700" y="508" text-anchor="middle" class="b" style="font-size:18px;font-weight:600">2</text>
+  <rect x="726" y="478" width="36" height="44" rx="6" fill="#F5F6F8" stroke="#E5E7EB"/><text x="744" y="508" text-anchor="middle" class="b" style="font-size:18px;font-weight:600">1</text>
+  <rect x="770" y="478" width="36" height="44" rx="6" fill="#F5F6F8" stroke="#E5E7EB"/>
+  <rect x="814" y="478" width="32" height="44" rx="6" fill="#F5F6F8" stroke="#E5E7EB"/>
+  <text x="594" y="544" class="s">Code de l'application d'authentification (TOTP).</text>
+
+  <rect x="594" y="580" width="252" height="46" rx="10" fill="#FFC727"/>
+  <text x="720" y="608" text-anchor="middle" class="btn">Se connecter</text>
+  <text x="720" y="652" text-anchor="middle" class="s">Mot de passe oublié ? Contactez un administrateur.</text>
+
+  <text x="720" y="800" text-anchor="middle" class="s" style="fill:#9CA3AF">Accès journalisé. Les actions sont tracées dans le journal de modération.</text>
+</svg>

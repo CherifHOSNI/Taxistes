@@ -1,0 +1,61 @@
+package tn.taxistes.security;
+
+import java.util.List;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import tn.taxistes.common.TaxistesProperties;
+
+/**
+ * Stateless API. Everything a citizen needs to report and browse is public; account-bound
+ * endpoints ({@code /me/**}) require one of our own ES256 JWTs, issued by the account module.
+ */
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+
+	@Bean
+	SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+		http
+			.csrf(csrf -> csrf.disable())
+			.cors(Customizer.withDefaults())
+			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.authorizeHttpRequests(auth -> auth
+				.requestMatchers(HttpMethod.GET,
+						"/api/v1/incident-types",
+						"/api/v1/reports", "/api/v1/reports/heatmap", "/api/v1/reports/*",
+						"/api/v1/taxis/lookup",
+						"/actuator/health", "/actuator/health/**",
+						"/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",
+						"/swagger-ui.html", "/swagger-ui/**").permitAll()
+				.requestMatchers(HttpMethod.POST, "/api/v1/reports", "/api/v1/auth/**").permitAll()
+				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+				.anyRequest().authenticated())
+			.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+		return http.build();
+	}
+
+	@Bean
+	CorsConfigurationSource corsConfigurationSource(TaxistesProperties props) {
+		CorsConfiguration cors = new CorsConfiguration();
+		cors.setAllowedOrigins(props.security().corsAllowedOrigins());
+		cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+		cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language",
+				"X-Install-Id", "X-Client-Platform"));
+		cors.setExposedHeaders(List.of("Location", "Retry-After"));
+		cors.setMaxAge(3600L);
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/api/**", cors);
+		return source;
+	}
+}

@@ -1,0 +1,20 @@
+package tn.taxistes.taxi;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import tn.taxistes.geo.AreaDto;
+
+@Schema(description = "Published-report summary for one taxi. Never contains driver or reporter data.")
+public record TaxiSummaryDto(
+		UUID id,
+		@Schema(example = "123TU4567") String plate,
+		@Schema(example = "42") String taxiNumber,
+		AreaDto governorate,
+		long totalReports,
+		@Schema(description = "Report count per incident type code") Map<String, Long> byIncidentType,
+		Instant firstReportedAt,
+		Instant lastReportedAt) {
+}

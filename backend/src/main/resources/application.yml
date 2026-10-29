@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: taxistes-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/taxistes}
+    username: ${DB_USERNAME:taxistes}
+    password: ${DB_PASSWORD:taxistes}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # Flyway owns the schema
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    # messages_fr escapes apostrophes as '' (MessageFormat), so format even messages without arguments
+    always-use-message-format: true
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  # Recovery e-mails are sent only when SPRING_MAIL_HOST (+ _PORT, _USERNAME, _PASSWORD) is set;
+  # otherwise e-mail recovery answers 503. Not declared here: an empty host would still enable the sender.
+
+  docker:
+    compose:
+      file: ../infra/docker-compose.yml
+      skip:
+        in-tests: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+taxistes:
+  security:
+    # Server-side secret used to HMAC IPs and install ids. MUST be overridden in production.
+    pepper: ${TAXISTES_PEPPER:dev-pepper-change-me}
+    # Honour X-Forwarded-For (only enable behind a trusted reverse proxy).
+    trust-proxy: ${TAXISTES_TRUST_PROXY:false}
+    cors-allowed-origins: ${TAXISTES_CORS_ORIGINS:http://localhost:4200}
+    jwt:
+      # EC P-256 JWK (JSON) including the private part. Generate with JwtKeyGenerator.
+      # When empty an ephemeral key is generated at startup (dev only).
+      jwk: ${TAXISTES_JWT_JWK:}
+    # 32-byte AES key (base64) encrypting optional recovery e-mails. Kept separate from the pepper so
+    # a leaked pepper alone does not reveal addresses. When empty a key is derived from the pepper (dev only).
+    email-key: ${TAXISTES_EMAIL_KEY:}
+  auth:
+    access-token-ttl: 15m
+    refresh-token-ttl: 90d
+    challenge-ttl: 2m
+    email-code-ttl: 15m
+    # Caps challenge / register / login / refresh / recovery calls per network address.
+    max-per-hour-per-ip: ${TAXISTES_AUTH_MAX_PER_HOUR_PER_IP:60}
+    mail-from: ${TAXISTES_MAIL_FROM:no-reply@taxistes.tn}
+  reports:
+    # Publish reports immediately; moderators can hide them later. Set false to require review first.
+    auto-publish: ${TAXISTES_REPORTS_AUTO_PUBLISH:true}
+    max-per-hour-per-ip: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP:20}
+    max-per-hour-per-install: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_INSTALL:10}

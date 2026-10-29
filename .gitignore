@@ -1,0 +1,41 @@
+### Secrets / local env ###
+.env
+.env.*
+!.env.example
+
+### Backend (Maven) ###
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+### Web (Angular) ###
+web/node_modules/
+web/dist/
+web/.angular/
+
+### Android ###
+android/build/
+android/**/build/
+android/local.properties
+android/.gradle/
+.kotlin
+
+### iOS ###
+ios/build/
+ios/DerivedData/
+ios/**/xcuserdata/
+ios/Pods/
+
+### Local tooling ###
+.idea/
+.claude/
+.vscode/
+out/
+*.iws
+*.iml
+*.ipr
+
+### Mac OS ###
+.DS_Store
+
+### Logs ###
+*.log

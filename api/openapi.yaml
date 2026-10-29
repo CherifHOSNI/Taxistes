@@ -1,0 +1,1132 @@
+openapi: 3.1.0
+info:
+  title: Taxistes API
+  description: |
+    Public API for reporting abusive taxi drivers in Tunisia.
+
+    * Reporting and browsing the map need **no account**.
+    * Send `Accept-Language: en | fr | ar-TN` to get localized labels and error messages.
+    * Send `X-Install-Id` (a random id generated once per app install) so abuse limits apply per device instead of per network. It is only ever stored as a keyed hash.
+    * Send `X-Client-Platform: IOS | ANDROID | WEB` for aggregate statistics.
+    * Accounts are optional and anonymous: a device key pair and a random pseudonym, never a password, phone number or name (see the Auth endpoints).
+  license:
+    name: AGPL-3.0-or-later
+  version: v1
+servers:
+- url: http://localhost
+  description: Generated server url
+tags:
+- name: Taxis
+  description: Aggregated history per vehicle (public summary)
+- name: My reports
+  description: Reports filed while signed in (author only)
+- name: Auth
+  description: "Anonymous device accounts. The device keeps an EC P-256 private key\
+    \ (Secure Enclave, Android Keystore or a non-extractable WebCrypto key) and proves\
+    \ possession by signing a fresh challenge. No password, phone number or name is\
+    \ ever asked."
+- name: Reports
+  description: "Submit and browse incident reports (public, anonymous)"
+- name: Taxonomy
+  description: Incident categories (public)
+- name: Me
+  description: The signed-in pseudonymous account
+paths:
+  /api/v1/reports:
+    get:
+      tags:
+      - Reports
+      summary: Published reports inside a bounding box as GeoJSON
+      description: Coordinates are snapped to a ~100 m grid. Use for clustered markers.
+      operationId: inBox
+      parameters:
+      - name: bbox
+        in: query
+        description: "west,south,east,north"
+        required: true
+        schema:
+          type: string
+        example: "10.0,36.7,10.4,36.95"
+      - name: since
+        in: query
+        description: Only incidents at or after this instant
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: types
+        in: query
+        description: Comma-separated incident type codes
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 500
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FeatureCollection"
+    post:
+      tags:
+      - Reports
+      summary: Submit a report
+      description: No account needed. If a bearer token is present the report is linked
+        to that pseudonymous account so the user can see or withdraw it later.
+      operationId: create
+      parameters:
+      - name: X-Install-Id
+        in: header
+        description: Random id generated once per app install
+        required: false
+        schema:
+          type: string
+      - name: X-Client-Platform
+        in: header
+        description: IOS | ANDROID | WEB
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReportRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportCreatedResponse"
+        "400":
+          description: Validation error (problem+json)
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportCreatedResponse"
+        "429":
+          description: Too many reports from this device or network
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportCreatedResponse"
+  /api/v1/me/recovery/email:
+    post:
+      tags:
+      - Me
+      summary: "Optional recovery e-mail, step 1: send a verification code to the\
+        \ address"
+      operationId: startEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "503":
+          description: E-mail recovery is not configured on this server
+        "202":
+          description: Accepted
+      security:
+      - bearer: []
+    delete:
+      tags:
+      - Me
+      summary: Forget my recovery e-mail
+      operationId: removeEmail
+      responses:
+        "204":
+          description: Removed
+      security:
+      - bearer: []
+  /api/v1/me/recovery/email/confirm:
+    post:
+      tags:
+      - Me
+      summary: "Optional recovery e-mail, step 2: confirm the code; the address is\
+        \ stored encrypted"
+      operationId: confirmEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailConfirmRequest"
+        required: true
+      responses:
+        "400":
+          description: Wrong or expired code
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+        "409":
+          description: Address already used by another account
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+      security:
+      - bearer: []
+  /api/v1/me/recovery-code:
+    post:
+      tags:
+      - Me
+      summary: Issue a new recovery code (shown once; the old one stops working)
+      operationId: newRecoveryCode
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RecoveryCodeResponse"
+      security:
+      - bearer: []
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Rotate the refresh token
+      description: The presented token stops working. Re-using an old token signs
+        the device out.
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "401":
+          description: "Unknown, expired or already used refresh token"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+  /api/v1/auth/recover:
+    post:
+      tags:
+      - Auth
+      summary: Move an account to this device
+      description: With the recovery code (a new one is returned) or an e-mailed code.
+        All other devices of the account are signed out.
+      operationId: recover
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecoverRequest"
+        required: true
+      responses:
+        "400":
+          description: Wrong or expired code
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+  /api/v1/auth/recover/email:
+    post:
+      tags:
+      - Auth
+      summary: E-mail a recovery code
+      description: "Always 202: the answer never reveals whether the address is known."
+      operationId: startEmailRecovery
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "503":
+          description: E-mail recovery is not configured on this server
+        "202":
+          description: Accepted
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Revoke a refresh token (always 204)
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+  /api/v1/auth/device/register:
+    post:
+      tags:
+      - Auth
+      summary: Create an account for this device key
+      description: "Returns tokens, a random pseudonym and the **recovery code, shown\
+        \ only this once**."
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "401":
+          description: Challenge expired/unknown or bad signature
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "409":
+          description: This key is already registered
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+  /api/v1/auth/device/login:
+    post:
+      tags:
+      - Auth
+      summary: Sign in with a registered device key
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "401":
+          description: "Unknown or revoked device, expired challenge or bad signature"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+  /api/v1/auth/challenge:
+    post:
+      tags:
+      - Auth
+      summary: Get a single-use nonce to sign (valid 2 minutes)
+      operationId: challenge
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChallengeResponse"
+  /api/v1/me:
+    get:
+      tags:
+      - Me
+      summary: My profile
+      description: The pseudonym is rendered in the Accept-Language language.
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+      security:
+      - bearer: []
+    delete:
+      tags:
+      - Me
+      summary: Erase my account
+      description: "Devices, tokens, pseudonym and recovery data are deleted. My reports\
+        \ stay on the map without any link to me, unless withdrawReports=true."
+      operationId: delete
+      parameters:
+      - name: withdrawReports
+        in: query
+        description: Also withdraw all my reports
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "204":
+          description: Erased
+      security:
+      - bearer: []
+    patch:
+      tags:
+      - Me
+      summary: Change my preferred language or draw a new pseudonym
+      operationId: update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+      security:
+      - bearer: []
+  /api/v1/taxis/lookup:
+    get:
+      tags:
+      - Taxis
+      summary: Look up a taxi by plate or number
+      description: "Provide `plate` **or** `number`. Numbers repeat between governorates,\
+        \ so a number alone may return several matches; add `governorate` (TN-xx)\
+        \ to narrow."
+      operationId: lookup
+      parameters:
+      - name: plate
+        in: query
+        required: false
+        schema:
+          type: string
+        example: 123
+      - name: number
+        in: query
+        required: false
+        schema:
+          type: string
+        example: 42
+      - name: governorate
+        in: query
+        required: false
+        schema:
+          type: string
+        example: TN-11
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LookupResponse"
+  /api/v1/reports/{id}:
+    get:
+      tags:
+      - Reports
+      summary: Anonymised card for one published report
+      operationId: card
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: Unknown or not published
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportCardDto"
+  /api/v1/reports/heatmap:
+    get:
+      tags:
+      - Reports
+      summary: Report density grid inside a bounding box
+      description: Cell size follows `zoom` (1/16 of a tile) but never goes below
+        the privacy grid.
+      operationId: heatmap
+      parameters:
+      - name: bbox
+        in: query
+        description: "west,south,east,north"
+        required: true
+        schema:
+          type: string
+        example: "10.0,36.7,10.4,36.95"
+      - name: zoom
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: since
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: types
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HeatmapResponse"
+  /api/v1/me/reports:
+    get:
+      tags:
+      - My reports
+      summary: "My reports, newest first, exactly as I submitted them"
+      operationId: list
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OwnReportPage"
+      security:
+      - bearer: []
+  /api/v1/me/devices:
+    get:
+      tags:
+      - Me
+      summary: Devices signed in to my account
+      operationId: devices
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DeviceList"
+      security:
+      - bearer: []
+  /api/v1/incident-types:
+    get:
+      tags:
+      - Taxonomy
+      summary: List active incident types
+      description: "Labels follow `Accept-Language` (en, fr, ar-TN)."
+      operationId: list_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IncidentTypeDto"
+  /api/v1/me/reports/{id}:
+    delete:
+      tags:
+      - My reports
+      summary: Withdraw one of my reports
+      description: It leaves the map and the taxi statistics. Idempotent.
+      operationId: withdraw
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: Withdrawn
+        "404":
+          description: Not one of my reports
+      security:
+      - bearer: []
+  /api/v1/me/devices/{id}:
+    delete:
+      tags:
+      - Me
+      summary: Sign a device out for good (lost or sold phone)
+      operationId: revokeDevice
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: Revoked
+      security:
+      - bearer: []
+components:
+  schemas:
+    CreateReportRequest:
+      type: object
+      description: A new incident report. Everything except the incident type is optional.
+      properties:
+        taxiNumber:
+          type: string
+          description: Number painted on the taxi
+          example: "42"
+          maxLength: 32
+          minLength: 0
+        plate:
+          type: string
+          description: "Licence plate, any script/spacing"
+          example: 123 تونس 4567
+          maxLength: 32
+          minLength: 0
+        incidentType:
+          type: string
+          description: Code from /incident-types
+          example: REFUSED_TO_STOP
+          maxLength: 40
+          minLength: 0
+        description:
+          type: string
+          description: Free text; required when incidentType is OTHER
+          maxLength: 1000
+          minLength: 0
+        occurredAt:
+          type: string
+          format: date-time
+          description: When it happened; defaults to now
+        location:
+          $ref: "#/components/schemas/LatLon"
+          description: Where it happened (GPS fix or dragged pin)
+        shareExactLocation:
+          type: boolean
+          description: "false (default): only a ~100 m grid cell is stored. true:\
+            \ exact pin kept for moderators."
+        governorateCode:
+          type: string
+          description: Governorate when no location is given
+          example: TN-11
+          pattern: "TN-\\d{2}"
+      required:
+      - incidentType
+    LatLon:
+      type: object
+      description: WGS84 coordinates
+      properties:
+        lat:
+          type: number
+          format: double
+          example: 36.8065
+          maximum: 90
+          minimum: -90
+        lon:
+          type: number
+          format: double
+          example: 10.1815
+          maximum: 180
+          minimum: -180
+      required:
+      - lat
+      - lon
+    AreaDto:
+      type: object
+      description: "An administrative area, named in the caller's language"
+      properties:
+        code:
+          type: string
+          example: TN-11
+        name:
+          type: string
+          example: Tunis
+    ReportCreatedResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        locationPrecision:
+          type: string
+          enum:
+          - EXACT
+          - APPROX_100M
+          - AREA_ONLY
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        createdAt:
+          type: string
+          format: date-time
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+      required:
+      - email
+    EmailConfirmRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        code:
+          type: string
+          maxLength: 16
+          minLength: 0
+      required:
+      - code
+      - email
+    MeResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pseudonym:
+          type: string
+        locale:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        recovery:
+          $ref: "#/components/schemas/RecoveryStatus"
+    RecoveryStatus:
+      type: object
+      properties:
+        recoveryCode:
+          type: boolean
+        email:
+          type: string
+          description: "Masked, e.g. c***@gmail.com; null when none"
+        emailRecoveryAvailable:
+          type: boolean
+    RecoveryCodeResponse:
+      type: object
+      properties:
+        recoveryCode:
+          type: string
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - refreshToken
+    TokenResponse:
+      type: object
+      properties:
+        tokenType:
+          type: string
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+    KeyProof:
+      type: object
+      description: Proof that the caller holds the device private key.
+      properties:
+        publicKeyJwk:
+          type: string
+          description: EC P-256 public key as a JWK (no private part)
+          example:
+            kty: EC
+            crv: P-256
+            x: …
+            "y": …
+          maxLength: 1024
+          minLength: 0
+        challenge:
+          type: string
+          maxLength: 64
+          minLength: 0
+        signature:
+          type: string
+          description: "base64url ECDSA signature, raw r||s or DER"
+          maxLength: 200
+          minLength: 0
+      required:
+      - challenge
+      - publicKeyJwk
+      - signature
+    RecoverRequest:
+      type: object
+      description: "Exactly one of recoveryCode, or email + emailCode."
+      properties:
+        recoveryCode:
+          type: string
+          maxLength: 64
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        emailCode:
+          type: string
+          maxLength: 16
+          minLength: 0
+        key:
+          $ref: "#/components/schemas/KeyProof"
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+      required:
+      - key
+      - platform
+    AuthSession:
+      type: object
+      description: "A signed-in device. recoveryCode is only present when a new one\
+        \ was just issued: show it once and never store it on the server side."
+      properties:
+        userId:
+          type: string
+          format: uuid
+        deviceId:
+          type: string
+          format: uuid
+        pseudonym:
+          type: string
+          example: Calm Dolphin 42
+        recoveryCode:
+          type: string
+          example: 7K3QP-M2X9A-0RZ4T-H8WVN
+        tokenType:
+          type: string
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+    RegisterRequest:
+      type: object
+      properties:
+        key:
+          $ref: "#/components/schemas/KeyProof"
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+        locale:
+          type: string
+          description: Defaults to Accept-Language
+          pattern: en|fr|ar-TN
+      required:
+      - key
+      - platform
+    LoginRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        challenge:
+          type: string
+          maxLength: 64
+          minLength: 0
+        signature:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - challenge
+      - deviceId
+      - signature
+    ChallengeResponse:
+      type: object
+      description: Single-use nonce to sign as UTF-8 "taxistes-auth-v1:" + challenge
+        with the device key (ECDSA P-256 / SHA-256).
+      properties:
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    UpdateMeRequest:
+      type: object
+      properties:
+        locale:
+          type: string
+          pattern: en|fr|ar-TN
+        regeneratePseudonym:
+          type: boolean
+          description: "true: draw a new random pseudonym"
+    LookupResponse:
+      type: object
+      properties:
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxiSummaryDto"
+    TaxiSummaryDto:
+      type: object
+      description: Published-report summary for one taxi. Never contains driver or
+        reporter data.
+      properties:
+        id:
+          type: string
+          format: uuid
+        plate:
+          type: string
+          example: 123TU4567
+        taxiNumber:
+          type: string
+          example: "42"
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        totalReports:
+          type: integer
+          format: int64
+        byIncidentType:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+          description: Report count per incident type code
+        firstReportedAt:
+          type: string
+          format: date-time
+        lastReportedAt:
+          type: string
+          format: date-time
+    Feature:
+      type: object
+      properties:
+        type:
+          type: string
+        geometry:
+          $ref: "#/components/schemas/PointGeometry"
+        properties:
+          type: object
+          additionalProperties: {}
+    FeatureCollection:
+      type: object
+      properties:
+        type:
+          type: string
+        features:
+          type: array
+          items:
+            $ref: "#/components/schemas/Feature"
+    PointGeometry:
+      type: object
+      properties:
+        type:
+          type: string
+        coordinates:
+          type: array
+          items:
+            type: number
+            format: double
+    ReportCardDto:
+      type: object
+      description: Anonymised public view of one report. Free text is withheld until
+        moderation exists.
+      properties:
+        id:
+          type: string
+          format: uuid
+        incidentType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        location:
+          $ref: "#/components/schemas/LatLon"
+        locationPrecision:
+          type: string
+          enum:
+          - EXACT
+          - APPROX_100M
+          - AREA_ONLY
+        createdAt:
+          type: string
+          format: date-time
+    HeatmapCell:
+      type: object
+      properties:
+        lon:
+          type: number
+          format: double
+        lat:
+          type: number
+          format: double
+        count:
+          type: integer
+          format: int64
+    HeatmapResponse:
+      type: object
+      properties:
+        cellSizeDeg:
+          type: number
+          format: double
+        cells:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeatmapCell"
+    OwnReportDto:
+      type: object
+      description: "One of the caller's own reports, as submitted (only ever shown\
+        \ to its author)."
+      properties:
+        id:
+          type: string
+          format: uuid
+        incidentType:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        occurredAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        taxiNumber:
+          type: string
+        plate:
+          type: string
+        description:
+          type: string
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        location:
+          $ref: "#/components/schemas/LatLon"
+        locationPrecision:
+          type: string
+          enum:
+          - EXACT
+          - APPROX_100M
+          - AREA_ONLY
+    OwnReportPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OwnReportDto"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+    DeviceDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+          description: Day precision
+        current:
+          type: boolean
+    DeviceList:
+      type: object
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeviceDto"
+    IncidentTypeDto:
+      type: object
+      description: "An incident category, labelled in the caller's language"
+      properties:
+        code:
+          type: string
+          example: REFUSED_TO_STOP
+        severity:
+          type: integer
+          format: int32
+          description: 1 (minor) to 5 (severe)
+          example: 2
+        label:
+          type: string
+          example: Refused to stop
+        description:
+          type: string
+          example: The taxi was free but did not stop for you.
+  securitySchemes:
+    bearer:
+      type: http
+      description: ES256 access token from /api/v1/auth (15 minutes)
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:28px;font-weight:700}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:15px;font-weight:500}
+    .lbl{font-size:12px;font-weight:600;fill:#6B7280}
+  </style>
+  <title>Web public — 02 Carte et statistiques</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="1440" height="72" fill="#FFFFFF"/>
+  <rect x="48" y="22" width="28" height="28" rx="7" fill="#FFC727"/>
+  <text x="88" y="44" class="h2">Taxistes</text>
+  <text x="250" y="44" class="nav">Carte</text>
+  <text x="326" y="44" class="nav" style="font-weight:700">Statistiques</text>
+  <rect x="318" y="62" width="100" height="3" rx="1.5" fill="#1B1F2A"/>
+  <text x="446" y="44" class="nav">Rechercher un taxi</text>
+  <rect x="1236" y="18" width="156" height="36" rx="18" fill="#1B1F2A"/>
+  <text x="1314" y="41" text-anchor="middle" class="nav" style="fill:#FFFFFF">Signaler</text>
+
+  <text x="48" y="128" class="h1">Incidents par gouvernorat</text>
+  <text x="48" y="154" class="s">Données publiées uniquement · agrégées par gouvernorat, jamais par personne</text>
+
+  <!-- Filtres -->
+  <rect x="48" y="180" width="300" height="680" rx="12" fill="#FFFFFF"/>
+  <text x="72" y="214" class="lbl">TYPE D'INCIDENT</text>
+  <rect x="72" y="228" width="16" height="16" rx="4" fill="#1B1F2A"/><text x="100" y="241" class="b">Tous les types</text>
+  <rect x="72" y="262" width="16" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/><text x="100" y="275" class="b">Refus de s'arrêter</text>
+  <rect x="72" y="292" width="16" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/><text x="100" y="305" class="b">Compteur / surfacturation</text>
+  <rect x="72" y="322" width="16" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/><text x="100" y="335" class="b">Insultes</text>
+  <rect x="72" y="352" width="16" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/><text x="100" y="365" class="b">Harcèlement</text>
+
+  <text x="72" y="410" class="lbl">PÉRIODE</text>
+  <rect x="72" y="424" width="252" height="36" rx="10" fill="#F5F6F8" stroke="#E5E7EB"/>
+  <text x="88" y="447" class="b">30 derniers jours</text>
+  <text x="308" y="447" text-anchor="end" class="s">▾</text>
+
+  <text x="72" y="496" class="lbl">GRAVITÉ MINIMALE</text>
+  <rect x="72" y="510" width="36" height="20" fill="#22C55E"/>
+  <rect x="108" y="510" width="36" height="20" fill="#84CC16"/>
+  <rect x="144" y="510" width="36" height="20" fill="#F59E0B"/>
+  <rect x="180" y="510" width="36" height="20" fill="#F97316"/>
+  <rect x="216" y="510" width="36" height="20" fill="#DC2626"/>
+  <text x="72" y="552" class="s">1 faible</text>
+  <text x="324" y="552" text-anchor="end" class="s">5 critique</text>
+  <rect x="72" y="570" width="252" height="2" fill="#E5E7EB"/>
+  <circle cx="72" cy="571" r="3" fill="#1B1F2A"/>
+
+  <rect x="72" y="604" width="252" height="40" rx="10" fill="#FFC727"/>
+  <text x="198" y="629" text-anchor="middle" class="b" style="font-weight:600">Appliquer</text>
+  <text x="72" y="680" class="s">Les gouvernorats avec moins de 5 signalements sont regroupés</text>
+  <text x="72" y="696" class="s">pour protéger l'anonymat.</text>
+
+  <!-- Carte choroplèthe -->
+  <rect x="372" y="180" width="700" height="680" rx="12" fill="#FFFFFF"/>
+  <path d="M600 220 L700 250 L740 340 L775 450 L735 540 L712 650 L640 760 L600 830 L558 800 L540 700 L500 610 L468 510 L430 420 L468 330 L520 260 Z" fill="#FDE68A" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M640 760 L600 830 L558 800 L540 700 L580 640 L640 700 Z" fill="#F97316" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M600 220 L700 250 L690 300 L640 330 L580 300 L560 250 Z" fill="#FCA5A5" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M468 510 L500 610 L540 700 L480 720 L440 640 Z" fill="#FEF3C7" stroke="#FFFFFF" stroke-width="3"/>
+  <text x="640" y="296" text-anchor="middle" class="b" style="font-weight:600">Tunis</text>
+  <text x="640" y="312" text-anchor="middle" class="s">412</text>
+  <text x="600" y="745" text-anchor="middle" class="b" style="font-weight:600">Sfax</text>
+  <text x="600" y="761" text-anchor="middle" class="s">138</text>
+
+  <!-- Légende couleurs -->
+  <text x="400" y="836" class="lbl">NOMBRE DE SIGNALEMENTS</text>
+  <rect x="400" y="846" width="40" height="12" fill="#FEF3C7"/>
+  <rect x="440" y="846" width="40" height="12" fill="#FDE68A"/>
+  <rect x="480" y="846" width="40" height="12" fill="#FCA5A5"/>
+  <rect x="520" y="846" width="40" height="12" fill="#F97316"/>
+  <text x="400" y="878" class="s">0</text>
+  <text x="560" y="878" text-anchor="end" class="s">400+</text>
+
+  <!-- Classement -->
+  <rect x="1088" y="180" width="304" height="680" rx="12" fill="#FFFFFF"/>
+  <text x="1112" y="216" class="h2">Top 5 gouvernorats</text>
+  <text x="1112" y="262" class="b">1. Tunis</text><text x="1368" y="262" text-anchor="end" class="b" style="font-weight:600">412</text>
+  <text x="1112" y="302" class="b">2. Sfax</text><text x="1368" y="302" text-anchor="end" class="b" style="font-weight:600">138</text>
+  <text x="1112" y="342" class="b">3. Sousse</text><text x="1368" y="342" text-anchor="end" class="b" style="font-weight:600">96</text>
+  <text x="1112" y="382" class="b">4. Ariana</text><text x="1368" y="382" text-anchor="end" class="b" style="font-weight:600">71</text>
+  <text x="1112" y="422" class="b">5. Ben Arous</text><text x="1368" y="422" text-anchor="end" class="b" style="font-weight:600">58</text>
+  <line x1="1112" y1="446" x2="1368" y2="446" stroke="#E5E7EB"/>
+  <text x="1112" y="480" class="lbl">ÉVOLUTION (7 JOURS)</text>
+  <rect x="1112" y="500" width="28" height="60" rx="4" fill="#CBD5E1"/>
+  <rect x="1150" y="530" width="28" height="30" rx="4" fill="#CBD5E1"/>
+  <rect x="1188" y="490" width="28" height="70" rx="4" fill="#CBD5E1"/>
+  <rect x="1226" y="520" width="28" height="40" rx="4" fill="#CBD5E1"/>
+  <rect x="1264" y="480" width="28" height="80" rx="4" fill="#FFC727"/>
+  <rect x="1302" y="500" width="28" height="60" rx="4" fill="#CBD5E1"/>
+  <rect x="1340" y="510" width="28" height="50" rx="4" fill="#CBD5E1"/>
+  <text x="1112" y="600" class="s">Pics en fin de semaine, surtout à Tunis et Sfax.</text>
+</svg>

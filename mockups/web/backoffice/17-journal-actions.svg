@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .th{font-size:12px;font-weight:600;fill:#6B7280}
+    .pill{font-size:12px;font-weight:600}
+    .btn{font-size:14px;font-weight:600}
+  </style>
+  <title>Back-office — 17 Journal des actions de modération</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <text x="40" y="106" class="nav">Tableau de bord</text>
+  <text x="40" y="146" class="nav">Modération</text>
+  <text x="40" y="186" class="nav">Taxis</text>
+  <text x="40" y="226" class="nav">Types d'incidents</text>
+  <rect x="16" y="248" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="274" class="nav" style="fill:#FFFFFF;font-weight:600">Journal d'actions</text>
+  <text x="40" y="314" class="nav">Comptes staff</text>
+
+  <text x="272" y="70" class="h1">Journal d'actions</text>
+  <text x="272" y="94" class="s">Lecture seule. Chaque décision de modération est conservée (table moderation_action).</text>
+  <rect x="1156" y="50" width="250" height="40" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="1281" y="75" text-anchor="middle" class="btn">Exporter (admin, chiffré)</text>
+
+  <!-- Filtres -->
+  <rect x="272" y="116" width="170" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="288" y="139" class="b" style="fill:#6B7280">Action : toutes ▾</text>
+  <rect x="456" y="116" width="200" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="472" y="139" class="b" style="fill:#6B7280">Staff : tous ▾</text>
+  <rect x="670" y="116" width="200" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="686" y="139" class="b" style="fill:#6B7280">Période : 7 jours ▾</text>
+  <rect x="884" y="116" width="524" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="900" y="139" class="b" style="fill:#6B7280">Identifiant de signalement (UUID)</text>
+
+  <rect x="272" y="172" width="1136" height="604" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="208" class="th">DATE</text>
+  <text x="440" y="208" class="th">STAFF</text>
+  <text x="600" y="208" class="th">ACTION</text>
+  <text x="740" y="208" class="th">SIGNALEMENT</text>
+  <text x="980" y="208" class="th">NOTE</text>
+  <line x1="272" y1="222" x2="1408" y2="222" stroke="#E5E7EB"/>
+
+  <!-- Chronologie -->
+  <line x1="306" y1="240" x2="306" y2="700" stroke="#E5E7EB" stroke-width="2"/>
+
+  <circle cx="306" cy="262" r="6" fill="#16A34A"/>
+  <text x="330" y="267" class="b">Aujourd'hui 14:10</text>
+  <text x="440" y="267" class="b">moderation@</text>
+  <rect x="600" y="250" width="80" height="24" rx="12" fill="#DCFCE7"/><text x="640" y="266" text-anchor="middle" class="pill" style="fill:#16A34A">PUBLISH</text>
+  <text x="740" y="267" class="b" style="font-family:'Courier New',monospace;font-size:13px">9f3a…c21e</text>
+  <text x="980" y="267" class="s">Vérifié, conforme</text>
+  <line x1="272" y1="284" x2="1408" y2="284" stroke="#F5F6F8"/>
+
+  <circle cx="306" cy="318" r="6" fill="#D97706"/>
+  <text x="330" y="323" class="b">Aujourd'hui 15:42</text>
+  <text x="440" y="323" class="b">moderation2@</text>
+  <rect x="600" y="306" width="72" height="24" rx="12" fill="#FEF3C7"/><text x="636" y="322" text-anchor="middle" class="pill" style="fill:#D97706">HIDE</text>
+  <text x="740" y="323" class="b" style="font-family:'Courier New',monospace;font-size:13px">7d21…0a4b</text>
+  <text x="980" y="323" class="s">en attente de vérification</text>
+  <line x1="272" y1="340" x2="1408" y2="340" stroke="#F5F6F8"/>
+
+  <circle cx="306" cy="374" r="6" fill="#DC2626"/>
+  <text x="330" y="379" class="b">Hier 09:12</text>
+  <text x="440" y="379" class="b">admin@</text>
+  <rect x="600" y="362" width="72" height="24" rx="12" fill="#FEE2E2"/><text x="636" y="378" text-anchor="middle" class="pill" style="fill:#DC2626">REMOVE</text>
+  <text x="740" y="379" class="b" style="font-family:'Courier New',monospace;font-size:13px">51ce…88f0</text>
+  <text x="980" y="379" class="s">Identité de passager visible</text>
+  <line x1="272" y1="396" x2="1408" y2="396" stroke="#F5F6F8"/>
+
+  <circle cx="306" cy="430" r="6" fill="#16A34A"/>
+  <text x="330" y="435" class="b">Hier 08:30</text>
+  <text x="440" y="435" class="b">admin@</text>
+  <rect x="600" y="418" width="82" height="24" rx="12" fill="#DBEAFE"/><text x="641" y="434" text-anchor="middle" class="pill" style="fill:#2563EB">RESTORE</text>
+  <text x="740" y="435" class="b" style="font-family:'Courier New',monospace;font-size:13px">51ce…88f0</text>
+  <text x="980" y="435" class="s">Erreur de modération corrigée</text>
+  <line x1="272" y1="452" x2="1408" y2="452" stroke="#F5F6F8"/>
+
+  <circle cx="306" cy="486" r="6" fill="#1B1F2A"/>
+  <text x="330" y="491" class="b">Il y a 3 j</text>
+  <text x="440" y="491" class="b">moderation@</text>
+  <rect x="600" y="474" width="72" height="24" rx="12" fill="#DCFCE7"/><text x="636" y="490" text-anchor="middle" class="pill" style="fill:#16A34A">PUBLISH</text>
+  <text x="740" y="491" class="b" style="font-family:'Courier New',monospace;font-size:13px">a04e…3d19</text>
+  <text x="980" y="491" class="s">—</text>
+  <line x1="272" y1="508" x2="1408" y2="508" stroke="#F5F6F8"/>
+
+  <text x="296" y="560" class="s">Les actions ne peuvent pas être modifiées ni supprimées. Les champs personnels n'apparaissent jamais ici.</text>
+  <text x="296" y="588" class="s">Pagination : 50 par page · 1 284 actions sur la période.</text>
+</svg>

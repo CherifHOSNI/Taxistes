@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .pill{font-size:11px;font-weight:600}
+  </style>
+  <title>11 — Mes signalements (historique du pseudonyme)</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <text x="20" y="84" class="h1">Mes signalements</text>
+  <text x="20" y="106" class="s">Liés à votre pseudonyme Ombre-4821, sur cet appareil.</text>
+
+  <!-- Filtres -->
+  <rect x="20" y="122" width="78" height="32" rx="16" fill="#1B1F2A"/>
+  <text x="59" y="143" text-anchor="middle" class="pill" style="fill:#FFFFFF">Tous</text>
+  <rect x="106" y="122" width="96" height="32" rx="16" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="154" y="143" text-anchor="middle" class="pill">Publiés</text>
+  <rect x="210" y="122" width="110" height="32" rx="16" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="265" y="143" text-anchor="middle" class="pill">En attente</text>
+
+  <!-- Item : publié -->
+  <rect x="20" y="170" width="350" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="196" class="b" style="font-weight:600">Verbal abuse · 123 TUN 4567</text>
+  <text x="36" y="216" class="s">Tunis · Aujourd'hui, 14:35</text>
+  <rect x="36" y="228" width="72" height="22" rx="11" fill="#DCFCE7"/>
+  <text x="72" y="243" text-anchor="middle" class="pill" style="fill:#16A34A">Publié</text>
+  <text x="354" y="196" text-anchor="end" class="s">Gravité 4</text>
+
+  <!-- Item : en attente -->
+  <rect x="20" y="274" width="350" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="300" class="b" style="font-weight:600">Refus de s'arrêter · 245 TUN 1190</text>
+  <text x="36" y="320" class="s">Ben Arous · Hier, 07:50</text>
+  <rect x="36" y="332" width="92" height="22" rx="11" fill="#FEF3C7"/>
+  <text x="82" y="347" text-anchor="middle" class="pill" style="fill:#D97706">En attente</text>
+
+  <!-- Item : retiré -->
+  <rect x="20" y="378" width="350" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="404" class="b" style="font-weight:600">Autre · T-0427</text>
+  <text x="36" y="424" class="s">Sfax · Il y a 9 jours</text>
+  <rect x="36" y="436" width="78" height="22" rx="11" fill="#FEE2E2"/>
+  <text x="75" y="451" text-anchor="middle" class="pill" style="fill:#DC2626">Retiré</text>
+  <text x="354" y="436" text-anchor="end" class="s">Motif : doublon</text>
+
+  <text x="20" y="500" class="s">Le statut « Retiré » peut être justifié par un modérateur. Vos données restent visibles seulement pour vous.</text>
+
+  <!-- Barre de navigation -->
+  <rect x="0" y="790" width="390" height="54" fill="#FFFFFF"/>
+  <text x="58" y="822" text-anchor="middle" class="s">Carte</text>
+  <text x="195" y="822" text-anchor="middle" class="s">Recherche</text>
+  <text x="332" y="822" text-anchor="middle" class="s" style="fill:#1B1F2A;font-weight:600">Profil</text>
+</svg>

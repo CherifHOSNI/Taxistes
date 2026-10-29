@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .th{font-size:12px;font-weight:600;fill:#6B7280}
+    .btn{font-size:14px;font-weight:600}
+    .sev{font-size:12px;font-weight:700;fill:#FFFFFF}
+  </style>
+  <title>Back-office — 15 Types d'incidents et traductions</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <text x="40" y="106" class="nav">Tableau de bord</text>
+  <text x="40" y="146" class="nav">Modération</text>
+  <text x="40" y="186" class="nav">Taxis</text>
+  <rect x="16" y="208" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="234" class="nav" style="fill:#FFFFFF;font-weight:600">Types d'incidents</text>
+  <text x="40" y="274" class="nav">Journal d'actions</text>
+  <text x="40" y="314" class="nav">Comptes staff</text>
+
+  <text x="272" y="70" class="h1">Types d'incidents</text>
+  <text x="272" y="94" class="s">La taxonomie est en base : un nouveau type s'ajoute sans mise à jour de l'application.</text>
+  <rect x="1156" y="50" width="250" height="40" rx="8" fill="#1B1F2A"/>
+  <text x="1281" y="75" text-anchor="middle" class="btn" style="fill:#FFFFFF">+ Nouveau type</text>
+
+  <rect x="272" y="116" width="1136" height="520" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="152" class="th">ORDRE</text>
+  <text x="352" y="152" class="th">CODE</text>
+  <text x="520" y="152" class="th">GRAVITÉ</text>
+  <text x="640" y="152" class="th">LIBELLÉ FR</text>
+  <text x="840" y="152" class="th">LIBELLÉ EN</text>
+  <text x="1040" y="152" class="th">LIBELLÉ AR-TN</text>
+  <text x="1300" y="152" class="th">ACTIF</text>
+  <line x1="272" y1="166" x2="1408" y2="166" stroke="#E5E7EB"/>
+
+  <text x="296" y="200" class="b">10</text>
+  <text x="352" y="200" class="b" style="font-family:'Courier New',monospace;font-size:13px">REFUSED_TO_STOP</text>
+  <rect x="520" y="184" width="28" height="20" rx="10" fill="#84CC16"/><text x="534" y="198" text-anchor="middle" class="sev">2</text>
+  <text x="640" y="200" class="b">Refus de s'arrêter</text>
+  <text x="840" y="200" class="b">Refused to stop</text>
+  <text x="1040" y="200" class="b" direction="rtl">ما حبش يوقف</text>
+  <rect x="1290" y="186" width="40" height="20" rx="10" fill="#16A34A"/><circle cx="1320" cy="196" r="8" fill="#FFFFFF"/>
+  <line x1="272" y1="218" x2="1408" y2="218" stroke="#F5F6F8"/>
+
+  <text x="296" y="252" class="b">20</text>
+  <text x="352" y="252" class="b" style="font-family:'Courier New',monospace;font-size:13px">REFUSED_DESTINATION</text>
+  <rect x="520" y="236" width="28" height="20" rx="10" fill="#84CC16"/><text x="534" y="250" text-anchor="middle" class="sev">2</text>
+  <text x="640" y="252" class="b">Refus de destination</text>
+  <text x="840" y="252" class="b">Refused the destination</text>
+  <text x="1040" y="252" class="b" direction="rtl">ما حبش يهزني للبلاصة</text>
+  <rect x="1290" y="238" width="40" height="20" rx="10" fill="#16A34A"/><circle cx="1320" cy="248" r="8" fill="#FFFFFF"/>
+  <line x1="272" y1="270" x2="1408" y2="270" stroke="#F5F6F8"/>
+
+  <text x="296" y="304" class="b">30</text>
+  <text x="352" y="304" class="b" style="font-family:'Courier New',monospace;font-size:13px">METER_OFF_OVERCHARGE</text>
+  <rect x="520" y="288" width="28" height="20" rx="10" fill="#F59E0B"/><text x="534" y="302" text-anchor="middle" class="sev">3</text>
+  <text x="640" y="304" class="b">Compteur éteint / surfacturation</text>
+  <text x="840" y="304" class="b">Meter off / overcharging</text>
+  <text x="1040" y="304" class="b" direction="rtl">الكونتور مطفي ولا زاد في السوم</text>
+  <rect x="1290" y="290" width="40" height="20" rx="10" fill="#16A34A"/><circle cx="1320" cy="300" r="8" fill="#FFFFFF"/>
+  <line x1="272" y1="322" x2="1408" y2="322" stroke="#F5F6F8"/>
+
+  <text x="296" y="356" class="b">40</text>
+  <text x="352" y="356" class="b" style="font-family:'Courier New',monospace;font-size:13px">VERBAL_ABUSE</text>
+  <rect x="520" y="340" width="28" height="20" rx="10" fill="#F97316"/><text x="534" y="354" text-anchor="middle" class="sev">4</text>
+  <text x="640" y="356" class="b">Insultes ou agressivité verbale</text>
+  <text x="840" y="356" class="b">Verbal abuse</text>
+  <text x="1040" y="356" class="b" direction="rtl">كلام خايب ولا تعدّي بالكلام</text>
+  <rect x="1290" y="342" width="40" height="20" rx="10" fill="#16A34A"/><circle cx="1320" cy="352" r="8" fill="#FFFFFF"/>
+  <line x1="272" y1="374" x2="1408" y2="374" stroke="#F5F6F8"/>
+
+  <text x="296" y="408" class="b">999</text>
+  <text x="352" y="408" class="b" style="font-family:'Courier New',monospace;font-size:13px">OTHER</text>
+  <rect x="520" y="392" width="28" height="20" rx="10" fill="#84CC16"/><text x="534" y="406" text-anchor="middle" class="sev">2</text>
+  <text x="640" y="408" class="b">Autre</text>
+  <text x="840" y="408" class="b">Other</text>
+  <text x="1040" y="408" class="b" direction="rtl">حاجة أخرى</text>
+  <rect x="1290" y="394" width="40" height="20" rx="10" fill="#16A34A"/><circle cx="1320" cy="404" r="8" fill="#FFFFFF"/>
+  <line x1="272" y1="426" x2="1408" y2="426" stroke="#F5F6F8"/>
+
+  <!-- Panneau d'édition -->
+  <rect x="296" y="446" width="1088" height="170" rx="10" fill="#F5F6F8"/>
+  <text x="316" y="476" class="h2">Modifier « Harcèlement »</text>
+  <text x="316" y="504" class="s">Gravité (1 à 5)</text>
+  <rect x="316" y="512" width="300" height="8" rx="4" fill="#E5E7EB"/><rect x="316" y="512" width="240" height="8" rx="4" fill="#1B1F2A"/><circle cx="556" cy="516" r="9" fill="#1B1F2A"/>
+  <text x="640" y="504" class="s">Ordre d'affichage</text>
+  <rect x="640" y="512" width="120" height="32" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="656" y="533" class="b">50</text>
+  <text x="800" y="504" class="s">Libellés : fr, en, ar-TN requis avant activation</text>
+  <rect x="800" y="512" width="260" height="32" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/><text x="816" y="533" class="b" style="font-size:13px">Harcèlement · Harassment · تحرّش</text>
+  <rect x="1076" y="512" width="88" height="32" rx="8" fill="#1B1F2A"/><text x="1120" y="533" text-anchor="middle" class="btn" style="fill:#FFFFFF;font-size:13px">Enregistrer</text>
+  <text x="316" y="580" class="s">Désactiver un type masque sa création, sans toucher aux signalements existants.</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:28px;font-weight:700}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:15px;font-weight:500}
+    .lbl{font-size:12px;font-weight:600;fill:#6B7280}
+    .kpi{font-size:30px;font-weight:700}
+    .plate{font-family:"Courier New",monospace;font-weight:700}
+  </style>
+  <title>Web public — 03 Recherche et fiche d'un taxi</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="1440" height="72" fill="#FFFFFF"/>
+  <rect x="48" y="22" width="28" height="28" rx="7" fill="#FFC727"/>
+  <text x="88" y="44" class="h2">Taxistes</text>
+  <text x="250" y="44" class="nav">Carte</text>
+  <text x="326" y="44" class="nav">Statistiques</text>
+  <text x="446" y="44" class="nav" style="font-weight:700">Rechercher un taxi</text>
+  <rect x="446" y="62" width="150" height="3" rx="1.5" fill="#1B1F2A"/>
+  <rect x="1236" y="18" width="156" height="36" rx="18" fill="#1B1F2A"/>
+  <text x="1314" y="41" text-anchor="middle" class="nav" style="fill:#FFFFFF">Signaler</text>
+
+  <!-- Barre de recherche -->
+  <rect x="48" y="104" width="1344" height="64" rx="32" fill="#FFFFFF" stroke="#1B1F2A" stroke-width="2"/>
+  <text x="84" y="142" class="b" style="font-size:18px;font-family:'Courier New',monospace;font-weight:700">123 TUN 4567</text>
+  <rect x="1240" y="110" width="144" height="52" rx="26" fill="#1B1F2A"/>
+  <text x="1312" y="142" text-anchor="middle" class="nav" style="fill:#FFFFFF;font-weight:600">Rechercher</text>
+  <text x="48" y="196" class="s">Plaque ou numéro de taxi. Les résultats ne donnent jamais d'identité de chauffeur.</text>
+
+  <!-- En-tête fiche -->
+  <text x="48" y="248" class="h1" style="font-family:'Courier New',monospace">123 TUN 4567</text>
+  <rect x="330" y="224" width="100" height="28" rx="14" fill="#DCFCE7"/>
+  <text x="380" y="243" text-anchor="middle" class="s" style="fill:#16A34A;font-weight:600">Vérifiée</text>
+  <text x="48" y="272" class="s">Gouvernorat de Tunis · Première observation mars 2026 · Dernier signalement il y a 12 min</text>
+
+  <!-- KPI -->
+  <rect x="48" y="300" width="250" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="72" y="352" class="kpi">7</text>
+  <text x="72" y="378" class="s">signalements publiés</text>
+  <rect x="318" y="300" width="250" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="342" y="352" class="kpi">3</text>
+  <text x="342" y="378" class="s">types différents</text>
+  <rect x="588" y="300" width="250" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="612" y="352" class="kpi" style="fill:#DC2626">4</text>
+  <text x="612" y="378" class="s">gravité ≥ 4</text>
+
+  <!-- Par type -->
+  <rect x="48" y="444" width="790" height="300" rx="12" fill="#FFFFFF"/>
+  <text x="72" y="482" class="h2">Répartition par type</text>
+  <text x="72" y="528" class="b">Insultes ou agressivité verbale</text>
+  <rect x="330" y="516" width="420" height="16" rx="8" fill="#E5E7EB"/><rect x="330" y="516" width="240" height="16" rx="8" fill="#F97316"/>
+  <text x="72" y="568" class="b">Refus de s'arrêter</text>
+  <rect x="330" y="556" width="420" height="16" rx="8" fill="#E5E7EB"/><rect x="330" y="556" width="120" height="16" rx="8" fill="#84CC16"/>
+  <text x="72" y="608" class="b">Compteur éteint / surfacturation</text>
+  <rect x="330" y="596" width="420" height="16" rx="8" fill="#E5E7EB"/><rect x="330" y="596" width="80" height="16" rx="8" fill="#F59E0B"/>
+  <text x="72" y="700" class="s">Pourcentages calculés sur les signalements publiés.</text>
+
+  <!-- Derniers signalements -->
+  <rect x="862" y="300" width="530" height="444" rx="12" fill="#FFFFFF"/>
+  <text x="886" y="338" class="h2">Derniers signalements</text>
+  <rect x="886" y="360" width="482" height="1" fill="#E5E7EB"/>
+  <text x="886" y="394" class="b" style="font-weight:600">Insultes ou agressivité verbale</text>
+  <text x="886" y="414" class="s">Tunis · Hier · Ombre-4821 · gravité 4</text>
+  <rect x="886" y="432" width="482" height="1" fill="#E5E7EB"/>
+  <text x="886" y="466" class="b" style="font-weight:600">Refus de s'arrêter</text>
+  <text x="886" y="486" class="s">Tunis · il y a 4 jours · Faris-0937 · gravité 2</text>
+  <rect x="886" y="504" width="482" height="1" fill="#E5E7EB"/>
+  <text x="886" y="538" class="b" style="font-weight:600">Compteur éteint / surfacturation</text>
+  <text x="886" y="558" class="s">Tunis · il y a 9 jours · Ombre-4821 · gravité 3</text>
+  <text x="886" y="708" class="s" style="fill:#1B1F2A">Voir les 7 signalements ›</text>
+
+  <text x="48" y="790" class="s">Taxi absent ? « Aucun signalement pour ce taxi » : vérifiez la plaque ou signalez le premier incident.</text>
+</svg>

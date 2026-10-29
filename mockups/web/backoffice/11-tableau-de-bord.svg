@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .kpi{font-size:30px;font-weight:700}
+    .lbl{font-size:12px;font-weight:600;fill:#6B7280}
+  </style>
+  <title>Back-office — 11 Tableau de bord</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <!-- Barre latérale -->
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <rect x="16" y="80" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="106" class="nav" style="fill:#FFFFFF;font-weight:600">Tableau de bord</text>
+  <text x="40" y="146" class="nav">Modération</text>
+  <rect x="210" y="132" width="20" height="20" rx="10" fill="#DC2626"/><text x="220" y="146" text-anchor="middle" style="font-size:11px;fill:#FFFFFF;font-weight:700">23</text>
+  <text x="40" y="186" class="nav">Taxis</text>
+  <text x="40" y="226" class="nav">Types d'incidents</text>
+  <text x="40" y="266" class="nav">Journal d'actions</text>
+  <text x="40" y="306" class="nav">Comptes staff</text>
+  <text x="24" y="850" class="nav">Jeudi · 14:35</text>
+
+  <!-- En-tête -->
+  <text x="272" y="70" class="h1">Tableau de bord</text>
+  <text x="272" y="94" class="s">Dernières 30 jours · Mise à jour il y a 5 min</text>
+  <rect x="1166" y="46" width="240" height="36" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="1186" y="69" class="b">30 derniers jours ▾</text>
+
+  <!-- KPI -->
+  <rect x="272" y="120" width="270" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="168" class="lbl">SIGNALEMENTS PUBLIÉS</text>
+  <text x="296" y="210" class="kpi">1 284</text>
+  <text x="296" y="230" class="s" style="fill:#16A34A">+8 % vs période précédente</text>
+
+  <rect x="566" y="120" width="270" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="590" y="168" class="lbl">EN ATTENTE DE MODÉRATION</text>
+  <text x="590" y="210" class="kpi" style="fill:#D97706">23</text>
+  <text x="590" y="230" class="s">médiane d'attente : 2 h 10</text>
+
+  <rect x="860" y="120" width="270" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="884" y="168" class="lbl">SIGNALEMENTS ABUSIFS OUVERTS</text>
+  <text x="884" y="210" class="kpi">6</text>
+  <text x="884" y="230" class="s">dont 2 de gravité 5</text>
+
+  <rect x="1154" y="120" width="254" height="120" rx="12" fill="#FFFFFF"/>
+  <text x="1178" y="168" class="lbl">SUSPENSIONS DE DÉBIT</text>
+  <text x="1178" y="210" class="kpi">17</text>
+  <text x="1178" y="230" class="s">IP pseudonymisées, 24 h</text>
+
+  <!-- Courbe signalements/jour -->
+  <rect x="272" y="260" width="640" height="300" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="296" class="h2">Signalements par jour</text>
+  <line x1="296" y1="330" x2="888" y2="330" stroke="#E5E7EB"/>
+  <line x1="296" y1="390" x2="888" y2="390" stroke="#E5E7EB"/>
+  <line x1="296" y1="450" x2="888" y2="450" stroke="#E5E7EB"/>
+  <line x1="296" y1="510" x2="888" y2="510" stroke="#E5E7EB"/>
+  <polyline points="296,480 340,468 384,486 428,440 472,430 516,452 560,418 604,400 648,424 692,392 736,380 780,396 824,362 888,340" fill="none" stroke="#1B1F2A" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="296,510 340,500 384,506 428,488 472,480 516,492 560,476 604,470 648,480 692,468 736,462 780,470 824,458 888,450" fill="none" stroke="#FFC727" stroke-width="3" stroke-linejoin="round"/>
+  <text x="296" y="546" class="s">1 mois</text>
+  <rect x="740" y="284" width="12" height="4" fill="#1B1F2A"/><text x="758" y="292" class="s">Publiés</text>
+  <rect x="820" y="284" width="12" height="4" fill="#FFC727"/><text x="838" y="292" class="s">Reçus</text>
+
+  <!-- Répartition par type -->
+  <rect x="932" y="260" width="476" height="300" rx="12" fill="#FFFFFF"/>
+  <text x="956" y="296" class="h2">Par type d'incident</text>
+  <text x="956" y="330" class="b">Refus de s'arrêter</text><rect x="1110" y="320" width="220" height="12" rx="6" fill="#84CC16"/><text x="1388" y="331" text-anchor="end" class="s">312</text>
+  <text x="956" y="364" class="b">Insultes</text><rect x="1110" y="354" width="180" height="12" rx="6" fill="#F97316"/><text x="1388" y="365" text-anchor="end" class="s">256</text>
+  <text x="956" y="398" class="b">Compteur / surfacturation</text><rect x="1110" y="388" width="150" height="12" rx="6" fill="#F59E0B"/><text x="1388" y="399" text-anchor="end" class="s">214</text>
+  <text x="956" y="432" class="b">Refus de destination</text><rect x="1110" y="422" width="120" height="12" rx="6" fill="#84CC16"/><text x="1388" y="433" text-anchor="end" class="s">171</text>
+  <text x="956" y="466" class="b">Conduite dangereuse</text><rect x="1110" y="456" width="70" height="12" rx="6" fill="#F97316"/><text x="1388" y="467" text-anchor="end" class="s">98</text>
+  <text x="956" y="500" class="b">Harcèlement</text><rect x="1110" y="490" width="40" height="12" rx="6" fill="#DC2626"/><text x="1388" y="501" text-anchor="end" class="s">41</text>
+  <text x="956" y="534" class="s">Fume et « Autre » : 92 au total</text>
+
+  <!-- Top gouvernorats -->
+  <rect x="272" y="580" width="640" height="260" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="616" class="h2">Gouvernorats les plus signalés</text>
+  <text x="296" y="652" class="b">Tunis</text><rect x="420" y="640" width="420" height="12" rx="6" fill="#FFC727"/><text x="864" y="651" text-anchor="end" class="s">412</text>
+  <text x="296" y="686" class="b">Sfax</text><rect x="420" y="674" width="140" height="12" rx="6" fill="#FFC727"/><text x="864" y="685" text-anchor="end" class="s">138</text>
+  <text x="296" y="720" class="b">Sousse</text><rect x="420" y="708" width="96" height="12" rx="6" fill="#FFC727"/><text x="864" y="719" text-anchor="end" class="s">96</text>
+  <text x="296" y="754" class="b">Ariana</text><rect x="420" y="742" width="72" height="12" rx="6" fill="#FFC727"/><text x="864" y="753" text-anchor="end" class="s">71</text>
+  <text x="296" y="800" class="s">Seuil d'affichage : 5 signalements publiés minimum.</text>
+
+  <!-- Activité staff -->
+  <rect x="932" y="580" width="476" height="260" rx="12" fill="#FFFFFF"/>
+  <text x="956" y="616" class="h2">Activité récente</text>
+  <text x="956" y="652" class="b">Publié · 123 TUN 4567 · Ombre-4821</text><text x="956" y="672" class="s">par modérateur A · il y a 3 min</text>
+  <text x="956" y="716" class="b">Masqué · 245 TUN 1190 · Faris-0937</text><text x="956" y="736" class="s">par modérateur B · il y a 18 min</text>
+  <text x="956" y="780" class="b">Retiré · T-0427 · doublon</text><text x="956" y="800" class="s">par admin · il y a 1 h</text>
+</svg>

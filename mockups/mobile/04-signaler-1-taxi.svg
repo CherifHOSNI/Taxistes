@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>04 — Signaler, étape 1 : identifier le taxi</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <text x="20" y="84" class="s">‹ Annuler</text>
+  <text x="195" y="84" text-anchor="middle" class="h2">Signaler</text>
+
+  <!-- Stepper 1/4 -->
+  <rect x="20" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="112" y="104" width="86" height="4" rx="2" fill="#E5E7EB"/>
+  <rect x="204" y="104" width="86" height="4" rx="2" fill="#E5E7EB"/>
+  <rect x="296" y="104" width="74" height="4" rx="2" fill="#E5E7EB"/>
+  <text x="20" y="130" class="s">Étape 1 sur 4</text>
+
+  <text x="20" y="166" class="h1">Quel taxi ?</text>
+  <text x="20" y="190" class="b">Indiquez la plaque ou le numéro affiché.</text>
+
+  <!-- Segmented control -->
+  <rect x="20" y="212" width="350" height="44" rx="10" fill="#E5E7EB"/>
+  <rect x="24" y="216" width="170" height="36" rx="8" fill="#FFFFFF"/>
+  <text x="109" y="239" text-anchor="middle" class="lbl">Plaque</text>
+  <text x="280" y="239" text-anchor="middle" class="lbl" style="fill:#6B7280">Numéro de taxi</text>
+
+  <!-- Champ plaque -->
+  <text x="20" y="284" class="lbl">Plaque d'immatriculation</text>
+  <rect x="20" y="294" width="350" height="52" rx="10" fill="#FFFFFF" stroke="#1B1F2A" stroke-width="2"/>
+  <text x="36" y="326" class="h2" style="font-family:'Courier New',monospace">123 TUN 4567</text>
+  <text x="20" y="362" class="s">Format tunisien, les espaces sont ajoutés automatiquement.</text>
+
+  <!-- Gouvernorat -->
+  <text x="20" y="400" class="lbl">Gouvernorat</text>
+  <rect x="20" y="410" width="350" height="52" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="36" y="442" class="b">Tunis</text>
+  <path d="M352 436 l6 6 l6 -6" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Aide -->
+  <rect x="20" y="482" width="350" height="64" rx="12" fill="#FFF7DB"/>
+  <text x="36" y="508" class="b" style="font-weight:600">Pas de plaque visible ?</text>
+  <text x="36" y="528" class="s">Le numéro de taxi peut suffire, il est unique par gouvernorat.</text>
+
+  <!-- CTA -->
+  <rect x="20" y="760" width="350" height="54" rx="12" fill="#FFC727"/>
+  <text x="195" y="793" text-anchor="middle" class="btn">Continuer</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:28px;font-weight:700}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:15px;font-weight:500}
+    .lbl{font-size:13px;font-weight:600}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>Web public — 04 Signaler un incident (formulaire une page)</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="1440" height="72" fill="#FFFFFF"/>
+  <rect x="48" y="22" width="28" height="28" rx="7" fill="#FFC727"/>
+  <text x="88" y="44" class="h2">Taxistes</text>
+  <text x="250" y="44" class="nav">Carte</text>
+  <text x="326" y="44" class="nav">Statistiques</text>
+  <text x="446" y="44" class="nav">Rechercher un taxi</text>
+  <rect x="1236" y="18" width="156" height="36" rx="18" fill="#1B1F2A"/>
+  <text x="1314" y="41" text-anchor="middle" class="nav" style="fill:#FFFFFF">Signaler</text>
+
+  <text x="48" y="124" class="h1">Signaler un incident</text>
+  <text x="48" y="150" class="s">Même parcours que sur mobile, en une seule page. Aucun compte requis.</text>
+
+  <!-- Formulaire -->
+  <rect x="48" y="176" width="820" height="680" rx="12" fill="#FFFFFF"/>
+
+  <text x="76" y="216" class="lbl">1 · Taxi</text>
+  <rect x="76" y="230" width="380" height="48" rx="10" fill="#FFFFFF" stroke="#1B1F2A" stroke-width="2"/>
+  <text x="92" y="260" class="b" style="font-family:'Courier New',monospace;font-weight:700">123 TUN 4567</text>
+  <rect x="476" y="230" width="380" height="48" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="492" y="260" class="b" style="fill:#6B7280">Ou numéro de taxi, ex. T-0427</text>
+
+  <text x="76" y="312" class="lbl">Gouvernorat</text>
+  <rect x="76" y="326" width="380" height="48" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="92" y="356" class="b">Tunis</text>
+  <text x="436" y="356" class="s">▾</text>
+
+  <text x="476" y="312" class="lbl">Date et heure</text>
+  <rect x="476" y="326" width="380" height="48" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="492" y="356" class="b">Aujourd'hui · 14:35</text>
+
+  <text x="76" y="410" class="lbl">2 · Type d'incident</text>
+  <rect x="76" y="424" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="92" y="451" class="b">Refus de s'arrêter</text>
+  <rect x="340" y="424" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="356" y="451" class="b">Refus de destination</text>
+  <rect x="604" y="424" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#1B1F2A" stroke-width="2"/><text x="620" y="451" class="b" style="font-weight:600">Compteur / surfacturation</text>
+  <rect x="76" y="478" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="92" y="505" class="b">Insultes</text>
+  <rect x="340" y="478" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="356" y="505" class="b">Harcèlement</text>
+  <rect x="604" y="478" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="620" y="505" class="b">Conduite dangereuse</text>
+  <rect x="76" y="532" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="92" y="559" class="b">Fume dans le taxi</text>
+  <rect x="340" y="532" width="252" height="44" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/><text x="356" y="559" class="b">Autre</text>
+
+  <text x="76" y="614" class="lbl">3 · Lieu (précision)</text>
+  <rect x="76" y="628" width="380" height="40" rx="20" fill="#FFFFFF" stroke="#E5E7EB"/><text x="266" y="653" text-anchor="middle" class="b">Exact</text>
+  <rect x="476" y="628" width="380" height="40" rx="20" fill="#1B1F2A"/><text x="666" y="653" text-anchor="middle" class="b" style="fill:#FFFFFF;font-weight:600">Environ 100 m</text>
+  <text x="76" y="692" class="lbl">Description <tspan style="font-weight:400;fill:#6B7280">(obligatoire si « Autre »)</tspan></text>
+  <rect x="76" y="704" width="780" height="70" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="92" y="730" class="b" style="fill:#6B7280">Décrivez brièvement ce qui s'est passé…</text>
+
+  <rect x="620" y="800" width="236" height="44" rx="10" fill="#E5E7EB"/>
+  <text x="738" y="827" text-anchor="middle" class="btn" style="fill:#6B7280">Annuler</text>
+
+  <!-- Aperçu carte -->
+  <rect x="900" y="176" width="492" height="680" rx="12" fill="#E8EEF2"/>
+  <path d="M1110 230 L1180 250 L1210 320 L1230 400 L1200 470 L1180 560 L1120 640 L1090 720 L1050 680 L1040 590 L1000 520 L990 430 L1010 350 L1050 280 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="1140" cy="400" r="14" fill="#FFC727" stroke="#1B1F2A" stroke-width="2"/>
+  <circle cx="1140" cy="400" r="48" fill="#1B1F2A" opacity=".12"/>
+  <rect x="924" y="790" width="444" height="52" rx="10" fill="#FFFFFF"/>
+  <text x="946" y="812" class="b" style="font-weight:600">Tunis · précision environ 100 m</text>
+  <text x="946" y="830" class="s">Cliquez sur la carte pour ajuster, ou utilisez la zone seule.</text>
+</svg>

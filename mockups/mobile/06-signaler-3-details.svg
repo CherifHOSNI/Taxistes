@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>06 — Signaler, étape 3 : détails</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <text x="20" y="84" class="s">‹ Retour</text>
+  <text x="195" y="84" text-anchor="middle" class="h2">Signaler</text>
+
+  <rect x="20" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="112" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="204" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="296" y="104" width="74" height="4" rx="2" fill="#E5E7EB"/>
+  <text x="20" y="130" class="s">Étape 3 sur 4</text>
+
+  <text x="20" y="166" class="h1">Quand et où ?</text>
+
+  <!-- Date / heure (occurred_at) -->
+  <text x="20" y="200" class="lbl">Date et heure</text>
+  <rect x="20" y="210" width="168" height="48" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="36" y="240" class="b">Aujourd'hui</text>
+  <rect x="202" y="210" width="168" height="48" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="218" y="240" class="b">14:35</text>
+  <text x="20" y="274" class="s">Ne peut pas être dans le futur.</text>
+
+  <!-- Lieu : précision (location_precision) -->
+  <text x="20" y="308" class="lbl">Lieu</text>
+  <rect x="20" y="318" width="350" height="120" rx="12" fill="#E8EEF2"/>
+  <path d="M60 380 Q120 350 170 372 T300 360" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="190" cy="372" r="8" fill="#FFC727" stroke="#1B1F2A" stroke-width="2"/>
+  <circle cx="190" cy="372" r="36" fill="#1B1F2A" opacity=".12"/>
+  <text x="32" y="428" class="s" style="fill:#1B1F2A">Tunis · Précision : environ 100 m</text>
+
+  <!-- Choix de précision -->
+  <rect x="20" y="448" width="110" height="36" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="75" y="471" text-anchor="middle" class="s" style="fill:#1B1F2A">Exact</text>
+  <rect x="140" y="448" width="110" height="36" rx="18" fill="#1B1F2A"/>
+  <text x="195" y="471" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">~100 m</text>
+  <rect x="260" y="448" width="110" height="36" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="315" y="471" text-anchor="middle" class="s" style="fill:#1B1F2A">Zone seule</text>
+  <text x="20" y="504" class="s">Par défaut, la position est arrondie pour protéger la vie privée.</text>
+
+  <!-- Description (obligatoire si Autre) -->
+  <text x="20" y="544" class="lbl">Description <tspan style="fill:#6B7280;font-weight:400">(facultative)</tspan></text>
+  <rect x="20" y="554" width="350" height="96" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="36" y="580" class="b" style="fill:#6B7280">Ex. : il a refusé de s'arrêter devant</text>
+  <text x="36" y="600" class="b" style="fill:#6B7280">la gare, à 15 h.</text>
+  <text x="352" y="640" text-anchor="end" class="s">0 / 1000</text>
+
+  <text x="20" y="676" class="s">Si vous avez choisi « Autre », la description devient obligatoire.</text>
+
+  <rect x="20" y="760" width="350" height="54" rx="12" fill="#FFC727"/>
+  <text x="195" y="793" text-anchor="middle" class="btn">Continuer</text>
+</svg>

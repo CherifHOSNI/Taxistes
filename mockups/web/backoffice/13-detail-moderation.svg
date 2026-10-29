@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:700}
+    .h2{font-size:15px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .nav{font-size:14px;fill:#D1D5DB}
+    .lbl{font-size:11px;font-weight:600;fill:#6B7280}
+    .btn{font-size:14px;font-weight:600}
+    .plate{font-family:"Courier New",monospace;font-weight:700;font-size:16px}
+  </style>
+  <title>Back-office — 13 Détail et actions de modération</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="240" height="900" fill="#1B1F2A"/>
+  <rect x="24" y="28" width="24" height="24" rx="6" fill="#FFC727"/>
+  <text x="58" y="46" class="h2" style="fill:#FFFFFF">Taxistes staff</text>
+  <text x="40" y="106" class="nav">Tableau de bord</text>
+  <rect x="16" y="120" width="208" height="40" rx="8" fill="#2D3340"/>
+  <text x="40" y="146" class="nav" style="fill:#FFFFFF;font-weight:600">Modération</text>
+
+  <text x="272" y="60" class="s">‹ File de modération · Signalement #9f3a…</text>
+  <text x="272" y="96" class="h1">Harcèlement · 123 TUN 4567</text>
+  <rect x="1156" y="72" width="250" height="34" rx="17" fill="#FEE2E2"/>
+  <text x="1281" y="94" text-anchor="middle" class="b" style="fill:#DC2626;font-weight:600">Gravité 5 · abus ouvert</text>
+
+  <!-- Contenu -->
+  <rect x="272" y="124" width="700" height="656" rx="12" fill="#FFFFFF"/>
+  <text x="296" y="164" class="lbl">CONTENU PUBLIÉ</text>
+  <text x="296" y="194" class="b">Le chauffeur a tenu des propos à caractère sexuel</text>
+  <text x="296" y="216" class="b">pendant la course. Le passager a tenté de descendre.</text>
+
+  <text x="296" y="262" class="lbl">MÉTADONNÉES</text>
+  <text x="296" y="286" class="b">Taxi : <tspan class="plate" style="font-size:14px">123 TUN 4567</tspan> · Tunis · précision ~100 m</text>
+  <text x="296" y="308" class="b">Survenu : 14:02 · Reçu : 14:05 · Langue : fr</text>
+  <text x="296" y="330" class="b">Client : WEB · Publié par : Ombre-4821</text>
+
+  <text x="296" y="376" class="lbl">TYPE ET DÉTAILS</text>
+  <rect x="296" y="390" width="652" height="60" rx="8" fill="#F5F6F8"/>
+  <text x="312" y="416" class="b">Code : HARASSMENT · gravité 5</text>
+  <text x="312" y="436" class="s">details (jsonb) : aucun champ libre affiché au-delà du texte.</text>
+
+  <!-- Drapeaux -->
+  <text x="296" y="492" class="lbl">SIGNALEMENTS D'ABUS (REPORT_FLAG)</text>
+  <rect x="296" y="506" width="652" height="46" rx="8" fill="#FFF7DB"/>
+  <text x="312" y="534" class="b">Contenu identifie une personne · 1 utilisateur</text>
+  <rect x="296" y="558" width="652" height="46" rx="8" fill="#F5F6F8"/>
+  <text x="312" y="586" class="b">Contenu faux · 1 utilisateur</text>
+  <text x="296" y="630" class="s">Un même utilisateur ne peut signaler un contenu qu'une fois.</text>
+
+  <!-- Historique -->
+  <text x="296" y="664" class="lbl">HISTORIQUE (MODERATION_ACTION)</text>
+  <text x="296" y="690" class="b">14:10 · modérateur A · PUBLISH</text>
+  <text x="296" y="712" class="b">15:42 · modérateur B · HIDE · « en attente de vérification »</text>
+
+  <!-- Panneau d'actions -->
+  <rect x="996" y="124" width="412" height="656" rx="12" fill="#FFFFFF"/>
+  <text x="1020" y="164" class="h2">Décision</text>
+  <text x="1020" y="186" class="s">Statut actuel : HIDDEN</text>
+
+  <rect x="1020" y="204" width="364" height="44" rx="10" fill="#16A34A"/>
+  <text x="1202" y="231" text-anchor="middle" class="btn" style="fill:#FFFFFF">PUBLISH · Rétablir la publication</text>
+  <rect x="1020" y="260" width="364" height="44" rx="10" fill="#D97706"/>
+  <text x="1202" y="287" text-anchor="middle" class="btn" style="fill:#FFFFFF">HIDE · Masquer</text>
+  <rect x="1020" y="316" width="364" height="44" rx="10" fill="#DC2626"/>
+  <text x="1202" y="343" text-anchor="middle" class="btn" style="fill:#FFFFFF">REMOVE · Retirer définitivement</text>
+  <rect x="1020" y="372" width="364" height="44" rx="10" fill="#FFFFFF" stroke="#1B1F2A"/>
+  <text x="1202" y="399" text-anchor="middle" class="btn">RESTORE · Restaurer après retrait</text>
+
+  <text x="1020" y="444" class="lbl">NOTE INTERNE (500 CARACTÈRES MAX)</text>
+  <rect x="1020" y="456" width="364" height="96" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="1036" y="482" class="b" style="fill:#6B7280">Vérifier l'identité potentielle, retirer</text>
+  <text x="1036" y="502" class="b" style="fill:#6B7280">le nom si présent.</text>
+  <text x="1364" y="544" text-anchor="end" class="s">78 / 500</text>
+
+  <rect x="1020" y="572" width="364" height="48" rx="10" fill="#1B1F2A"/>
+  <text x="1202" y="601" text-anchor="middle" class="btn" style="fill:#FFFFFF">Confirmer la décision</text>
+  <text x="1020" y="650" class="s">Chaque action est tracée avec votre identifiant staff.</text>
+  <text x="1020" y="668" class="s">Un abus traité passe en « Fermé » pour les deux drapeaux.</text>
+</svg>

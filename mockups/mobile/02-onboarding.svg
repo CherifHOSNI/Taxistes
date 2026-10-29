@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="844" viewBox="0 0 1260 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:24px;font-weight:600}
+    .b{font-size:15px}
+    .s{font-size:13px;fill:#6B7280}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>02 — Onboarding (3 écrans)</title>
+  <rect width="1260" height="844" fill="#E5E7EB"/>
+
+  <!-- Slide 1 : anonymat -->
+  <g transform="translate(0,0)">
+    <rect width="390" height="844" rx="36" fill="#F5F6F8"/>
+    <text x="24" y="28" class="s">9:41</text>
+    <text x="366" y="72" text-anchor="end" class="s">Passer</text>
+    <circle cx="195" cy="300" r="100" fill="#FFC727" opacity=".25"/>
+    <circle cx="195" cy="300" r="64" fill="#FFFFFF"/>
+    <path d="M176 296 a19 19 0 1 1 38 0 a19 19 0 1 1 -38 0 M170 330 Q195 312 220 330" fill="none" stroke="#1B1F2A" stroke-width="4" stroke-linecap="round"/>
+    <text x="195" y="450" text-anchor="middle" class="h1">Anonyme par défaut</text>
+    <text x="195" y="484" text-anchor="middle" class="b">Un pseudonyme est créé pour vous.</text>
+    <text x="195" y="506" text-anchor="middle" class="b">Aucun nom, aucune adresse IP stockée.</text>
+    <circle cx="170" cy="770" r="5" fill="#1B1F2A"/>
+    <circle cx="195" cy="770" r="5" fill="#CBD5E1"/>
+    <circle cx="220" cy="770" r="5" fill="#CBD5E1"/>
+    <rect x="24" y="796" width="342" height="40" rx="10" fill="#FFC727" transform="translate(0,-20)"/>
+    <text x="195" y="822" text-anchor="middle" class="btn" transform="translate(0,-20)">Suivant</text>
+  </g>
+
+  <!-- Slide 2 : signaler -->
+  <g transform="translate(435,0)">
+    <rect width="390" height="844" rx="36" fill="#F5F6F8"/>
+    <text x="24" y="28" class="s">9:41</text>
+    <text x="366" y="72" text-anchor="end" class="s">Passer</text>
+    <circle cx="195" cy="300" r="100" fill="#FFC727" opacity=".25"/>
+    <rect x="140" y="250" width="110" height="100" rx="14" fill="#FFFFFF"/>
+    <rect x="152" y="270" width="86" height="12" rx="4" fill="#E5E7EB"/>
+    <rect x="152" y="292" width="60" height="12" rx="4" fill="#E5E7EB"/>
+    <rect x="152" y="314" width="72" height="12" rx="4" fill="#FFC727"/>
+    <text x="195" y="450" text-anchor="middle" class="h1">Signalez en 4 étapes</text>
+    <text x="195" y="484" text-anchor="middle" class="b">Le taxi, le type d'incident,</text>
+    <text x="195" y="506" text-anchor="middle" class="b">le lieu et l'heure.</text>
+    <circle cx="170" cy="770" r="5" fill="#CBD5E1"/>
+    <circle cx="195" cy="770" r="5" fill="#1B1F2A"/>
+    <circle cx="220" cy="770" r="5" fill="#CBD5E1"/>
+    <rect x="24" y="776" width="342" height="40" rx="10" fill="#FFC727"/>
+    <text x="195" y="802" text-anchor="middle" class="btn">Suivant</text>
+  </g>
+
+  <!-- Slide 3 : carte -->
+  <g transform="translate(870,0)">
+    <rect width="390" height="844" rx="36" fill="#F5F6F8"/>
+    <text x="24" y="28" class="s">9:41</text>
+    <text x="366" y="72" text-anchor="end" class="s">Passer</text>
+    <circle cx="195" cy="300" r="100" fill="#FFC727" opacity=".25"/>
+    <circle cx="180" cy="290" r="9" fill="#DC2626"/>
+    <circle cx="215" cy="262" r="9" fill="#F59E0B"/>
+    <circle cx="232" cy="318" r="9" fill="#84CC16"/>
+    <circle cx="160" cy="330" r="9" fill="#F97316"/>
+    <text x="195" y="450" text-anchor="middle" class="h1">Voyez où ça se passe</text>
+    <text x="195" y="484" text-anchor="middle" class="b">La carte montre les incidents</text>
+    <text x="195" y="506" text-anchor="middle" class="b">publiés près de vous.</text>
+    <circle cx="170" cy="770" r="5" fill="#CBD5E1"/>
+    <circle cx="195" cy="770" r="5" fill="#CBD5E1"/>
+    <circle cx="220" cy="770" r="5" fill="#1B1F2A"/>
+    <rect x="24" y="776" width="342" height="40" rx="10" fill="#1B1F2A"/>
+    <text x="195" y="802" text-anchor="middle" class="btn" style="fill:#FFFFFF">Commencer</text>
+  </g>
+</svg>

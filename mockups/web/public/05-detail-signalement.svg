@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:28px;font-weight:700}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:15px}
+    .s{font-size:13px;fill:#6B7280}
+    .nav{font-size:15px;font-weight:500}
+    .lbl{font-size:12px;font-weight:600;fill:#6B7280}
+    .sev{font-size:12px;font-weight:600;fill:#FFFFFF}
+  </style>
+  <title>Web public — 05 Détail d'un signalement</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="1440" height="72" fill="#FFFFFF"/>
+  <rect x="48" y="22" width="28" height="28" rx="7" fill="#FFC727"/>
+  <text x="88" y="44" class="h2">Taxistes</text>
+  <text x="250" y="44" class="nav">Carte</text>
+  <text x="326" y="44" class="nav">Statistiques</text>
+  <text x="446" y="44" class="nav">Rechercher un taxi</text>
+  <rect x="1236" y="18" width="156" height="36" rx="18" fill="#1B1F2A"/>
+  <text x="1314" y="41" text-anchor="middle" class="nav" style="fill:#FFFFFF">Signaler</text>
+
+  <text x="48" y="120" class="s">Accueil › Carte › Tunis › Signalement</text>
+
+  <!-- Carte principale -->
+  <rect x="48" y="144" width="880" height="708" rx="12" fill="#FFFFFF"/>
+  <rect x="76" y="172" width="36" height="24" rx="6" fill="#F97316"/><text x="94" y="189" text-anchor="middle" class="sev">4</text>
+  <text x="124" y="190" class="s">Gravité élevée</text>
+  <text x="76" y="240" class="h1">Insultes ou agressivité verbale</text>
+  <text x="76" y="270" class="b" style="font-family:'Courier New',monospace;font-weight:700">123 TUN 4567</text>
+  <text x="76" y="296" class="s">Tunis · Aujourd'hui 14:35 · publié il y a 12 min · précision environ 100 m</text>
+
+  <line x1="76" y1="322" x2="900" y2="322" stroke="#E5E7EB"/>
+  <text x="76" y="360" class="b">Le chauffeur a crié et menacé le passager après un désaccord sur le trajet.</text>
+  <text x="76" y="388" class="b">Le passager a filmé la scène ; aucun nom n'apparaît dans ce signalement.</text>
+
+  <text x="76" y="440" class="lbl">PUBLIÉ PAR</text>
+  <text x="76" y="464" class="b">Ombre-4821 (pseudonyme)</text>
+
+  <text x="76" y="510" class="lbl">HISTORIQUE DE CE TAXI</text>
+  <rect x="76" y="524" width="824" height="48" rx="8" fill="#F5F6F8"/>
+  <text x="96" y="553" class="b">Refus de s'arrêter · Tunis · il y a 4 jours</text>
+  <rect x="76" y="580" width="824" height="48" rx="8" fill="#F5F6F8"/>
+  <text x="96" y="609" class="b">Compteur éteint · Tunis · il y a 9 jours</text>
+
+  <!-- Colonne latérale -->
+  <rect x="952" y="144" width="440" height="260" rx="12" fill="#E8EEF2"/>
+  <path d="M1040 180 L1120 200 L1160 270 L1180 340 L1150 380 L1080 370 L1020 320 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="1110" cy="290" r="14" fill="#FFC727" stroke="#1B1F2A" stroke-width="2"/>
+  <circle cx="1110" cy="290" r="48" fill="#1B1F2A" opacity=".12"/>
+  <text x="976" y="380" class="s">Zone approximative (~100 m)</text>
+
+  <rect x="952" y="424" width="440" height="200" rx="12" fill="#FFFFFF"/>
+  <text x="976" y="460" class="h2">Signaler un abus</text>
+  <text x="976" y="484" class="s">Contenu faux, injurieux ou qui identifie une personne ?</text>
+  <rect x="976" y="500" width="392" height="40" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="992" y="525" class="b">Contenu faux, injurieux, vie privée ▾</text>
+  <rect x="976" y="556" width="392" height="44" rx="10" fill="#1B1F2A"/>
+  <text x="1172" y="583" text-anchor="middle" class="b" style="fill:#FFFFFF;font-weight:600">Envoyer le signalement d'abus</text>
+
+  <rect x="952" y="644" width="440" height="208" rx="12" fill="#FFFFFF"/>
+  <text x="976" y="680" class="h2">Ce que vous pouvez faire</text>
+  <text x="976" y="712" class="b">· Ajouter un autre signalement sur ce taxi</text>
+  <text x="976" y="740" class="b">· Partager le lien du signalement</text>
+  <text x="976" y="768" class="b">· Lire les règles de publication</text>
+  <text x="976" y="818" class="s">Les modérateurs peuvent masquer un signalement en cas d'abus.</text>
+</svg>

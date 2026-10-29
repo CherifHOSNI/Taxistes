@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:20px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .btn{font-size:15px;font-weight:600}
+    .sev{font-size:11px;font-weight:600;fill:#FFFFFF}
+  </style>
+  <title>10 — Détail d'un signalement</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+  <text x="20" y="84" class="s">‹ Retour</text>
+  <text x="370" y="84" text-anchor="end" class="s">Partager</text>
+
+  <rect x="20" y="104" width="350" height="250" rx="12" fill="#FFFFFF"/>
+  <rect x="36" y="120" width="28" height="20" rx="10" fill="#F97316"/><text x="50" y="134" text-anchor="middle" class="sev">4</text>
+  <text x="74" y="135" class="s">Gravité élevée</text>
+  <text x="36" y="170" class="h1">Insultes ou agressivité verbale</text>
+  <text x="36" y="196" class="b" style="font-family:'Courier New',monospace;font-weight:600">123 TUN 4567</text>
+  <text x="36" y="222" class="s">Tunis · Précision ~100 m</text>
+  <text x="36" y="242" class="s">Aujourd'hui, 14:35 · publié il y a 12 min</text>
+  <line x1="36" y1="262" x2="354" y2="262" stroke="#E5E7EB"/>
+  <text x="36" y="286" class="b">Le chauffeur a crié et menacé le passager</text>
+  <text x="36" y="304" class="b">après un désaccord sur le trajet.</text>
+  <text x="36" y="334" class="s">Publié par Ombre-4821</text>
+
+  <!-- Mon signalement : suppression possible par l'auteur -->
+  <rect x="20" y="370" width="350" height="48" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="399" class="b" style="font-weight:600;fill:#DC2626">Supprimer mon signalement</text>
+
+  <!-- Signaler un abus (report_flag) -->
+  <rect x="20" y="440" width="350" height="170" rx="12" fill="#FFF7DB"/>
+  <text x="36" y="468" class="h2">Signaler un abus</text>
+  <text x="36" y="490" class="s">Ce contenu est faux, injurieux ou identifie une personne ?</text>
+  <text x="36" y="520" class="lbl">Raison</text>
+  <rect x="36" y="530" width="318" height="32" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="50" y="551" class="s" style="fill:#1B1F2A">Contenu faux, injurieux, vie privée</text>
+  <text x="354" y="551" text-anchor="end" class="s">▾</text>
+  <text x="36" y="588" class="s">Un abus est examiné par un modérateur. Vous ne le verrez pas à votre nom.</text>
+
+  <rect x="20" y="700" width="350" height="54" rx="12" fill="#1B1F2A"/>
+  <text x="195" y="733" text-anchor="middle" class="btn" style="fill:#FFFFFF">Envoyer le signalement d'abus</text>
+</svg>

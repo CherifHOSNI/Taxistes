@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:14px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>12 — Profil et paramètres</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+  <text x="20" y="84" class="h1">Profil</text>
+
+  <!-- Identité : pseudonyme uniquement -->
+  <rect x="20" y="104" width="350" height="86" rx="12" fill="#FFFFFF"/>
+  <circle cx="60" cy="147" r="24" fill="#FFC727"/>
+  <text x="60" y="153" text-anchor="middle" class="h2">OM</text>
+  <text x="98" y="142" class="h2">Ombre-4821</text>
+  <text x="98" y="162" class="s">Compte anonyme · créé en mars 2026</text>
+  <text x="98" y="178" class="s">Aucun e-mail enregistré</text>
+
+  <!-- Sécurité / récupération -->
+  <text x="20" y="220" class="s">RÉCUPÉRATION DU COMPTE</text>
+  <rect x="20" y="230" width="350" height="110" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="258" class="b" style="font-weight:600">Ajouter un e-mail de récupération</text>
+  <text x="36" y="276" class="s">Stocké chiffré, utilisé seulement pour récupérer le compte.</text>
+  <line x1="36" y1="290" x2="354" y2="290" stroke="#E5E7EB"/>
+  <text x="36" y="318" class="b" style="font-weight:600">Utiliser un code de récupération</text>
+  <text x="36" y="334" class="s">Sans aucune donnée personnelle.</text>
+
+  <!-- Préférences -->
+  <text x="20" y="372" class="s">PRÉFÉRENCES</text>
+  <rect x="20" y="382" width="350" height="110" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="410" class="b">Langue</text>
+  <text x="354" y="410" text-anchor="end" class="s">Français ›</text>
+  <line x1="36" y1="426" x2="354" y2="426" stroke="#E5E7EB"/>
+  <text x="36" y="454" class="b">Notifications</text>
+  <rect x="306" y="440" width="42" height="24" rx="12" fill="#E5E7EB"/>
+  <circle cx="318" cy="452" r="9" fill="#FFFFFF"/>
+  <line x1="36" y1="466" x2="354" y2="466" stroke="#E5E7EB"/>
+  <text x="36" y="478" class="b" style="font-weight:600">Confidentialité</text>
+  <text x="354" y="478" text-anchor="end" class="s">›</text>
+
+  <!-- Zone de danger -->
+  <rect x="20" y="512" width="350" height="48" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="541" class="b" style="fill:#1B1F2A">Se déconnecter de cet appareil</text>
+
+  <rect x="20" y="572" width="350" height="48" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="601" class="b" style="fill:#DC2626;font-weight:600">Supprimer mon compte et mes signalements</text>
+  <text x="20" y="642" class="s">Action irréversible. Vos signalements publiés sont anonymisés.</text>
+
+  <rect x="0" y="790" width="390" height="54" fill="#FFFFFF"/>
+  <text x="58" y="822" text-anchor="middle" class="s">Carte</text>
+  <text x="195" y="822" text-anchor="middle" class="s">Recherche</text>
+  <text x="332" y="822" text-anchor="middle" class="s" style="fill:#1B1F2A;font-weight:600">Profil</text>
+</svg>

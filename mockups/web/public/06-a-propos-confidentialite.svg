@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:36px;font-weight:700}
+    .h2{font-size:20px;font-weight:600}
+    .b{font-size:16px}
+    .s{font-size:13px;fill:#6B7280}
+    .nav{font-size:15px;font-weight:500}
+  </style>
+  <title>Web public — 06 À propos et confidentialité</title>
+  <rect width="1440" height="900" fill="#F5F6F8"/>
+
+  <rect width="1440" height="72" fill="#FFFFFF"/>
+  <rect x="48" y="22" width="28" height="28" rx="7" fill="#FFC727"/>
+  <text x="88" y="44" class="h2" style="font-size:16px">Taxistes</text>
+  <text x="250" y="44" class="nav">Carte</text>
+  <text x="326" y="44" class="nav">Statistiques</text>
+  <text x="446" y="44" class="nav" style="font-weight:700">Confidentialité</text>
+  <rect x="446" y="62" width="110" height="3" rx="1.5" fill="#1B1F2A"/>
+
+  <text x="48" y="150" class="h1">Vos données, réduites au strict minimum</text>
+  <text x="48" y="186" class="b" style="fill:#4B5563">Taxistes publie des faits sur des véhicules, jamais sur des personnes.</text>
+
+  <!-- 4 engagements -->
+  <rect x="48" y="230" width="330" height="240" rx="12" fill="#FFFFFF"/>
+  <circle cx="84" cy="270" r="18" fill="#FFC727"/>
+  <text x="84" y="277" text-anchor="middle" class="h2" style="font-size:16px">1</text>
+  <text x="84" y="330" class="h2" style="font-size:18px">Pseudonyme, pas de nom</text>
+  <text x="84" y="362" class="s">Chaque compte est anonyme. Aucun nom de passager ou de chauffeur.</text>
+  <text x="84" y="384" class="s">Aucune photo de personne n'est requise.</text>
+
+  <rect x="402" y="230" width="330" height="240" rx="12" fill="#FFFFFF"/>
+  <circle cx="438" cy="270" r="18" fill="#FFC727"/>
+  <text x="438" y="277" text-anchor="middle" class="h2" style="font-size:16px">2</text>
+  <text x="438" y="330" class="h2" style="font-size:18px">Pas d'adresse IP</text>
+  <text x="438" y="362" class="s">Les adresses IP ne sont jamais stockées, seulement</text>
+  <text x="438" y="384" class="s">utilisées pour limiter le débit, de façon pseudonymisée.</text>
+
+  <rect x="756" y="230" width="330" height="240" rx="12" fill="#FFFFFF"/>
+  <circle cx="792" cy="270" r="18" fill="#FFC727"/>
+  <text x="792" y="277" text-anchor="middle" class="h2" style="font-size:16px">3</text>
+  <text x="792" y="330" class="h2" style="font-size:18px">Lieu arrondi</text>
+  <text x="792" y="362" class="s">Vous choisissez entre position exacte, environ 100 m</text>
+  <text x="792" y="384" class="s">ou zone seule (gouvernorat).</text>
+
+  <rect x="1110" y="230" width="282" height="240" rx="12" fill="#FFFFFF"/>
+  <circle cx="1146" cy="270" r="18" fill="#FFC727"/>
+  <text x="1146" y="277" text-anchor="middle" class="h2" style="font-size:16px">4</text>
+  <text x="1146" y="330" class="h2" style="font-size:18px">E-mail chiffré</text>
+  <text x="1146" y="362" class="s">Votre e-mail de récupération est chiffré.</text>
+  <text x="1146" y="384" class="s">Vous pouvez aussi n'en donner aucun.</text>
+
+  <!-- Droits -->
+  <rect x="48" y="500" width="1344" height="260" rx="12" fill="#FFFFFF"/>
+  <text x="80" y="550" class="h2">Vos droits</text>
+  <text x="80" y="590" class="b">· Supprimer votre compte et vos signalements à tout moment (la publication est anonymisée).</text>
+  <text x="80" y="624" class="b">· Signaler un abus sur un contenu : il est examiné par un modérateur.</text>
+  <text x="80" y="658" class="b">· Demander le retrait d'un signalement qui identifie une personne.</text>
+  <text x="80" y="692" class="b">· Consulter la liste des types d'incidents et les règles de publication.</text>
+  <rect x="80" y="716" width="220" height="32" rx="16" fill="#1B1F2A"/>
+  <text x="190" y="737" text-anchor="middle" class="s" style="fill:#FFFFFF;font-weight:600">Demander un retrait</text>
+
+  <text x="48" y="830" class="s">Données de carte : limites administratives geoBoundaries (licence ODbL). Version du document : brouillon.</text>
+</svg>

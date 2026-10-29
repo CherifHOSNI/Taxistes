@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px;font-weight:600}
+    .s{font-size:12px;fill:#6B7280}
+    .btn{font-size:15px;font-weight:600}
+    .sev{font-size:11px;font-weight:600;fill:#FFFFFF}
+  </style>
+  <title>05 — Signaler, étape 2 : type d'incident</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <text x="20" y="84" class="s">‹ Retour</text>
+  <text x="195" y="84" text-anchor="middle" class="h2">Signaler</text>
+
+  <rect x="20" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="112" y="104" width="86" height="4" rx="2" fill="#1B1F2A"/>
+  <rect x="204" y="104" width="86" height="4" rx="2" fill="#E5E7EB"/>
+  <rect x="296" y="104" width="74" height="4" rx="2" fill="#E5E7EB"/>
+  <text x="20" y="130" class="s">Étape 2 sur 4</text>
+
+  <text x="20" y="166" class="h1">Que s'est-il passé ?</text>
+
+  <!-- Liste des 8 types (V2), libellés fr, gravité -->
+  <rect x="20" y="186" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="210" class="b">Refus de s'arrêter</text>
+  <text x="36" y="228" class="s">Le taxi était libre mais ne s'est pas arrêté.</text>
+  <rect x="330" y="200" width="28" height="20" rx="10" fill="#84CC16"/><text x="344" y="214" text-anchor="middle" class="sev">2</text>
+
+  <rect x="20" y="252" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="276" class="b">Refus de destination</text>
+  <text x="36" y="294" class="s">Refus de la course une fois la destination connue.</text>
+  <rect x="330" y="266" width="28" height="20" rx="10" fill="#84CC16"/><text x="344" y="280" text-anchor="middle" class="sev">2</text>
+
+  <rect x="20" y="318" width="350" height="56" rx="12" fill="#FFFFFF" stroke="#1B1F2A" stroke-width="2"/>
+  <text x="36" y="342" class="b">Compteur éteint / surfacturation</text>
+  <text x="36" y="360" class="s">Pas de compteur, compteur trafiqué ou prix excessif.</text>
+  <rect x="330" y="332" width="28" height="20" rx="10" fill="#F59E0B"/><text x="344" y="346" text-anchor="middle" class="sev">3</text>
+
+  <rect x="20" y="384" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="408" class="b">Insultes ou agressivité verbale</text>
+  <text x="36" y="426" class="s">Insultes, menaces ou propos agressifs.</text>
+  <rect x="330" y="398" width="28" height="20" rx="10" fill="#F97316"/><text x="344" y="412" text-anchor="middle" class="sev">4</text>
+
+  <rect x="20" y="450" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="474" class="b">Harcèlement</text>
+  <text x="36" y="492" class="s">Harcèlement sexuel ou autre.</text>
+  <rect x="330" y="464" width="28" height="20" rx="10" fill="#DC2626"/><text x="344" y="478" text-anchor="middle" class="sev">5</text>
+
+  <rect x="20" y="516" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="540" class="b">Conduite dangereuse</text>
+  <text x="36" y="558" class="s">Excès de vitesse, téléphone au volant.</text>
+  <rect x="330" y="530" width="28" height="20" rx="10" fill="#F97316"/><text x="344" y="544" text-anchor="middle" class="sev">4</text>
+
+  <rect x="20" y="582" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="606" class="b">Fume dans le taxi</text>
+  <text x="36" y="624" class="s">Le chauffeur a fumé pendant la course.</text>
+  <rect x="330" y="596" width="28" height="20" rx="10" fill="#22C55E"/><text x="344" y="610" text-anchor="middle" class="sev">1</text>
+
+  <rect x="20" y="648" width="350" height="56" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="672" class="b">Autre</text>
+  <text x="36" y="690" class="s">Autre chose, merci de décrire.</text>
+  <rect x="330" y="662" width="28" height="20" rx="10" fill="#84CC16"/><text x="344" y="676" text-anchor="middle" class="sev">2</text>
+
+  <text x="20" y="732" class="s">Le chiffre indique la gravité (1 faible · 5 critique).</text>
+
+  <rect x="20" y="760" width="350" height="54" rx="12" fill="#FFC727"/>
+  <text x="195" y="793" text-anchor="middle" class="btn">Continuer</text>
+</svg>

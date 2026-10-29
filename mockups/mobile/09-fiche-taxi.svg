@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .lbl{font-size:13px;font-weight:600}
+    .kpi{font-size:26px;font-weight:700}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>09 — Fiche d'un taxi</title>
+  <rect width="390" height="844" fill="#F5F6F8"/>
+  <text x="24" y="28" class="s">9:41</text>
+  <text x="20" y="84" class="s">‹ Retour</text>
+
+  <text x="20" y="126" class="h1" style="font-family:'Courier New',monospace">123 TUN 4567</text>
+  <text x="20" y="148" class="s">Gouvernorat de Tunis · Première observation : mars 2026</text>
+
+  <!-- KPIs -->
+  <rect x="20" y="168" width="168" height="90" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="206" class="kpi">7</text>
+  <text x="36" y="230" class="s">signalements publiés</text>
+  <rect x="202" y="168" width="168" height="90" rx="12" fill="#FFFFFF"/>
+  <text x="218" y="206" class="kpi">3</text>
+  <text x="218" y="230" class="s">types différents</text>
+
+  <!-- Répartition par type -->
+  <rect x="20" y="274" width="350" height="150" rx="12" fill="#FFFFFF"/>
+  <text x="36" y="302" class="h2">Par type</text>
+  <text x="36" y="330" class="b">Verbal abuse</text>
+  <rect x="180" y="320" width="150" height="10" rx="5" fill="#E5E7EB"/>
+  <rect x="180" y="320" width="100" height="10" rx="5" fill="#F97316"/>
+  <text x="36" y="356" class="b">Refus de s'arrêter</text>
+  <rect x="180" y="346" width="150" height="10" rx="5" fill="#E5E7EB"/>
+  <rect x="180" y="346" width="60" height="10" rx="5" fill="#84CC16"/>
+  <text x="36" y="382" class="b">Compteur éteint</text>
+  <rect x="180" y="372" width="150" height="10" rx="5" fill="#E5E7EB"/>
+  <rect x="180" y="372" width="40" height="10" rx="5" fill="#F59E0B"/>
+  <text x="36" y="410" class="s">Les pourcentages sont calculés sur les publications visibles.</text>
+
+  <!-- Liste -->
+  <text x="20" y="456" class="h2">Derniers signalements</text>
+  <rect x="20" y="470" width="350" height="62" rx="12" fill="#FFFFFF"/>
+  <rect x="32" y="486" width="6" height="30" rx="3" fill="#F97316"/>
+  <text x="50" y="500" class="b" style="font-weight:600">Insultes ou agressivité verbale</text>
+  <text x="50" y="518" class="s">Hier · Ombre-4821</text>
+
+  <rect x="20" y="540" width="350" height="62" rx="12" fill="#FFFFFF"/>
+  <rect x="32" y="556" width="6" height="30" rx="3" fill="#84CC16"/>
+  <text x="50" y="570" class="b" style="font-weight:600">Refus de s'arrêter</text>
+  <text x="50" y="588" class="s">Il y a 4 jours · Faris-0937</text>
+
+  <text x="20" y="636" class="s">Les données sont agrégées : aucune information sur le chauffeur.</text>
+
+  <rect x="20" y="760" width="350" height="54" rx="12" fill="#FFC727"/>
+  <text x="195" y="793" text-anchor="middle" class="btn">Signaler ce taxi</text>
+</svg>

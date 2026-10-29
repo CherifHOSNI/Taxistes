@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;fill:#1B1F2A}
+    .h1{font-size:22px;font-weight:600}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .btn{font-size:15px;font-weight:600}
+    .sev{font-size:11px;font-weight:600;fill:#FFFFFF}
+  </style>
+  <title>14 — Variante RTL (ar-TN) : accueil</title>
+  <rect width="390" height="844" fill="#E8EEF2"/>
+  <text x="366" y="28" text-anchor="end" class="s" style="font-family:Inter,sans-serif">9:41</text>
+
+  <!-- Recherche (RTL) -->
+  <rect x="20" y="52" width="350" height="48" rx="24" fill="#FFFFFF"/>
+  <text x="366" y="81" text-anchor="end" class="b" style="fill:#6B7280" direction="rtl">رقم الطاكسي ولا النمرة</text>
+  <circle cx="346" cy="76" r="7" fill="none" stroke="#6B7280" stroke-width="2"/>
+  <line x1="341" y1="81" x2="336" y2="86" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/>
+
+  <path d="M200 150 L250 170 L280 230 L300 300 L272 350 L260 420 L230 490 L202 550 L170 528 L160 460 L128 410 L116 340 L94 280 L122 210 L160 170 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="225" cy="230" r="12" fill="#DC2626"/>
+  <circle cx="260" cy="300" r="10" fill="#F59E0B"/>
+  <circle cx="188" cy="310" r="10" fill="#F97316"/>
+  <circle cx="206" cy="440" r="12" fill="#DC2626"/>
+
+  <!-- Feuille basse (RTL) -->
+  <rect x="0" y="560" width="390" height="284" rx="20" fill="#FFFFFF"/>
+  <text x="370" y="604" text-anchor="end" class="h2" direction="rtl">آخر الحوادث</text>
+  <text x="20" y="604" class="s" direction="rtl">تونس</text>
+
+  <rect x="20" y="620" width="350" height="64" rx="12" fill="#F5F6F8"/>
+  <rect x="352" y="636" width="6" height="32" rx="3" fill="#DC2626"/>
+  <text x="338" y="643" text-anchor="end" class="b" style="font-weight:600" direction="rtl">كلام خايب ولا تعدّي بالكلام</text>
+  <text x="338" y="662" text-anchor="end" class="s" direction="rtl">منذ 12 دقيقة</text>
+  <text x="32" y="643" class="s">Ombre-4821</text>
+
+  <rect x="20" y="694" width="350" height="64" rx="12" fill="#F5F6F8"/>
+  <rect x="352" y="710" width="6" height="32" rx="3" fill="#F59E0B"/>
+  <text x="338" y="717" text-anchor="end" class="b" style="font-weight:600" direction="rtl">الكونتور مطفي ولا زاد في السوم</text>
+  <text x="338" y="736" text-anchor="end" class="s" direction="rtl">منذ ساعة</text>
+  <text x="32" y="717" class="s">Faris-0937</text>
+
+  <!-- Bouton (RTL, à gauche) -->
+  <rect x="14" y="500" width="140" height="48" rx="24" fill="#FFC727"/>
+  <text x="84" y="530" text-anchor="middle" class="btn" direction="rtl">+ بلّغ</text>
+
+  <rect x="0" y="790" width="390" height="54" fill="#FFFFFF"/>
+  <text x="332" y="822" text-anchor="middle" class="s" direction="rtl">الخريطة</text>
+  <text x="195" y="822" text-anchor="middle" class="s" direction="rtl">بحث</text>
+  <text x="58" y="822" text-anchor="middle" class="s" style="fill:#1B1F2A;font-weight:600" direction="rtl">الملف الشخصي</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="844" viewBox="0 0 1260 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>13 — États : vide, erreur réseau, limite de débit</title>
+  <rect width="1260" height="844" fill="#E5E7EB"/>
+
+  <!-- Vide : aucune carte à proximité -->
+  <g>
+    <rect width="390" height="844" rx="36" fill="#F5F6F8"/>
+    <text x="24" y="28" class="s">9:41</text>
+    <text x="20" y="84" class="h2">Carte</text>
+    <circle cx="195" cy="360" r="48" fill="#FFFFFF"/>
+    <path d="M176 362 Q195 340 214 362 Q195 384 176 362" fill="none" stroke="#6B7280" stroke-width="3"/>
+    <text x="195" y="450" text-anchor="middle" class="h2">Rien à signaler ici</text>
+    <text x="195" y="476" text-anchor="middle" class="b" style="fill:#6B7280">Aucun incident publié dans ce secteur.</text>
+    <text x="195" y="496" text-anchor="middle" class="b" style="fill:#6B7280">Élargissez la zone ou changez de gouvernorat.</text>
+    <rect x="95" y="530" width="200" height="44" rx="10" fill="#FFC727"/>
+    <text x="195" y="557" text-anchor="middle" class="btn">+ Signaler un incident</text>
+    <text x="195" y="620" text-anchor="middle" class="s">État vide · tuile de carte sans données</text>
+  </g>
+
+  <!-- Erreur réseau -->
+  <g transform="translate(435,0)">
+    <rect width="390" height="844" rx="36" fill="#F5F6F8"/>
+    <text x="24" y="28" class="s">9:41</text>
+    <text x="20" y="84" class="h2">Signaler</text>
+    <circle cx="195" cy="360" r="48" fill="#FEE2E2"/>
+    <path d="M195 336 v32 M195 384 v2" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+    <text x="195" y="450" text-anchor="middle" class="h2">Connexion impossible</text>
+    <text x="195" y="476" text-anchor="middle" class="b" style="fill:#6B7280">Votre signalement est gardé sur l'appareil.</text>
+    <text x="195" y="496" text-anchor="middle" class="b" style="fill:#6B7280">Il sera envoyé dès que le réseau revient.</text>
+    <rect x="95" y="530" width="200" height="44" rx="10" fill="#FFC727"/>
+    <text x="195" y="557" text-anchor="middle" class="btn">Réessayer</text>
+    <text x="195" y="620" text-anchor="middle" class="s">Erreur réseau · file d'envoi locale</text>
+  </g>
+
+  <!-- Limite de débit (ratelimit.exceeded) -->
+  <g transform="translate(870,0)">
+    <rect width="390" height="844" rx="36" fill="#F5F6F8"/>
+    <text x="24" y="28" class="s">9:41</text>
+    <text x="20" y="84" class="h2">Signaler</text>
+    <circle cx="195" cy="360" r="48" fill="#FEF3C7"/>
+    <circle cx="195" cy="360" r="16" fill="none" stroke="#D97706" stroke-width="4"/>
+    <path d="M195 352 v10 l6 4" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+    <text x="195" y="450" text-anchor="middle" class="h2">Trop de signalements</text>
+    <text x="195" y="476" text-anchor="middle" class="b" style="fill:#6B7280">Trop de signalements depuis cet appareil</text>
+    <text x="195" y="496" text-anchor="middle" class="b" style="fill:#6B7280">ou ce réseau. Réessayez plus tard.</text>
+    <text x="195" y="526" text-anchor="middle" class="s">Limite : 10 par heure et par appareil</text>
+    <rect x="95" y="550" width="200" height="44" rx="10" fill="#E5E7EB"/>
+    <text x="195" y="577" text-anchor="middle" class="btn" style="fill:#6B7280">Réessayer dans 42 min</text>
+    <text x="195" y="620" text-anchor="middle" class="s">HTTP 429 · message ratelimit.exceeded</text>
+  </g>
+</svg>

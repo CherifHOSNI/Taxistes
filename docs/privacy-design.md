@@ -1,0 +1,68 @@
+# Privacy & anonymity design
+
+Taxistes exists to let people call out abuse without exposing themselves. Every layer follows
+the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brackets).
+
+## Principles
+
+1. **No PII required, ever.** ✅ Reporting and browsing the map need no account. An account is
+   a keypair generated on the device; the server never learns a name, phone or email unless the
+   user opts into email recovery. ✅ (`account/`)
+2. **Pseudonyms, not usernames.** ✅ Generated server-side (adjective + animal + number), unique,
+   regenerable. The database stores a language-neutral key (`calm-dolphin-42`) rendered per request
+   in en / fr / ar-TN with gender agreement (`account/Pseudonyms`).
+3. **Device identity, not passwords.** ✅ Secure Enclave / Android Keystore / WebCrypto P-256 key;
+   sign-up and login = sign a single-use server nonce (`taxistes-auth-v1:<nonce>`); 15-minute ES256
+   JWT + rotating refresh token (stored as SHA-256). Re-using a rotated refresh token revokes the
+   device. Every request re-checks that the device and account still exist, so revoking a device or
+   erasing the account takes effect immediately. Last-use dates are kept at **day precision** only.
+4. **Recovery without identity.** ✅ Default is a one-time recovery code (100 bits, stored as a
+   peppered hash, replaced on every use). Optional email is verified by an e-mailed code, then
+   stored as AES-256-GCM ciphertext (`TAXISTES_EMAIL_KEY`, bound to the user id) plus a peppered
+   hash for lookup, in its own table, deletable alone. The recovery endpoint answers the same whether
+   or not an address is known. Recovering signs every other device out.
+5. **Location minimisation.** ✅ Only the single pin the user confirms is stored — never GPS
+   traces. By default the pin is **snapped to a 0.001° grid (~100 m) before it is written**
+   (`LocationPrecision.APPROX_100M`); the exact point is kept only when the user opts in
+   (`shareExactLocation: true`) and is never served by public endpoints, which snap again on
+   read. Governorate is derived server-side with PostGIS from bundled boundaries, so no external
+   geocoder ever sees a coordinate.
+6. **No third-party trackers.** ✅ No analytics SDKs, no Google services. ◻ (8) Map tiles will
+   be self-hosted (PMTiles extract of Tunisia) so even tile requests leak nothing.
+7. **IP handling.** ✅ IPs are never stored. Rate limiting keys are `HMAC(daily key, ip)`
+   held in memory and wiped every UTC midnight (`ratelimit/RateLimitFilter`, which also caps `/auth/*`). ◻ (8) Nginx
+   access logs anonymise the last octet.
+8. **Install ids.** ✅ Clients send a random `X-Install-Id`; the server stores only
+   `HMAC(pepper, id)` on the report, for abuse control and dedup. Without the server pepper a
+   database dump cannot be linked to a device.
+9. **Right to erasure.** ✅ `DELETE /me` deletes the account row; devices, tokens, recovery data
+   and flags cascade, and the user's reports are de-linked (`reporter_user_id = NULL`) — or
+   withdrawn first with `?withdrawReports=true`. Authors can also withdraw single reports
+   (`DELETE /me/reports/{id}`). An hourly job purges expired challenges and dead refresh tokens
+   (rotated ones are kept 30 days to detect re-use).
+10. **Public output is aggregate or anonymised.** ✅ Public endpoints return coarse coordinates,
+    incident type, time and governorate — never reporter identity, never free text (withheld
+    until moderation exists ◻ (7)). Taxi lookups aggregate counts per vehicle; a vehicle is not
+    a person.
+11. **Anti-abuse without de-anonymising.** ✅ Per-IP and per-install hourly caps.
+    ◻ (7) App Attest / Play Integrity on submission, Turnstile on web only once a cap is hit,
+    user flags + moderator queue.
+
+## Legal notes to validate before public launch
+
+* Tunisian Organic Law 2004-63 on personal data (INPDP): a plate number can be personal data when
+  linkable to a person. Publishing accusations tied to a plate carries defamation risk. Keep the
+  public surface aggregate, moderate before publishing (`TAXISTES_REPORTS_AUTO_PUBLISH=false`
+  once a moderation team exists), and document a takedown process.
+* Keep this file and the DB schema comments in sync when adding any column that could identify
+  a person.
+
+## Checklist per release
+
+- [ ] No plaintext IP, email or install id anywhere in DB dumps or logs.
+- [ ] Public endpoints never return exact coordinates, descriptions or reporter ids
+      (covered by `ReportApiIT`).
+- [ ] EXIF stripped on any future image upload.
+- [ ] `DELETE /me` leaves no row referencing the user.
+- [ ] `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK` and `TAXISTES_EMAIL_KEY` set (the app logs a WARN if not).
+- [ ] Recovery e-mails and their codes never appear in logs (only the failure class is logged).

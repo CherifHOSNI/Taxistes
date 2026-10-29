@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .h2{font-size:16px;font-weight:600}
+    .b{font-size:14px}
+    .s{font-size:12px;fill:#6B7280}
+    .btn{font-size:15px;font-weight:600}
+  </style>
+  <title>03 — Accueil : carte et incidents récents</title>
+  <rect width="390" height="844" fill="#E8EEF2"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <!-- Barre de recherche -->
+  <rect x="20" y="52" width="350" height="48" rx="24" fill="#FFFFFF"/>
+  <circle cx="44" cy="76" r="7" fill="none" stroke="#6B7280" stroke-width="2"/>
+  <line x1="49" y1="81" x2="54" y2="86" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/>
+  <text x="66" y="81" class="b" style="fill:#6B7280">Plaque ou numéro de taxi</text>
+
+  <!-- Silhouette Tunisie stylisée -->
+  <path d="M190 150 L240 170 L270 230 L290 300 L262 350 L250 420 L220 490 L192 550 L160 528 L150 460 L118 410 L106 340 L84 280 L112 210 L150 170 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Pastilles de gravité -->
+  <circle cx="215" cy="230" r="12" fill="#DC2626" opacity=".9"/><text x="215" y="234" text-anchor="middle" style="fill:#FFFFFF;font-size:11px;font-weight:600">5</text>
+  <circle cx="250" cy="300" r="10" fill="#F59E0B"/>
+  <circle cx="178" cy="310" r="10" fill="#F97316"/>
+  <circle cx="150" cy="260" r="8" fill="#84CC16"/>
+  <circle cx="196" cy="440" r="12" fill="#DC2626"/><text x="196" y="444" text-anchor="middle" style="fill:#FFFFFF;font-size:11px;font-weight:600">4</text>
+  <circle cx="232" cy="470" r="8" fill="#22C55E"/>
+  <circle cx="175" cy="512" r="9" fill="#F59E0B"/>
+
+  <!-- Feuille basse : incidents récents -->
+  <rect x="0" y="560" width="390" height="284" rx="20" fill="#FFFFFF"/>
+  <rect x="180" y="572" width="30" height="4" rx="2" fill="#CBD5E1"/>
+  <text x="20" y="604" class="h2">Incidents récents</text>
+  <text x="370" y="604" text-anchor="end" class="s">Gouvernorat : Tunis</text>
+
+  <rect x="20" y="620" width="350" height="64" rx="12" fill="#F5F6F8"/>
+  <rect x="32" y="636" width="6" height="32" rx="3" fill="#DC2626"/>
+  <text x="50" y="643" class="b" style="font-weight:600">Verbal abuse</text>
+  <text x="50" y="662" class="s">Insultes ou agressivité verbale · Il y a 12 min</text>
+  <text x="358" y="643" text-anchor="end" class="s">Ombre-4821</text>
+
+  <rect x="20" y="694" width="350" height="64" rx="12" fill="#F5F6F8"/>
+  <rect x="32" y="710" width="6" height="32" rx="3" fill="#F59E0B"/>
+  <text x="50" y="717" class="b" style="font-weight:600">Meter off / overcharging</text>
+  <text x="50" y="736" class="s">Compteur éteint · Il y a 1 h</text>
+  <text x="358" y="717" text-anchor="end" class="s">Faris-0937</text>
+
+  <!-- Bouton Signaler -->
+  <rect x="236" y="500" width="140" height="48" rx="24" fill="#FFC727"/>
+  <text x="306" y="530" text-anchor="middle" class="btn">+ Signaler</text>
+
+  <!-- Barre de navigation -->
+  <rect x="0" y="790" width="390" height="54" fill="#FFFFFF"/>
+  <text x="58" y="822" text-anchor="middle" class="s" style="fill:#1B1F2A;font-weight:600">Carte</text>
+  <text x="195" y="822" text-anchor="middle" class="s">Recherche</text>
+  <text x="332" y="822" text-anchor="middle" class="s">Profil</text>
+</svg>

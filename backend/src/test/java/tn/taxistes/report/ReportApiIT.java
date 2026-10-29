@@ -1,0 +1,215 @@
+package tn.taxistes.report;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import tn.taxistes.support.IntegrationTest;
+import tn.taxistes.support.TestcontainersConfiguration;
+
+@IntegrationTest
+@Import(TestcontainersConfiguration.class)
+class ReportApiIT {
+
+	// Avenue Habib Bourguiba, Tunis — inside governorate TN-11
+	static final String TUNIS_POINT = "{\"lat\": 36.80651, \"lon\": 10.18149}";
+	// Sfax medina — inside TN-61
+	static final String SFAX_POINT = "{\"lat\": 34.7406, \"lon\": 10.7603}";
+	// Mediterranean, off Cap Bon — no governorate
+	static final String SEA_POINT = "{\"lat\": 37.5, \"lon\": 11.5}";
+
+	@Autowired
+	MockMvc mvc;
+
+	@Test
+	void anonymousReportIsPlacedInGovernorateAndCoarsened() throws Exception {
+		MvcResult created = mvc.perform(post("/api/v1/reports")
+						.contentType(MediaType.APPLICATION_JSON)
+						.header("Accept-Language", "ar-TN")
+						.header("X-Install-Id", "test-install-1")
+						.header("X-Client-Platform", "android")
+						.content("{\"incidentType\":\"REFUSED_TO_STOP\",\"location\":" + TUNIS_POINT + "}"))
+				.andExpect(status().isCreated())
+				.andExpect(header().string("Location", startsWith("http://localhost/api/v1/reports/")))
+				.andExpect(jsonPath("$.status").value("PUBLISHED"))
+				.andExpect(jsonPath("$.locationPrecision").value("APPROX_100M"))
+				.andExpect(jsonPath("$.governorate.code").value("TN-11"))
+				.andExpect(jsonPath("$.governorate.name").value("تونس"))
+				.andReturn();
+
+		String id = idOf(created);
+		mvc.perform(get("/api/v1/reports/{id}", id).header("Accept-Language", "fr"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.incidentType").value("REFUSED_TO_STOP"))
+				.andExpect(jsonPath("$.governorate.name").value("Tunis"))
+				// snapped to the 0.001° grid, never the exact pin
+				.andExpect(jsonPath("$.location.lat").value(36.807))
+				.andExpect(jsonPath("$.location.lon").value(10.181))
+				.andExpect(jsonPath("$.description").doesNotExist());
+	}
+
+	@Test
+	void exactLocationIsOnlyKeptWhenOptedInAndNeverServedPublicly() throws Exception {
+		MvcResult created = mvc.perform(post("/api/v1/reports")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"shareExactLocation\":true,\"location\":" + TUNIS_POINT + "}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.locationPrecision").value("EXACT"))
+				.andReturn();
+
+		mvc.perform(get("/api/v1/reports/{id}", idOf(created)))
+				.andExpect(jsonPath("$.location.lat").value(36.807))
+				.andExpect(jsonPath("$.location.lon").value(10.181));
+	}
+
+	@Test
+	void mapQueriesReturnGeoJsonAndHeatmap() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"DANGEROUS_DRIVING\",\"location\":" + SFAX_POINT + "}"))
+				.andExpect(status().isCreated());
+
+		mvc.perform(get("/api/v1/reports").param("bbox", "10.6,34.6,10.9,34.9"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.type").value("FeatureCollection"))
+				.andExpect(jsonPath("$.features", hasSize(greaterThanOrEqualTo(1))))
+				.andExpect(jsonPath("$.features[0].geometry.type").value("Point"))
+				.andExpect(jsonPath("$.features[0].geometry.coordinates[0]").value(10.76))
+				.andExpect(jsonPath("$.features[0].geometry.coordinates[1]").value(34.741))
+				.andExpect(jsonPath("$.features[0].properties.governorate").value("TN-61"));
+
+		// type filter excludes everything else (no test files a HARASSMENT report in Sfax)
+		mvc.perform(get("/api/v1/reports").param("bbox", "10.6,34.6,10.9,34.9").param("types", "HARASSMENT"))
+				.andExpect(jsonPath("$.features", hasSize(0)));
+
+		mvc.perform(get("/api/v1/reports/heatmap").param("bbox", "10.6,34.6,10.9,34.9").param("zoom", "12"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.cellSizeDeg").value(360.0 / (4096 * 16)))
+				.andExpect(jsonPath("$.cells", hasSize(greaterThanOrEqualTo(1))))
+				.andExpect(jsonPath("$.cells[0].count").value(greaterThanOrEqualTo(1)));
+
+		mvc.perform(get("/api/v1/reports").param("bbox", "nonsense"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("bbox.invalid"));
+	}
+
+	@Test
+	void reportWithoutLocationCanNameGovernorate() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"governorateCode\":\"TN-61\"}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.locationPrecision").value("AREA_ONLY"))
+				.andExpect(jsonPath("$.governorate.code").value("TN-61"))
+				.andExpect(jsonPath("$.governorate.name").value("Sfax"));
+
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"governorateCode\":\"TN-99\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.governorate.unknown"));
+	}
+
+	@Test
+	void pointOutsideTunisiaIsAcceptedWithoutGovernorate() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"OTHER\",\"description\":\"at sea\",\"location\":" + SEA_POINT + "}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.governorate").doesNotExist());
+	}
+
+	@Test
+	void validationErrorsAreLocalizedProblemDetails() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.header("Accept-Language", "fr")
+						.content("{\"incidentType\":\"OTHER\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.otherDescription.required"))
+				.andExpect(jsonPath("$.detail").value(startsWith("Merci de décrire")));
+
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"NOT_A_TYPE\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.type.unknown"));
+
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"occurredAt\":\"2999-01-01T00:00:00Z\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.occurredAt.future"));
+
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"location\":{\"lat\":999,\"lon\":0}}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors").isArray());
+	}
+
+	@Test
+	void plateInArabicScriptAggregatesOntoSameTaxiAsLatin() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"METER_OFF_OVERCHARGE\",\"plate\":\"777 تونس 8888\",\"location\":" + TUNIS_POINT + "}"))
+				.andExpect(status().isCreated());
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"777 TU 8888\",\"taxiNumber\":\"12\"}"))
+				.andExpect(status().isCreated());
+
+		mvc.perform(get("/api/v1/taxis/lookup").param("plate", "777tu8888").header("Accept-Language", "fr"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.matches", hasSize(1)))
+				.andExpect(jsonPath("$.matches[0].plate").value("777TU8888"))
+				.andExpect(jsonPath("$.matches[0].taxiNumber").value("12"))
+				.andExpect(jsonPath("$.matches[0].governorate.name").value("Tunis"))
+				.andExpect(jsonPath("$.matches[0].totalReports").value(2))
+				.andExpect(jsonPath("$.matches[0].byIncidentType.METER_OFF_OVERCHARGE").value(1))
+				.andExpect(jsonPath("$.matches[0].byIncidentType.VERBAL_ABUSE").value(1))
+				.andExpect(jsonPath("$.matches[0].firstReportedAt").exists());
+	}
+
+	@Test
+	void taxiNumberIsOnlyAnIdentityWithinAGovernorate() throws Exception {
+		// no location, no governorate → raw number kept on the report but no taxi aggregate
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\"}"))
+				.andExpect(status().isCreated());
+		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.matches", hasSize(0)));
+
+		// with a Sfax location the number is scoped to TN-61
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + SFAX_POINT + "}"))
+				.andExpect(status().isCreated());
+		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099"))
+				.andExpect(jsonPath("$.matches", hasSize(1)))
+				.andExpect(jsonPath("$.matches[0].governorate.code").value("TN-61"));
+		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099").param("governorate", "TN-11"))
+				.andExpect(jsonPath("$.matches", hasSize(0)));
+
+		mvc.perform(get("/api/v1/taxis/lookup"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("taxi.lookup.criteria"));
+	}
+
+	@Test
+	void accountEndpointsRequireAToken() throws Exception {
+		mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized());
+	}
+
+	private static String idOf(MvcResult result) throws Exception {
+		Matcher m = Pattern.compile("\"id\":\"([0-9a-f-]{36})\"").matcher(result.getResponse().getContentAsString());
+		assertThat(m.find()).as("response contains an id").isTrue();
+		return m.group(1);
+	}
+}

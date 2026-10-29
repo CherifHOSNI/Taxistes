@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <style>
+    text{font-family:Inter,system-ui,sans-serif;fill:#1B1F2A}
+    .ar{font-family:"Noto Sans Arabic",Tahoma,sans-serif}
+    .h1{font-size:30px;font-weight:700}
+    .b{font-size:16px;font-weight:600}
+    .s{font-size:13px;fill:#1B1F2A;opacity:.7}
+  </style>
+  <title>01 — Splash et choix de la langue</title>
+  <rect width="390" height="844" fill="#FFC727"/>
+  <text x="24" y="28" class="s">9:41</text>
+
+  <circle cx="195" cy="260" r="64" fill="#1B1F2A"/>
+  <path d="M165 290 L165 252 Q165 232 185 232 L205 232 Q225 232 225 252 L225 290 Z" fill="#FFC727"/>
+  <rect x="158" y="286" width="74" height="8" rx="3" fill="#FFC727"/>
+  <circle cx="178" cy="296" r="5" fill="#1B1F2A"/>
+  <circle cx="212" cy="296" r="5" fill="#1B1F2A"/>
+  <text x="195" y="370" text-anchor="middle" class="h1">Taxistes</text>
+  <text x="195" y="400" text-anchor="middle" class="s">Signalez, anonymement, en quelques secondes.</text>
+
+  <text x="195" y="470" text-anchor="middle" class="b">Choisissez votre langue</text>
+
+  <rect x="32" y="496" width="326" height="56" rx="14" fill="#FFFFFF"/>
+  <text x="56" y="530" class="b">Français</text>
+  <text x="334" y="530" text-anchor="end" class="s">fr</text>
+
+  <rect x="32" y="566" width="326" height="56" rx="14" fill="#FFFFFF"/>
+  <text x="56" y="600" class="b">English</text>
+  <text x="334" y="600" text-anchor="end" class="s">en</text>
+
+  <rect x="32" y="636" width="326" height="56" rx="14" fill="#FFFFFF"/>
+  <text x="334" y="670" text-anchor="end" class="b ar" direction="rtl">الدارجة التونسية</text>
+  <text x="56" y="670" class="s">ar-TN</text>
+
+  <text x="195" y="780" text-anchor="middle" class="s">Vous pourrez changer de langue à tout moment.</text>
+</svg>
