@@ -23,7 +23,7 @@ class IncidentTypeController {
 
 	@GetMapping
 	@Operation(summary = "List active incident types", description = "Labels follow `Accept-Language` (en, fr, ar-TN).")
-	List<IncidentTypeDto> list(Locale locale) {
+	List<IncidentTypeDto> incidentTypes(Locale locale) {
 		return service.listActive(locale);
 	}
 }

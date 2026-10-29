@@ -1,0 +1,99 @@
+package tn.taxistes.android.ui.report
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import tn.taxistes.android.AppContainer
+import tn.taxistes.android.net.ApiError
+import tn.taxistes.android.net.call
+import tn.taxistes.api.models.IncidentTypeDto
+import tn.taxistes.api.models.ReportCreatedResponse
+import java.time.LocalDateTime
+
+data class ReportUi(
+    val step: Int = 1,
+    val draft: ReportDraft = ReportDraft(),
+    val types: List<IncidentTypeDto> = emptyList(),
+    val typesError: Throwable? = null,
+    val showErrors: Boolean = false,
+    val sending: Boolean = false,
+    val error: Throwable? = null,
+    val created: ReportCreatedResponse? = null,
+    /** No network: the report waits in the outbox and is sent automatically. */
+    val queued: Boolean = false,
+) {
+    val needsDescription: Boolean get() = draft.incidentType == "OTHER"
+    val typeMissing: Boolean get() = draft.incidentType == null
+    val whenInFuture: Boolean get() = draft.occurredAt.isAfter(LocalDateTime.now().plusMinutes(5))
+    val descriptionMissing: Boolean get() = needsDescription && draft.description.isBlank()
+
+    companion object {
+        const val STEPS = 4
+    }
+}
+
+class ReportViewModel(private val c: AppContainer) : ViewModel() {
+
+    private val _ui = MutableStateFlow(ReportUi())
+    val ui: StateFlow<ReportUi> = _ui.asStateFlow()
+
+    val signedIn: Boolean get() = c.session.signedIn
+
+    init {
+        loadTypes()
+    }
+
+    fun loadTypes() {
+        viewModelScope.launch {
+            runCatching { c.incidentTypes.get() }
+                .onSuccess { t -> _ui.update { it.copy(types = t, typesError = null) } }
+                .onFailure { e -> _ui.update { it.copy(typesError = e) } }
+        }
+    }
+
+    fun edit(f: (ReportDraft) -> ReportDraft) = _ui.update { it.copy(draft = f(it.draft)) }
+
+    fun next() = _ui.update { ui ->
+        val blocked = when (ui.step) {
+            2 -> ui.typeMissing
+            3 -> ui.whenInFuture
+            else -> false
+        }
+        if (blocked) ui.copy(showErrors = true) else ui.copy(step = (ui.step + 1).coerceAtMost(ReportUi.STEPS), showErrors = false)
+    }
+
+    fun back() = _ui.update { it.copy(step = (it.step - 1).coerceAtLeast(1), showErrors = false) }
+
+    fun send() {
+        val ui = _ui.value
+        if (ui.sending) return
+        if (ui.typeMissing || ui.descriptionMissing || ui.whenInFuture) {
+            _ui.update { it.copy(showErrors = true) }
+            return
+        }
+        _ui.update { it.copy(sending = true, error = null) }
+        viewModelScope.launch {
+            val request = ui.draft.toRequest()
+            try {
+                // the integrity token is fetched by the Attestation interceptor at send time, never at draft time
+                val created = call { c.reportsApi.create(request) }
+                _ui.update { it.copy(sending = false, created = created) }
+            } catch (e: ApiError) {
+                if (e.offline) {
+                    c.outbox.add(request)
+                    _ui.update { it.copy(sending = false, queued = true) }
+                } else {
+                    _ui.update { it.copy(sending = false, error = e) }
+                }
+            } catch (e: Exception) {
+                _ui.update { it.copy(sending = false, error = e) }
+            }
+        }
+    }
+
+    fun reset() = _ui.update { ReportUi(types = it.types) }
+}

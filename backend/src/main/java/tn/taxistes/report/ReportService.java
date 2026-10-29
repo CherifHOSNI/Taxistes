@@ -2,10 +2,8 @@ package tn.taxistes.report;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,22 +17,27 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
 import tn.taxistes.common.TaxistesProperties;
-import tn.taxistes.geo.AdminArea;
-import tn.taxistes.geo.AdminAreaRepository;
+import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
+import tn.taxistes.geo.AreaLocator;
 import tn.taxistes.geo.BoundingBox;
 import tn.taxistes.geo.GeoUtils;
+import tn.taxistes.geo.LatLon;
+import tn.taxistes.geo.Placement;
 import tn.taxistes.report.ReportDtos.CreateReportRequest;
 import tn.taxistes.report.ReportDtos.Feature;
 import tn.taxistes.report.ReportDtos.FeatureCollection;
 import tn.taxistes.report.ReportDtos.HeatmapCell;
 import tn.taxistes.report.ReportDtos.HeatmapResponse;
-import tn.taxistes.report.ReportDtos.LatLon;
+import tn.taxistes.report.ReportDtos.AreaStat;
+import tn.taxistes.report.ReportDtos.AreaStatsResponse;
 import tn.taxistes.report.ReportDtos.OwnReportDto;
 import tn.taxistes.report.ReportDtos.OwnReportPage;
 import tn.taxistes.report.ReportDtos.PointGeometry;
 import tn.taxistes.report.ReportDtos.ReportCardDto;
 import tn.taxistes.report.ReportDtos.ReportCreatedResponse;
+import tn.taxistes.report.ReportDtos.ReportFeatureProperties;
+import tn.taxistes.report.ReportDtos.ReportLocation;
 import tn.taxistes.security.Hashing;
 import tn.taxistes.taxi.PlateNormalizer;
 import tn.taxistes.taxi.Taxi;
@@ -54,17 +57,17 @@ public class ReportService {
 
 	private final ReportRepository reports;
 	private final ReportQueryRepository queries;
-	private final AdminAreaRepository areas;
+	private final AreaLocator locator;
 	private final TaxiService taxiService;
 	private final IncidentTypeService incidentTypes;
 	private final Hashing hashing;
 	private final TaxistesProperties props;
 
-	public ReportService(ReportRepository reports, ReportQueryRepository queries, AdminAreaRepository areas,
+	public ReportService(ReportRepository reports, ReportQueryRepository queries, AreaLocator locator,
 			TaxiService taxiService, IncidentTypeService incidentTypes, Hashing hashing, TaxistesProperties props) {
 		this.reports = reports;
 		this.queries = queries;
-		this.areas = areas;
+		this.locator = locator;
 		this.taxiService = taxiService;
 		this.incidentTypes = incidentTypes;
 		this.hashing = hashing;
@@ -83,36 +86,48 @@ public class ReportService {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "report.occurredAt.future");
 		}
 
-		// Location: derive the governorate server-side, then keep only what the user agreed to share.
-		Point stored = null;
-		LocationPrecision precision = LocationPrecision.AREA_ONLY;
-		AdminArea governorate = null;
-		if (req.location() != null) {
-			Point exact = GeoUtils.point(req.location().lon(), req.location().lat());
-			governorate = areas.findGovernorateContaining(exact.getX(), exact.getY()).orElse(null);
-			boolean shareExact = Boolean.TRUE.equals(req.shareExactLocation()); // absent = false
-			stored = shareExact ? exact : GeoUtils.coarsen(exact);
-			precision = shareExact ? LocationPrecision.EXACT : LocationPrecision.APPROX_100M;
-		}
-		if (governorate == null && !isBlank(req.governorateCode())) {
-			governorate = taxiService.requireGovernorate(req.governorateCode());
-		}
+		ReportLocation location = req.location();
+		LocationMode mode = location == null ? null : location.mode();
+		Point stored = mode == null ? null : storedPoint(location);
+		Placement placement = mode == null ? Placement.NONE
+				: mode == LocationMode.AREA ? locator.of(locator.require(location.areaCode().strip()))
+				: locator.locate(stored);
 
 		Optional<String> plate = PlateNormalizer.normalizePlate(req.plate());
 		Optional<String> number = PlateNormalizer.normalizeNumber(req.taxiNumber());
-		Taxi taxi = taxiService.resolve(plate, number, governorate).orElse(null);
+		Taxi taxi = taxiService.resolve(plate, number, placement.governorate()).orElse(null);
 
 		String lang = SupportedLocales.contentLocale(ctx.locale());
 		ReportStatus status = props.reports().autoPublish() ? ReportStatus.PUBLISHED : ReportStatus.PENDING;
 		Report report = new Report(ctx.reporterUserId(), installHash(ctx.installId()), taxi,
 				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), trim(req.description()), occurredAt,
-				stored, precision, governorate, status, lang, ctx.platform());
+				stored, mode, placement, status, lang, ctx.platform());
 		reports.save(report);
 		if (taxi != null) {
 			taxiService.countReport(taxi);
 		}
-		return new ReportCreatedResponse(report.getId(), status, precision, AreaDto.of(governorate, lang),
-				report.getCreatedAt());
+		return new ReportCreatedResponse(report.getId(), status, mode, AreaDto.of(placement.area(), lang),
+				AreaDto.of(placement.governorate(), lang), report.getCreatedAt());
+	}
+
+	/**
+	 * EXACT keeps the pin, APPROXIMATE is snapped again (never trust the client's snapping), AREA must not
+	 * carry coordinates at all: refusing them makes a client bug visible instead of silently storing them.
+	 */
+	private static Point storedPoint(ReportLocation location) {
+		boolean hasPoint = location.point() != null;
+		boolean hasArea = !isBlank(location.areaCode());
+		if (location.mode() == LocationMode.AREA) {
+			if (hasPoint || !hasArea) {
+				throw new ApiException(HttpStatus.BAD_REQUEST, "report.location.area");
+			}
+			return null;
+		}
+		if (!hasPoint || hasArea) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "report.location.point");
+		}
+		Point p = GeoUtils.point(location.point().lon(), location.point().lat());
+		return location.mode() == LocationMode.EXACT ? p : GeoUtils.coarsen(p);
 	}
 
 	@Transactional(readOnly = true)
@@ -120,24 +135,20 @@ public class ReportService {
 		Report r = reports.findById(id)
 				.filter(x -> x.getStatus() == ReportStatus.PUBLISHED)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "report.notFound"));
+		String lang = SupportedLocales.contentLocale(locale);
 		LatLon coarse = r.getLocation() == null ? null
 				: new LatLon(GeoUtils.snap(r.getLocation().getY()), GeoUtils.snap(r.getLocation().getX()));
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
-				AreaDto.of(r.getGovernorate(), SupportedLocales.contentLocale(locale)), coarse,
-				r.getLocationPrecision(), r.getCreatedAt());
+				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
+				r.getLocationMode(), r.getCreatedAt());
 	}
 
 	@Transactional(readOnly = true)
 	public FeatureCollection mapFeatures(BoundingBox box, Instant since, List<String> types, int limit) {
-		List<Feature> features = queries.findPublishedInBox(box, since, types, limit).stream().map(p -> {
-			Map<String, Object> properties = new LinkedHashMap<>();
-			properties.put("id", p.id());
-			properties.put("incidentType", p.incidentType());
-			properties.put("occurredAt", p.occurredAt());
-			properties.put("governorate", p.governorateCode());
-			properties.put("precision", p.precision());
-			return new Feature("Feature", PointGeometry.of(p.lon(), p.lat()), properties);
-		}).toList();
+		List<Feature> features = queries.findPublishedInBox(box, since, types, limit).stream()
+				.map(p -> new Feature("Feature", PointGeometry.of(p.lon(), p.lat()),
+						new ReportFeatureProperties(p.id(), p.incidentType(), p.occurredAt(), p.governorateCode(), p.mode())))
+				.toList();
 		return FeatureCollection.of(features);
 	}
 
@@ -151,15 +162,30 @@ public class ReportService {
 		return new HeatmapResponse(cell, cells);
 	}
 
+	/** Counts per area of one level; AREA reports count in their area and its ancestors. */
+	@Transactional(readOnly = true)
+	public AreaStatsResponse areaStats(AdminAreaLevel level, BoundingBox box, Instant since, List<String> types,
+			Locale locale) {
+		String lang = SupportedLocales.contentLocale(locale);
+		List<AreaStat> stats = queries.countByArea(level, box, since, types).stream()
+				.map(c -> new AreaStat(c.code(), switch (lang) {
+					case "fr" -> c.nameFr();
+					case "ar-TN" -> c.nameAr();
+					default -> c.nameEn();
+				}, c.lat() == null ? null : new LatLon(c.lat(), c.lon()), c.count()))
+				.toList();
+		return new AreaStatsResponse(level, stats);
+	}
+
 	@Transactional(readOnly = true)
 	public OwnReportPage ownReports(UUID userId, int page, int size, Locale locale) {
 		String lang = SupportedLocales.contentLocale(locale);
 		Page<Report> result = reports.findByReporterUserIdOrderByCreatedAtDesc(userId, PageRequest.of(page, size));
 		List<OwnReportDto> items = result.stream().map(r -> new OwnReportDto(r.getId(), r.getIncidentTypeCode(),
 				r.getStatus(), r.getOccurredAt(), r.getCreatedAt(), r.getRawTaxiNumber(), r.getRawPlate(),
-				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang),
+				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().area(), lang),
 				r.getLocation() == null ? null : new LatLon(r.getLocation().getY(), r.getLocation().getX()),
-				r.getLocationPrecision())).toList();
+				r.getLocationMode())).toList();
 		return new OwnReportPage(items, page, size, result.getTotalElements());
 	}
 

@@ -2,6 +2,8 @@ package tn.taxistes.security;
 
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -31,13 +33,17 @@ class SecurityConfig {
 			.cors(Customizer.withDefaults())
 			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
+				// let the container's error page through, or every unhandled 5xx surfaces as a 401
+				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers(HttpMethod.GET,
-						"/api/v1/incident-types", "/api/v1/areas",
+						"/api/v1/incident-types", "/api/v1/areas", "/api/v1/areas/**", "/api/v1/stats/**",
 						"/api/v1/reports", "/api/v1/reports/heatmap", "/api/v1/reports/*",
 						"/api/v1/taxis/lookup",
 						"/actuator/health", "/actuator/health/**",
 						"/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",
 						"/swagger-ui.html", "/swagger-ui/**").permitAll()
+				// apps revalidate the gazetteer with HEAD before downloading it
+				.requestMatchers(HttpMethod.HEAD, "/api/v1/areas/bundle").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/reports", "/api/v1/auth/**").permitAll()
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.anyRequest().authenticated())

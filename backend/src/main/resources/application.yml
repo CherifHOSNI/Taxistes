@@ -36,6 +36,13 @@ spring:
       skip:
         in-tests: true
 
+server:
+  compression:
+    # mainly for GET /areas/bundle (~2.5 MB of JSON → a few hundred kB)
+    enabled: true
+    mime-types: application/json,application/geo+json
+    min-response-size: 2KB
+
 management:
   endpoints:
     web:

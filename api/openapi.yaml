@@ -11,6 +11,7 @@ info:
     * Accounts are optional and anonymous: a device key pair and a random pseudonym, never a password, phone number or name (see the Auth endpoints).
   license:
     name: AGPL-3.0-or-later
+    identifier: AGPL-3.0-or-later
   version: v1
 servers:
 - url: http://localhost
@@ -20,6 +21,9 @@ tags:
   description: Aggregated history per vehicle (public summary)
 - name: My reports
   description: Reports filed while signed in (author only)
+- name: Areas
+  description: "Gazetteer: governorates, délégations, municipalités and quartiers\
+    \ (public)"
 - name: Auth
   description: "Anonymous device accounts. The device keeps an EC P-256 private key\
     \ (Secure Enclave, Android Keystore or a non-extractable WebCrypto key) and proves\
@@ -27,8 +31,6 @@ tags:
     \ ever asked."
 - name: Reports
   description: "Submit and browse incident reports (public, anonymous)"
-- name: Areas
-  description: Administrative areas (public)
 - name: Taxonomy
   description: Incident categories (public)
 - name: Me
@@ -114,15 +116,15 @@ paths:
         "400":
           description: Validation error (problem+json)
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ReportCreatedResponse"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: Too many reports from this device or network
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/ReportCreatedResponse"
+                $ref: "#/components/schemas/Problem"
   /api/v1/me/recovery/email:
     post:
       tags:
@@ -139,6 +141,10 @@ paths:
       responses:
         "503":
           description: E-mail recovery is not configured on this server
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "202":
           description: Accepted
       security:
@@ -170,11 +176,17 @@ paths:
         "400":
           description: Wrong or expired code
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/MeResponse"
+                $ref: "#/components/schemas/Problem"
         "409":
           description: Address already used by another account
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -214,6 +226,12 @@ paths:
         "401":
           description: "Unknown, expired or already used refresh token"
           content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
             application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
@@ -235,6 +253,12 @@ paths:
         "400":
           description: Wrong or expired code
           content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthSession"
@@ -254,6 +278,10 @@ paths:
       responses:
         "503":
           description: E-mail recovery is not configured on this server
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "202":
           description: Accepted
   /api/v1/auth/logout:
@@ -289,15 +317,15 @@ paths:
         "401":
           description: Challenge expired/unknown or bad signature
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/AuthSession"
+                $ref: "#/components/schemas/Problem"
         "409":
           description: This key is already registered
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/AuthSession"
+                $ref: "#/components/schemas/Problem"
         "201":
           description: Created
           content:
@@ -319,6 +347,12 @@ paths:
       responses:
         "401":
           description: "Unknown or revoked device, expired challenge or bad signature"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -427,6 +461,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LookupResponse"
+  /api/v1/stats/areas:
+    get:
+      tags:
+      - Reports
+      summary: "Published reports counted per area, for a shaded map"
+      description: "Unlike the point endpoints this includes AREA reports, counted\
+        \ in the picked area and its ancestors. Polygons come from GET /areas/bundle."
+      operationId: areaStats
+      parameters:
+      - name: level
+        in: query
+        description: "GOVERNORATE, DELEGATION or MUNICIPALITY"
+        required: false
+        schema:
+          type: string
+          default: DELEGATION
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
+      - name: bbox
+        in: query
+        description: "west,south,east,north"
+        required: false
+        schema:
+          type: string
+        example: "10.0,36.7,10.4,36.95"
+      - name: since
+        in: query
+        description: Only incidents at or after this instant
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: types
+        in: query
+        description: Comma-separated incident type codes
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaStatsResponse"
   /api/v1/reports/{id}:
     get:
       tags:
@@ -443,6 +528,12 @@ paths:
       responses:
         "404":
           description: Unknown or not published
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -495,7 +586,7 @@ paths:
       tags:
       - My reports
       summary: "My reports, newest first, exactly as I submitted them"
-      operationId: list
+      operationId: myReports
       parameters:
       - name: page
         in: query
@@ -541,7 +632,7 @@ paths:
       - Taxonomy
       summary: List active incident types
       description: "Labels follow `Accept-Language` (en, fr, ar-TN)."
-      operationId: list_1
+      operationId: incidentTypes
       responses:
         "200":
           description: OK
@@ -555,21 +646,47 @@ paths:
     get:
       tags:
       - Areas
-      summary: List administrative areas of one level
-      description: Named in the `Accept-Language` language and sorted by that name.
-        Only `GOVERNORATE` is loaded today.
-      operationId: list_2
+      summary: List or search administrative areas
+      description: |-
+        Named in the `Accept-Language` language.
+        * `q` (2 characters or more): typeahead in English, French and Arabic, best matches first. Accents, Arabic letter variants and tashkeel are ignored.
+        * otherwise `parent`: the children of that area (e.g. the délégations and municipalités of TN-11), sorted by name;
+        * otherwise every area of `level` (default `GOVERNORATE`), sorted by name.
+      operationId: areas
       parameters:
       - name: level
         in: query
-        description: Area level
+        description: Only this level
         required: false
         schema:
           type: string
-          default: GOVERNORATE
           enum:
           - GOVERNORATE
           - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
+      - name: parent
+        in: query
+        description: Only children of this area code
+        required: false
+        schema:
+          type: string
+        example: TN-11
+      - name: q
+        in: query
+        description: Search text
+        required: false
+        schema:
+          type: string
+        example: menzah
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
       responses:
         "200":
           description: OK
@@ -578,7 +695,52 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/AreaDto"
+                  $ref: "#/components/schemas/AreaItemDto"
+  /api/v1/areas/{code}:
+    get:
+      tags:
+      - Areas
+      summary: One area and its ancestors
+      operationId: area
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The area
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaDetailDto"
+        "404":
+          description: Unknown area code
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/areas/bundle:
+    get:
+      tags:
+      - Areas
+      summary: The whole gazetteer for on-device lookups
+      description: |-
+        About 2.6 MB of JSON, 650 kB gzipped. Changes only with a new data release: send the ETag back as `If-None-Match` and expect `304`. The apps resolve a GPS fix with it, so AREA reports never send coordinates. To match the server exactly, resolve a point as follows:
+        1. délégation and municipality: the polygon of that level containing the point, the smallest (planar area in degrees, then code) if several do; the governorate is the délégation's;
+        2. quartier: the smallest quartier polygon containing the point, otherwise the nearest point-only quartier of the same municipality within 1500 m (spherical distance, R = 6 371 008.8 m, the WGS84 mean radius);
+        3. the report's area is the finest of quartier, municipality, délégation, governorate.
+      operationId: bundle
+      responses:
+        "200":
+          description: The bundle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaBundle"
+        "304":
+          description: Unchanged since the ETag sent in If-None-Match
   /api/v1/me/reports/{id}:
     delete:
       tags:
@@ -598,6 +760,10 @@ paths:
           description: Withdrawn
         "404":
           description: Not one of my reports
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
       security:
       - bearer: []
   /api/v1/me/devices/{id}:
@@ -652,17 +818,8 @@ components:
           format: date-time
           description: When it happened; defaults to now
         location:
-          $ref: "#/components/schemas/LatLon"
-          description: Where it happened (GPS fix or dragged pin)
-        shareExactLocation:
-          type: boolean
-          description: "false (default): only a ~100 m grid cell is stored. true:\
-            \ exact pin kept for moderators."
-        governorateCode:
-          type: string
-          description: Governorate when no location is given
-          example: TN-11
-          pattern: "TN-\\d{2}"
+          $ref: "#/components/schemas/ReportLocation"
+          description: "Optional: no location means an unknown place"
       required:
       - incidentType
     LatLon:
@@ -684,6 +841,30 @@ components:
       required:
       - lat
       - lon
+    ReportLocation:
+      type: object
+      description: "Where it happened. EXACT and APPROXIMATE send `point` only; AREA\
+        \ sends `areaCode` only (a code from /areas), so that no coordinates ever\
+        \ leave the device."
+      properties:
+        mode:
+          type: string
+          enum:
+          - EXACT
+          - APPROXIMATE
+          - AREA
+          example: APPROXIMATE
+        point:
+          $ref: "#/components/schemas/LatLon"
+          description: "EXACT: the pin; APPROXIMATE: the pin snapped to 3 decimals"
+        areaCode:
+          type: string
+          description: AREA only
+          example: TN-12-51
+          maxLength: 16
+          minLength: 0
+      required:
+      - mode
     AreaDto:
       type: object
       description: "An administrative area, named in the caller's language"
@@ -694,6 +875,14 @@ components:
         name:
           type: string
           example: Tunis
+        level:
+          type: string
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
     ReportCreatedResponse:
       type: object
       properties:
@@ -708,12 +897,16 @@ components:
           - HIDDEN
           - REMOVED
           - WITHDRAWN
-        locationPrecision:
+        locationMode:
           type: string
+          description: NULL when no location was given
           enum:
           - EXACT
-          - APPROX_100M
-          - AREA_ONLY
+          - APPROXIMATE
+          - AREA
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: The finest area the report was placed in
         governorate:
           $ref: "#/components/schemas/AreaDto"
         createdAt:
@@ -975,6 +1168,36 @@ components:
         lastReportedAt:
           type: string
           format: date-time
+    AreaStat:
+      type: object
+      description: "Published reports counted per area, AREA reports included"
+      properties:
+        code:
+          type: string
+          example: TN-12-51
+        name:
+          type: string
+        centroid:
+          $ref: "#/components/schemas/LatLon"
+          description: "A point inside the area, for a label or a bubble"
+        count:
+          type: integer
+          format: int64
+    AreaStatsResponse:
+      type: object
+      properties:
+        level:
+          type: string
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
+        areas:
+          type: array
+          items:
+            $ref: "#/components/schemas/AreaStat"
     Feature:
       type: object
       properties:
@@ -983,8 +1206,7 @@ components:
         geometry:
           $ref: "#/components/schemas/PointGeometry"
         properties:
-          type: object
-          additionalProperties: {}
+          $ref: "#/components/schemas/ReportFeatureProperties"
     FeatureCollection:
       type: object
       properties:
@@ -1004,6 +1226,27 @@ components:
           items:
             type: number
             format: double
+    ReportFeatureProperties:
+      type: object
+      description: What the map needs to draw and open one report
+      properties:
+        id:
+          type: string
+          format: uuid
+        incidentType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        governorate:
+          type: string
+          description: "Governorate code, e.g. TN-11"
+        locationMode:
+          type: string
+          enum:
+          - EXACT
+          - APPROXIMATE
+          - AREA
     ReportCardDto:
       type: object
       description: Anonymised public view of one report. Free text is withheld until
@@ -1019,14 +1262,19 @@ components:
           format: date-time
         governorate:
           $ref: "#/components/schemas/AreaDto"
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: "The area of the report, coarsened to the municipality when\
+            \ it is a quartier"
         location:
           $ref: "#/components/schemas/LatLon"
-        locationPrecision:
+          description: "~100 m grid cell; NULL for AREA reports"
+        locationMode:
           type: string
           enum:
           - EXACT
-          - APPROX_100M
-          - AREA_ONLY
+          - APPROXIMATE
+          - AREA
         createdAt:
           type: string
           format: date-time
@@ -1084,14 +1332,17 @@ components:
           type: string
         governorate:
           $ref: "#/components/schemas/AreaDto"
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: "The picked area, or the finest area containing the point"
         location:
           $ref: "#/components/schemas/LatLon"
-        locationPrecision:
+        locationMode:
           type: string
           enum:
           - EXACT
-          - APPROX_100M
-          - AREA_ONLY
+          - APPROXIMATE
+          - AREA
     OwnReportPage:
       type: object
       properties:
@@ -1154,6 +1405,151 @@ components:
         description:
           type: string
           example: The taxi was free but did not stop for you.
+    AreaItemDto:
+      type: object
+      description: "An area in a list or search result, with its primary parent for\
+        \ disambiguation"
+      properties:
+        code:
+          type: string
+          example: TN-12-51
+        name:
+          type: string
+          example: Ariana Médina
+        level:
+          type: string
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
+        parent:
+          $ref: "#/components/schemas/AreaDto"
+    AreaDetailDto:
+      type: object
+      description: One area with its derived ancestors (each NULL when unknown or
+        ambiguous)
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        level:
+          type: string
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
+        parent:
+          $ref: "#/components/schemas/AreaDto"
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        delegation:
+          $ref: "#/components/schemas/AreaDto"
+        municipality:
+          $ref: "#/components/schemas/AreaDto"
+        centroid:
+          $ref: "#/components/schemas/LatLon"
+          description: A point inside the area
+    AreaBundle:
+      type: object
+      description: "The whole gazetteer for on-device lookups, in the three languages.\
+        \ Cache it and send the ETag back as If-None-Match. Governorates carry no\
+        \ polygons: a point's governorate is its délégation's. Point rules are described\
+        \ on GET /areas/bundle."
+      properties:
+        version:
+          type: string
+        areas:
+          type: array
+          items:
+            $ref: "#/components/schemas/BundleArea"
+    BundleArea:
+      type: object
+      description: One gazetteer entry. Codes refer to other entries of the same bundle.
+      properties:
+        code:
+          type: string
+        level:
+          type: string
+          enum:
+          - GOVERNORATE
+          - DELEGATION
+          - MUNICIPALITY
+          - SECTOR
+          - NEIGHBOURHOOD
+        parent:
+          type: string
+        governorate:
+          type: string
+        delegation:
+          type: string
+        municipality:
+          type: string
+        nameEn:
+          type: string
+        nameFr:
+          type: string
+        nameAr:
+          type: string
+        centroid:
+          type: array
+          description: "[lon, lat] of a point inside the area"
+          items:
+            type: number
+            format: double
+        bbox:
+          type: array
+          description: "[west, south, east, north]; NULL without polygons"
+          items:
+            type: number
+            format: double
+        polygons:
+          type: array
+          description: "GeoJSON MultiPolygon coordinates ([lon, lat]); NULL for governorates\
+            \ and point-only quartiers"
+          items:
+            type: array
+            items:
+              type: array
+              items:
+                type: array
+                items:
+                  type: number
+                  format: double
+    Problem:
+      type: object
+      description: RFC 9457 problem detail. `code` is a stable key (e.g. `report.area.unknown`);
+        `detail` is already translated into the Accept-Language language.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: array
+          description: "Validation errors, per field"
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+      required:
+      - status
   securitySchemes:
     bearer:
       type: http

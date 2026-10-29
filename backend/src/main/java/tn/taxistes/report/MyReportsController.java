@@ -35,7 +35,7 @@ class MyReportsController {
 
 	@GetMapping
 	@Operation(summary = "My reports, newest first, exactly as I submitted them")
-	OwnReportPage list(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "0") int page,
+	OwnReportPage myReports(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size, Locale locale) {
 		return service.ownReports(UUID.fromString(jwt.getSubject()), Math.max(page, 0),
 				Math.clamp(size, 1, MAX_PAGE_SIZE), locale);

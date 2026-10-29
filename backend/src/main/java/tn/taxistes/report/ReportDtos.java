@@ -2,18 +2,16 @@ package tn.taxistes.report;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
+import tn.taxistes.geo.LatLon;
 
 /** Request/response shapes of the reports API. */
 public final class ReportDtos {
@@ -21,10 +19,13 @@ public final class ReportDtos {
 	private ReportDtos() {
 	}
 
-	@Schema(description = "WGS84 coordinates")
-	public record LatLon(
-			@NotNull @DecimalMin("-90") @DecimalMax("90") @Schema(example = "36.8065") Double lat,
-			@NotNull @DecimalMin("-180") @DecimalMax("180") @Schema(example = "10.1815") Double lon) {
+	@Schema(description = """
+			Where it happened. EXACT and APPROXIMATE send `point` only; AREA sends `areaCode` only (a code \
+			from /areas), so that no coordinates ever leave the device.""")
+	public record ReportLocation(
+			@NotNull @Schema(example = "APPROXIMATE") LocationMode mode,
+			@Valid @Schema(description = "EXACT: the pin; APPROXIMATE: the pin snapped to 3 decimals") LatLon point,
+			@Size(max = 16) @Schema(description = "AREA only", example = "TN-12-51") String areaCode) {
 	}
 
 	@Schema(description = "A new incident report. Everything except the incident type is optional.")
@@ -34,24 +35,27 @@ public final class ReportDtos {
 			@NotBlank @Size(max = 40) @Schema(description = "Code from /incident-types", example = "REFUSED_TO_STOP") String incidentType,
 			@Size(max = 1000) @Schema(description = "Free text; required when incidentType is OTHER") String description,
 			@Schema(description = "When it happened; defaults to now") Instant occurredAt,
-			@Valid @Schema(description = "Where it happened (GPS fix or dragged pin)") LatLon location,
-			@Schema(description = "false (default): only a ~100 m grid cell is stored. true: exact pin kept for moderators.") Boolean shareExactLocation,
-			@Pattern(regexp = "TN-\\d{2}") @Schema(description = "Governorate when no location is given", example = "TN-11") String governorateCode) {
+			@Valid @Schema(description = "Optional: no location means an unknown place") ReportLocation location) {
 	}
 
-	public record ReportCreatedResponse(UUID id, ReportStatus status, LocationPrecision locationPrecision,
+	public record ReportCreatedResponse(UUID id, ReportStatus status,
+			@Schema(description = "NULL when no location was given") LocationMode locationMode,
+			@Schema(description = "The finest area the report was placed in") AreaDto area,
 			AreaDto governorate, Instant createdAt) {
 	}
 
 	@Schema(description = "Anonymised public view of one report. Free text is withheld until moderation exists.")
 	public record ReportCardDto(UUID id, String incidentType, Instant occurredAt, AreaDto governorate,
-			LatLon location, LocationPrecision locationPrecision, Instant createdAt) {
+			@Schema(description = "The area of the report, coarsened to the municipality when it is a quartier") AreaDto area,
+			@Schema(description = "~100 m grid cell; NULL for AREA reports") LatLon location,
+			LocationMode locationMode, Instant createdAt) {
 	}
 
 	@Schema(description = "One of the caller's own reports, as submitted (only ever shown to its author).")
 	public record OwnReportDto(UUID id, String incidentType, ReportStatus status, Instant occurredAt,
 			Instant createdAt, String taxiNumber, String plate, String description, AreaDto governorate,
-			LatLon location, LocationPrecision locationPrecision) {
+			@Schema(description = "The picked area, or the finest area containing the point") AreaDto area,
+			LatLon location, LocationMode locationMode) {
 	}
 
 	public record OwnReportPage(List<OwnReportDto> items, int page, int size, long totalItems) {
@@ -65,7 +69,12 @@ public final class ReportDtos {
 		}
 	}
 
-	public record Feature(String type, PointGeometry geometry, Map<String, Object> properties) {
+	@Schema(description = "What the map needs to draw and open one report")
+	public record ReportFeatureProperties(UUID id, String incidentType, Instant occurredAt,
+			@Schema(description = "Governorate code, e.g. TN-11") String governorate, LocationMode locationMode) {
+	}
+
+	public record Feature(String type, PointGeometry geometry, ReportFeatureProperties properties) {
 	}
 
 	public record FeatureCollection(String type, List<Feature> features) {
@@ -78,5 +87,13 @@ public final class ReportDtos {
 	}
 
 	public record HeatmapResponse(double cellSizeDeg, List<HeatmapCell> cells) {
+	}
+
+	@Schema(description = "Published reports counted per area, AREA reports included")
+	public record AreaStat(@Schema(example = "TN-12-51") String code, String name,
+			@Schema(description = "A point inside the area, for a label or a bubble") LatLon centroid, long count) {
+	}
+
+	public record AreaStatsResponse(AdminAreaLevel level, List<AreaStat> areas) {
 	}
 }

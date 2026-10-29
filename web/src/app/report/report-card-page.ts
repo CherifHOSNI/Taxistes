@@ -9,7 +9,7 @@ import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, severityColor } from '../core/reference-data';
 
-/** Anonymised public card: type, date, governorate, coarse position. Never free text or reporter. */
+/** Anonymised public card: type, date, area (never a quartier), coarse position. Never free text or reporter. */
 @Component({
   selector: 'app-report-card-page',
   imports: [DatePipe, RouterLink, TranslocoPipe, ErrorMessage],
@@ -32,9 +32,12 @@ import { ReferenceData, severityColor } from '../core/reference-data';
             <dt>{{ 'card.when' | transloco }}</dt>
             <dd>{{ r.occurredAt | date: 'medium' : undefined : lang() }}</dd>
             <dt>{{ 'card.where' | transloco }}</dt>
-            <dd>{{ r.governorate?.name ?? ('card.unknownPlace' | transloco) }}</dd>
+            <dd>
+              {{ r.area?.name ?? ('card.unknownPlace' | transloco) }}
+              @if (r.governorate?.name && r.area?.level !== 'GOVERNORATE' && r.governorate?.name !== r.area?.name) { · {{ r.governorate!.name }} }
+            </dd>
             <dt>{{ 'card.precision' | transloco }}</dt>
-            <dd>{{ 'precision.' + r.locationPrecision | transloco }}</dd>
+            <dd>{{ 'locationMode.' + r.locationMode | transloco }}</dd>
           </dl>
           <p class="alert small">{{ 'card.privacy' | transloco }}</p>
         </article>

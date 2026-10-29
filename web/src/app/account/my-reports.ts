@@ -31,10 +31,10 @@ const PAGE_SIZE = 20;
             </div>
             <div class="muted small">
               {{ r.occurredAt | date: 'medium' : undefined : lang() }}
-              @if (r.governorate?.name) { · {{ r.governorate!.name }} }
+              @if (r.area?.name) { · {{ r.area!.name }} }
               @if (r.plate) { · <span class="ltr-input">{{ r.plate }}</span> }
               @if (r.taxiNumber) { · {{ 'taxi.numberShort' | transloco: { number: r.taxiNumber } }} }
-              · {{ 'precision.' + r.locationPrecision | transloco }}
+              · {{ 'locationMode.' + r.locationMode | transloco }}
             </div>
             @if (r.description) {
               <p class="description small">{{ r.description }}</p>

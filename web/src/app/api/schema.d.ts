@@ -256,6 +256,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Published reports counted per area, for a shaded map
+         * @description Unlike the point endpoints this includes AREA reports, counted in the picked area and its ancestors. Polygons come from GET /areas/bundle.
+         */
+        get: operations["areaStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}": {
         parameters: {
             query?: never;
@@ -301,7 +321,7 @@ export interface paths {
             cookie?: never;
         };
         /** My reports, newest first, exactly as I submitted them */
-        get: operations["list"];
+        get: operations["myReports"];
         put?: never;
         post?: never;
         delete?: never;
@@ -338,7 +358,7 @@ export interface paths {
          * List active incident types
          * @description Labels follow `Accept-Language` (en, fr, ar-TN).
          */
-        get: operations["list_1"];
+        get: operations["incidentTypes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -355,10 +375,53 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List administrative areas of one level
-         * @description Named in the `Accept-Language` language and sorted by that name. Only `GOVERNORATE` is loaded today.
+         * List or search administrative areas
+         * @description Named in the `Accept-Language` language.
+         *     * `q` (2 characters or more): typeahead in English, French and Arabic, best matches first. Accents, Arabic letter variants and tashkeel are ignored.
+         *     * otherwise `parent`: the children of that area (e.g. the délégations and municipalités of TN-11), sorted by name;
+         *     * otherwise every area of `level` (default `GOVERNORATE`), sorted by name.
          */
-        get: operations["list_2"];
+        get: operations["areas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/areas/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One area and its ancestors */
+        get: operations["area"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/areas/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The whole gazetteer for on-device lookups
+         * @description About 2.6 MB of JSON, 650 kB gzipped. Changes only with a new data release: send the ETag back as `If-None-Match` and expect `304`. The apps resolve a GPS fix with it, so AREA reports never send coordinates. To match the server exactly, resolve a point as follows:
+         *     1. délégation and municipality: the polygon of that level containing the point, the smallest (planar area in degrees, then code) if several do; the governorate is the délégation's;
+         *     2. quartier: the smallest quartier polygon containing the point, otherwise the nearest point-only quartier of the same municipality within 1500 m (spherical distance, R = 6 371 008.8 m, the WGS84 mean radius);
+         *     3. the report's area is the finest of quartier, municipality, délégation, governorate.
+         */
+        get: operations["bundle"];
         put?: never;
         post?: never;
         delete?: never;
@@ -432,15 +495,8 @@ export interface components {
              * @description When it happened; defaults to now
              */
             occurredAt?: string;
-            /** @description Where it happened (GPS fix or dragged pin) */
-            location?: components["schemas"]["LatLon"];
-            /** @description false (default): only a ~100 m grid cell is stored. true: exact pin kept for moderators. */
-            shareExactLocation?: boolean;
-            /**
-             * @description Governorate when no location is given
-             * @example TN-11
-             */
-            governorateCode?: string;
+            /** @description Optional: no location means an unknown place */
+            location?: components["schemas"]["ReportLocation"];
         };
         /** @description WGS84 coordinates */
         LatLon: {
@@ -455,20 +511,42 @@ export interface components {
              */
             lon: number;
         };
+        /** @description Where it happened. EXACT and APPROXIMATE send `point` only; AREA sends `areaCode` only (a code from /areas), so that no coordinates ever leave the device. */
+        ReportLocation: {
+            /**
+             * @example APPROXIMATE
+             * @enum {string}
+             */
+            mode: "EXACT" | "APPROXIMATE" | "AREA";
+            /** @description EXACT: the pin; APPROXIMATE: the pin snapped to 3 decimals */
+            point?: components["schemas"]["LatLon"];
+            /**
+             * @description AREA only
+             * @example TN-12-51
+             */
+            areaCode?: string;
+        };
         /** @description An administrative area, named in the caller's language */
         AreaDto: {
             /** @example TN-11 */
             code?: string;
             /** @example Tunis */
             name?: string;
+            /** @enum {string} */
+            level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
         };
         ReportCreatedResponse: {
             /** Format: uuid */
             id?: string;
             /** @enum {string} */
             status?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
-            /** @enum {string} */
-            locationPrecision?: "EXACT" | "APPROX_100M" | "AREA_ONLY";
+            /**
+             * @description NULL when no location was given
+             * @enum {string}
+             */
+            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
+            /** @description The finest area the report was placed in */
+            area?: components["schemas"]["AreaDto"];
             governorate?: components["schemas"]["AreaDto"];
             /** Format: date-time */
             createdAt?: string;
@@ -603,12 +681,25 @@ export interface components {
             /** Format: date-time */
             lastReportedAt?: string;
         };
+        /** @description Published reports counted per area, AREA reports included */
+        AreaStat: {
+            /** @example TN-12-51 */
+            code?: string;
+            name?: string;
+            /** @description A point inside the area, for a label or a bubble */
+            centroid?: components["schemas"]["LatLon"];
+            /** Format: int64 */
+            count?: number;
+        };
+        AreaStatsResponse: {
+            /** @enum {string} */
+            level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
+            areas?: components["schemas"]["AreaStat"][];
+        };
         Feature: {
             type?: string;
             geometry?: components["schemas"]["PointGeometry"];
-            properties?: {
-                [key: string]: unknown;
-            };
+            properties?: components["schemas"]["ReportFeatureProperties"];
         };
         FeatureCollection: {
             type?: string;
@@ -618,6 +709,18 @@ export interface components {
             type?: string;
             coordinates?: number[];
         };
+        /** @description What the map needs to draw and open one report */
+        ReportFeatureProperties: {
+            /** Format: uuid */
+            id?: string;
+            incidentType?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** @description Governorate code, e.g. TN-11 */
+            governorate?: string;
+            /** @enum {string} */
+            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
+        };
         /** @description Anonymised public view of one report. Free text is withheld until moderation exists. */
         ReportCardDto: {
             /** Format: uuid */
@@ -626,9 +729,12 @@ export interface components {
             /** Format: date-time */
             occurredAt?: string;
             governorate?: components["schemas"]["AreaDto"];
+            /** @description The area of the report, coarsened to the municipality when it is a quartier */
+            area?: components["schemas"]["AreaDto"];
+            /** @description ~100 m grid cell; NULL for AREA reports */
             location?: components["schemas"]["LatLon"];
             /** @enum {string} */
-            locationPrecision?: "EXACT" | "APPROX_100M" | "AREA_ONLY";
+            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
             /** Format: date-time */
             createdAt?: string;
         };
@@ -660,9 +766,11 @@ export interface components {
             plate?: string;
             description?: string;
             governorate?: components["schemas"]["AreaDto"];
+            /** @description The picked area, or the finest area containing the point */
+            area?: components["schemas"]["AreaDto"];
             location?: components["schemas"]["LatLon"];
             /** @enum {string} */
-            locationPrecision?: "EXACT" | "APPROX_100M" | "AREA_ONLY";
+            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
         };
         OwnReportPage: {
             items?: components["schemas"]["OwnReportDto"][];
@@ -704,6 +812,68 @@ export interface components {
             label?: string;
             /** @example The taxi was free but did not stop for you. */
             description?: string;
+        };
+        /** @description An area in a list or search result, with its primary parent for disambiguation */
+        AreaItemDto: {
+            /** @example TN-12-51 */
+            code?: string;
+            /** @example Ariana Médina */
+            name?: string;
+            /** @enum {string} */
+            level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
+            parent?: components["schemas"]["AreaDto"];
+        };
+        /** @description One area with its derived ancestors (each NULL when unknown or ambiguous) */
+        AreaDetailDto: {
+            code?: string;
+            name?: string;
+            /** @enum {string} */
+            level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
+            parent?: components["schemas"]["AreaDto"];
+            governorate?: components["schemas"]["AreaDto"];
+            delegation?: components["schemas"]["AreaDto"];
+            municipality?: components["schemas"]["AreaDto"];
+            /** @description A point inside the area */
+            centroid?: components["schemas"]["LatLon"];
+        };
+        /** @description The whole gazetteer for on-device lookups, in the three languages. Cache it and send the ETag back as If-None-Match. Governorates carry no polygons: a point's governorate is its délégation's. Point rules are described on GET /areas/bundle. */
+        AreaBundle: {
+            version?: string;
+            areas?: components["schemas"]["BundleArea"][];
+        };
+        /** @description One gazetteer entry. Codes refer to other entries of the same bundle. */
+        BundleArea: {
+            code?: string;
+            /** @enum {string} */
+            level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
+            parent?: string;
+            governorate?: string;
+            delegation?: string;
+            municipality?: string;
+            nameEn?: string;
+            nameFr?: string;
+            nameAr?: string;
+            /** @description [lon, lat] of a point inside the area */
+            centroid?: number[];
+            /** @description [west, south, east, north]; NULL without polygons */
+            bbox?: number[];
+            /** @description GeoJSON MultiPolygon coordinates ([lon, lat]); NULL for governorates and point-only quartiers */
+            polygons?: number[][][][];
+        };
+        /** @description RFC 9457 problem detail. `code` is a stable key (e.g. `report.area.unknown`); `detail` is already translated into the Accept-Language language. */
+        Problem: {
+            type?: string;
+            title?: string;
+            /** Format: int32 */
+            status: number;
+            detail?: string;
+            instance?: string;
+            code?: string;
+            /** @description Validation errors, per field */
+            errors?: {
+                field?: string;
+                message?: string;
+            }[];
         };
     };
     responses: never;
@@ -778,7 +948,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReportCreatedResponse"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Too many reports from this device or network */
@@ -787,7 +957,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReportCreatedResponse"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -817,7 +987,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
         };
     };
@@ -852,13 +1024,22 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
             /** @description Wrong or expired code */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeResponse"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Address already used by another account */
@@ -867,7 +1048,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeResponse"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -905,13 +1086,22 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
             /** @description Unknown, expired or already used refresh token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenResponse"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -929,13 +1119,22 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSession"];
+                };
+            };
             /** @description Wrong or expired code */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthSession"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -965,7 +1164,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
         };
     };
@@ -1019,7 +1220,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthSession"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description This key is already registered */
@@ -1028,7 +1229,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthSession"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1046,13 +1247,22 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
             /** @description Unknown or revoked device, expired challenge or bad signature */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenResponse"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1169,6 +1379,38 @@ export interface operations {
             };
         };
     };
+    areaStats: {
+        parameters: {
+            query?: {
+                /** @description GOVERNORATE, DELEGATION or MUNICIPALITY */
+                level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
+                /**
+                 * @description west,south,east,north
+                 * @example 10.0,36.7,10.4,36.95
+                 */
+                bbox?: string;
+                /** @description Only incidents at or after this instant */
+                since?: string;
+                /** @description Comma-separated incident type codes */
+                types?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaStatsResponse"];
+                };
+            };
+        };
+    };
     card: {
         parameters: {
             query?: never;
@@ -1180,13 +1422,22 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardDto"];
+                };
+            };
             /** @description Unknown or not published */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReportCardDto"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1220,7 +1471,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    myReports: {
         parameters: {
             query?: {
                 page?: number;
@@ -1263,7 +1514,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    incidentTypes: {
         parameters: {
             query?: never;
             header?: never;
@@ -1283,11 +1534,22 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    areas: {
         parameters: {
             query?: {
-                /** @description Area level */
-                level?: "GOVERNORATE" | "DELEGATION";
+                /** @description Only this level */
+                level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
+                /**
+                 * @description Only children of this area code
+                 * @example TN-11
+                 */
+                parent?: string;
+                /**
+                 * @description Search text
+                 * @example menzah
+                 */
+                q?: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1301,8 +1563,66 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AreaDto"][];
+                    "application/json": components["schemas"]["AreaItemDto"][];
                 };
+            };
+        };
+    };
+    area: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The area */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaDetailDto"];
+                };
+            };
+            /** @description Unknown area code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    bundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bundle */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaBundle"];
+                };
+            };
+            /** @description Unchanged since the ETag sent in If-None-Match */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1329,7 +1649,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
         };
     };

@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.BoundingBox;
 import tn.taxistes.geo.GeoUtils;
 
@@ -19,8 +20,11 @@ import tn.taxistes.geo.GeoUtils;
 @Repository
 class ReportQueryRepository {
 
-	record MapPoint(UUID id, String incidentType, Instant occurredAt, LocationPrecision precision,
+	record MapPoint(UUID id, String incidentType, Instant occurredAt, LocationMode mode,
 			String governorateCode, double lon, double lat) {
+	}
+
+	record AreaCount(String code, String nameEn, String nameFr, String nameAr, Double lon, Double lat, long count) {
 	}
 
 	record HeatCell(double lon, double lat, long count) {
@@ -34,7 +38,7 @@ class ReportQueryRepository {
 
 	List<MapPoint> findPublishedInBox(BoundingBox box, Instant since, List<String> types, int limit) {
 		StringBuilder sql = new StringBuilder("""
-				SELECT r.id, r.incident_type_code, r.occurred_at, r.location_precision,
+				SELECT r.id, r.incident_type_code, r.occurred_at, r.location_mode,
 				       ST_X(r.location) AS lon, ST_Y(r.location) AS lat, g.code AS governorate_code
 				FROM report r
 				LEFT JOIN admin_area g ON g.id = r.governorate_id
@@ -50,7 +54,7 @@ class ReportQueryRepository {
 						rs.getObject("id", UUID.class),
 						rs.getString("incident_type_code"),
 						rs.getObject("occurred_at", OffsetDateTime.class).toInstant(),
-						LocationPrecision.valueOf(rs.getString("location_precision")),
+						LocationMode.valueOf(rs.getString("location_mode")),
 						rs.getString("governorate_code"),
 						GeoUtils.snap(rs.getDouble("lon")),
 						GeoUtils.snap(rs.getDouble("lat"))))
@@ -76,6 +80,38 @@ class ReportQueryRepository {
 				.list();
 	}
 
+	/**
+	 * Published reports per area of one level, located by their denormalised area column, so AREA reports
+	 * (no coordinates) count too. {@code box} keeps the areas whose polygon or centroid touches it.
+	 */
+	List<AreaCount> countByArea(AdminAreaLevel level, BoundingBox box, Instant since, List<String> types) {
+		String column = switch (level) {
+			case GOVERNORATE -> "governorate_id";
+			case DELEGATION -> "delegation_id";
+			case MUNICIPALITY -> "municipality_id";
+			default -> "area_id";
+		};
+		StringBuilder sql = new StringBuilder("""
+				SELECT a.code, a.name_en, a.name_fr, a.name_ar, ST_X(a.centroid) AS lon, ST_Y(a.centroid) AS lat,
+				       count(*) AS cnt
+				FROM report r
+				JOIN admin_area a ON a.id = r.%s
+				WHERE r.status = 'PUBLISHED'
+				  AND a.level = :level
+				""".formatted(column));
+		if (box != null) {
+			sql.append(" AND coalesce(a.geom, a.centroid) && ST_MakeEnvelope(:west, :south, :east, :north, 4326)");
+		}
+		appendFilters(sql, since, types);
+		sql.append(" GROUP BY a.id ORDER BY cnt DESC, a.code");
+		JdbcClient.StatementSpec spec = jdbc.sql(sql.toString()).param("level", level.name());
+		return (box == null ? bindFilters(spec, since, types) : bind(spec, box, since, types))
+				.query((rs, i) -> new AreaCount(rs.getString("code"), rs.getString("name_en"), rs.getString("name_fr"),
+						rs.getString("name_ar"), rs.getObject("lon", Double.class), rs.getObject("lat", Double.class),
+						rs.getLong("cnt")))
+				.list();
+	}
+
 	private static void appendFilters(StringBuilder sql, Instant since, List<String> types) {
 		if (since != null) {
 			sql.append(" AND r.occurred_at >= :since");
@@ -89,6 +125,11 @@ class ReportQueryRepository {
 			List<String> types) {
 		spec = spec.param("west", box.west()).param("south", box.south())
 				.param("east", box.east()).param("north", box.north());
+		return bindFilters(spec, since, types);
+	}
+
+	private static JdbcClient.StatementSpec bindFilters(JdbcClient.StatementSpec spec, Instant since,
+			List<String> types) {
 		if (since != null) {
 			spec = spec.param("since", OffsetDateTime.ofInstant(since, ZoneOffset.UTC));
 		}

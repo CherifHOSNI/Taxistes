@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Taxistes" },
+  "app": {
+    "name": "Taxistes"
+  },
   "nav": {
     "skip": "Skip to content",
     "label": "Main navigation",
@@ -40,7 +42,12 @@
     "points": "Points",
     "heatmap": "Density",
     "period": "Period",
-    "periods": { "week": "Last 7 days", "month": "Last 30 days", "year": "Last 12 months", "all": "All time" },
+    "periods": {
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "year": "Last 12 months",
+      "all": "All time"
+    },
     "types": "Types",
     "allTypes": "All types",
     "count": "{{count}} report(s) in this area",
@@ -75,7 +82,10 @@
   "report": {
     "title": "Report an incident",
     "lead": "No account needed. Only the incident type is required.",
-    "type": { "title": "What happened?", "required": "Choose an incident type." },
+    "type": {
+      "title": "What happened?",
+      "required": "Choose an incident type."
+    },
     "taxi": {
       "title": "Which taxi?",
       "hint": "Optional. The plate or number groups reports about the same vehicle."
@@ -92,13 +102,20 @@
       "tapHint": "No place chosen",
       "geoDenied": "Location access denied. Place the pin by hand.",
       "geoUnavailable": "Position unavailable. Place the pin by hand.",
-      "precision": "Stored precision",
-      "approximate": "About 100 m",
-      "exact": "Exact",
-      "approximateHint": "Only a cell of about 100 m is stored. The exact point is never kept.",
-      "exactHint": "The exact point is kept for moderators. The public map only shows it to within about 100 m.",
-      "governorate": "Governorate",
-      "unknownPlace": "I don't know / I'd rather not say"
+      "mode": {
+        "APPROXIMATE": "About 100 m",
+        "EXACT": "Exact point",
+        "AREA": "Just an area"
+      },
+      "modeHint": {
+        "APPROXIMATE": "Your pin is rounded to a cell of about 100 m before it is sent. The exact point never leaves your browser.",
+        "EXACT": "The exact point is kept for moderators. The public map only shows it to within about 100 m.",
+        "AREA": "Only the area you pick is sent (a délégation, a municipality, a neighbourhood…). No coordinates at all."
+      },
+      "areaLabel": "Area",
+      "areaPlaceholder": "Type a délégation, municipality or neighbourhood",
+      "areaNone": "No area found with that name.",
+      "changeArea": "Change"
     },
     "details": {
       "title": "Details",
@@ -117,28 +134,21 @@
       "title": "Thank you for your report",
       "published": "It's already on the map, to within about 100 m.",
       "pending": "It will be visible once a moderator has checked it.",
-      "governorate": "Governorate: {{name}}",
       "linked": "You'll find it under “My account”.",
       "anonymous": "It isn't linked to any account.",
       "toMap": "See the map",
       "another": "New report",
-      "myReports": "My reports"
+      "myReports": "My reports",
+      "area": "Placed in: {{name}}"
     }
   },
   "card": {
     "severity": "Severity {{level}} of 5",
     "when": "Date",
-    "where": "Governorate",
+    "where": "Where",
     "unknownPlace": "Not given",
     "precision": "Precision",
     "privacy": "Free text, the reporter's identity and the exact position are never published."
-  },
-  "precision": {
-    "EXACT": "Exact (moderators only)",
-    "APPROX_100M": "About 100 m",
-    "AREA_ONLY": "Governorate only",
-    "undefined": "Place not given",
-    "null": "Place not given"
   },
   "status": {
     "PENDING": "Pending",
@@ -147,7 +157,11 @@
     "REMOVED": "Removed",
     "WITHDRAWN": "Withdrawn"
   },
-  "platform": { "WEB": "Web browser", "IOS": "iPhone", "ANDROID": "Android" },
+  "platform": {
+    "WEB": "Web browser",
+    "IOS": "iPhone",
+    "ANDROID": "Android"
+  },
   "account": {
     "title": "Anonymous account",
     "lead": "An account is optional. It only lets you find and withdraw your own reports.",
@@ -252,5 +266,19 @@
       "title": "Sources and licences",
       "body": "Base map © OpenStreetMap contributors (ODbL). Governorate boundaries: geoBoundaries (ODbL). Code under AGPL-3.0."
     }
+  },
+  "locationMode": {
+    "EXACT": "Exact (moderators only)",
+    "APPROXIMATE": "About 100 m",
+    "AREA": "Area only",
+    "undefined": "Place not given",
+    "null": "Place not given"
+  },
+  "level": {
+    "GOVERNORATE": "Governorate",
+    "DELEGATION": "Délégation",
+    "MUNICIPALITY": "Municipality",
+    "SECTOR": "Imada",
+    "NEIGHBOURHOOD": "Neighbourhood"
   }
 }

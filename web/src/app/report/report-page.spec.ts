@@ -5,9 +5,9 @@ const blank: ReportDraft = {
   plate: '',
   taxiNumber: '',
   occurredAt: '',
+  mode: 'APPROXIMATE',
   point: null,
-  precision: 'approximate',
-  governorateCode: '',
+  area: null,
   description: '',
 };
 
@@ -21,16 +21,22 @@ describe('toRequest', () => {
     expect(request).toEqual({ incidentType: 'REFUSED_TO_STOP', plate: '123 TU 4567', description: 'late' });
   });
 
-  it('sends a pin as approximate unless the reporter chose exact', () => {
-    const point = { lat: 36.8065, lon: 10.1815 };
-    expect(toRequest({ ...blank, point })).toMatchObject({ location: point, shareExactLocation: false });
-    expect(toRequest({ ...blank, point, precision: 'exact' })).toMatchObject({ shareExactLocation: true });
+  it('snaps an approximate pin to the 100 m grid before sending it', () => {
+    const point = { lat: 36.80651, lon: 10.18149 };
+    expect(toRequest({ ...blank, point }).location).toEqual({ mode: 'APPROXIMATE', point: { lat: 36.807, lon: 10.181 } });
+    expect(toRequest({ ...blank, point, mode: 'EXACT' }).location).toEqual({ mode: 'EXACT', point });
   });
 
-  it('sends the governorate only when there is no pin', () => {
-    expect(toRequest({ ...blank, governorateCode: 'TN-11' }).governorateCode).toBe('TN-11');
-    const withPin = toRequest({ ...blank, governorateCode: 'TN-11', point: { lat: 36.8, lon: 10.1 } });
-    expect(withPin.governorateCode).toBeUndefined();
+  it('sends only the area code in AREA mode, never the pin', () => {
+    const area = { code: 'TN-12-51', name: 'Ariana Médina', level: 'DELEGATION' as const };
+    const request = toRequest({ ...blank, mode: 'AREA', area, point: { lat: 36.8, lon: 10.1 } });
+    expect(request.location).toEqual({ mode: 'AREA', areaCode: 'TN-12-51' });
+    expect(JSON.stringify(request)).not.toContain('36.8');
+  });
+
+  it('sends no location when nothing was placed', () => {
+    expect(toRequest({ ...blank, mode: 'AREA' }).location).toBeUndefined();
+    expect(toRequest({ ...blank, mode: 'EXACT' }).location).toBeUndefined();
   });
 
   it('turns the local date-time input into an ISO instant', () => {

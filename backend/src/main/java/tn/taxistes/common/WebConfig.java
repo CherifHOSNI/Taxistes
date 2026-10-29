@@ -43,6 +43,6 @@ class WebConfig {
 								* Accounts are optional and anonymous: a device key pair and a random pseudonym, \
 								never a password, phone number or name (see the Auth endpoints).
 								""")
-						.license(new License().name("AGPL-3.0-or-later")));
+						.license(new License().name("AGPL-3.0-or-later").identifier("AGPL-3.0-or-later")));
 	}
 }

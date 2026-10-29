@@ -18,6 +18,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import tn.taxistes.geo.AdminArea;
+import tn.taxistes.geo.Placement;
 import tn.taxistes.taxi.Taxi;
 
 @Entity
@@ -59,15 +60,25 @@ public class Report {
 	private Point location;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "location_precision", length = 16)
-	private LocationPrecision locationPrecision;
+	@Column(name = "location_mode", length = 16)
+	private LocationMode locationMode;
+
+	/** The picked area (AREA) or the finest area containing the point. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "area_id")
+	private AdminArea area;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "governorate_id")
 	private AdminArea governorate;
 
-	@Column(name = "delegation_id")
-	private UUID delegationId;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "delegation_id")
+	private AdminArea delegation;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "municipality_id")
+	private AdminArea municipality;
 
 	@Enumerated(EnumType.STRING)
 	@Column(length = 16)
@@ -85,7 +96,7 @@ public class Report {
 
 	Report(UUID reporterUserId, String anonInstallHash, Taxi taxi, String rawTaxiNumber, String rawPlate,
 			String incidentTypeCode, String otherDescription, Instant occurredAt, Point location,
-			LocationPrecision locationPrecision, AdminArea governorate, ReportStatus status, String language,
+			LocationMode locationMode, Placement placement, ReportStatus status, String language,
 			ClientPlatform clientPlatform) {
 		this.id = UUID.randomUUID();
 		this.reporterUserId = reporterUserId;
@@ -98,8 +109,11 @@ public class Report {
 		this.occurredAt = occurredAt;
 		this.createdAt = Instant.now();
 		this.location = location;
-		this.locationPrecision = locationPrecision;
-		this.governorate = governorate;
+		this.locationMode = locationMode;
+		this.area = placement.area();
+		this.governorate = placement.governorate();
+		this.delegation = placement.delegation();
+		this.municipality = placement.municipality();
 		this.status = status;
 		this.language = language;
 		this.clientPlatform = clientPlatform;
@@ -145,8 +159,12 @@ public class Report {
 		return location;
 	}
 
-	public LocationPrecision getLocationPrecision() {
-		return locationPrecision;
+	public LocationMode getLocationMode() {
+		return locationMode;
+	}
+
+	public Placement getPlacement() {
+		return new Placement(area, governorate, delegation, municipality);
 	}
 
 	public AdminArea getGovernorate() {

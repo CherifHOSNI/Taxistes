@@ -8,8 +8,8 @@
       } @else {
         <p>{{ 'report.done.pending' | transloco }}</p>
       }
-      @if (done.governorate?.name) {
-        <p class="muted">{{ 'report.done.governorate' | transloco: { name: done.governorate!.name } }}</p>
+      @if (done.area?.name) {
+        <p class="muted">{{ 'report.done.area' | transloco: { name: done.area!.name } }}</p>
       }
       @if (session.signedIn()) {
         <p class="muted">{{ 'report.done.linked' | transloco }}</p>
@@ -92,34 +92,25 @@
         </div>
 
         <div class="field">
-          <span class="label">{{ 'report.where.place' | transloco }}</span>
-          <span class="hint">{{ 'report.where.hint' | transloco }}</span>
-          <app-location-picker [(point)]="point" />
+          <span class="label" id="mode-label">{{ 'report.where.place' | transloco }}</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="mode-label">
+            @for (m of modes; track m) {
+              <label><input type="radio" name="mode" [value]="m" [checked]="mode() === m"
+                (change)="mode.set(m)" /><span>{{ 'report.where.mode.' + m | transloco }}</span></label>
+            }
+          </div>
+          <span class="hint">{{ 'report.where.modeHint.' + mode() | transloco }}</span>
         </div>
 
-        @if (point()) {
+        @if (mode() === 'AREA') {
           <div class="field">
-            <span class="label" id="precision-label">{{ 'report.where.precision' | transloco }}</span>
-            <div class="segmented" role="radiogroup" aria-labelledby="precision-label">
-              <label><input type="radio" name="precision" [checked]="precision() === 'approximate'"
-                (change)="precision.set('approximate')" /><span>{{ 'report.where.approximate' | transloco }}</span></label>
-              <label><input type="radio" name="precision" [checked]="precision() === 'exact'"
-                (change)="precision.set('exact')" /><span>{{ 'report.where.exact' | transloco }}</span></label>
-            </div>
-            <span class="hint">
-              {{ (precision() === 'exact' ? 'report.where.exactHint' : 'report.where.approximateHint') | transloco }}
-            </span>
+            <label for="area-search">{{ 'report.where.areaLabel' | transloco }}</label>
+            <app-area-picker [(area)]="area" />
           </div>
         } @else {
           <div class="field">
-            <label for="governorate">{{ 'report.where.governorate' | transloco }}</label>
-            <select id="governorate" name="governorate" [ngModel]="governorateCode()"
-              (ngModelChange)="governorateCode.set($event)">
-              <option value="">{{ 'report.where.unknownPlace' | transloco }}</option>
-              @for (g of ref.governorates.value(); track g.code) {
-                <option [value]="g.code">{{ g.name }}</option>
-              }
-            </select>
+            <span class="hint">{{ 'report.where.hint' | transloco }}</span>
+            <app-location-picker [(point)]="point" />
           </div>
         }
       </fieldset>

@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Taxistes" },
+  "app": {
+    "name": "Taxistes"
+  },
   "nav": {
     "skip": "Aller au contenu",
     "label": "Navigation principale",
@@ -40,7 +42,12 @@
     "points": "Points",
     "heatmap": "Densité",
     "period": "Période",
-    "periods": { "week": "7 derniers jours", "month": "30 derniers jours", "year": "12 derniers mois", "all": "Depuis le début" },
+    "periods": {
+      "week": "7 derniers jours",
+      "month": "30 derniers jours",
+      "year": "12 derniers mois",
+      "all": "Depuis le début"
+    },
     "types": "Types",
     "allTypes": "Tous les types",
     "count": "{{count}} signalement(s) dans cette zone",
@@ -75,7 +82,10 @@
   "report": {
     "title": "Signaler un incident",
     "lead": "Pas besoin de compte. Seul le type d'incident est obligatoire.",
-    "type": { "title": "Que s'est-il passé ?", "required": "Choisissez un type d'incident." },
+    "type": {
+      "title": "Que s'est-il passé ?",
+      "required": "Choisissez un type d'incident."
+    },
     "taxi": {
       "title": "Quel taxi ?",
       "hint": "Facultatif. La plaque ou le numéro permettent de regrouper les signalements d'un même véhicule."
@@ -92,13 +102,20 @@
       "tapHint": "Aucun lieu choisi",
       "geoDenied": "Accès à la position refusé. Placez le repère à la main.",
       "geoUnavailable": "Position indisponible. Placez le repère à la main.",
-      "precision": "Précision enregistrée",
-      "approximate": "Environ 100 m",
-      "exact": "Exacte",
-      "approximateHint": "Seule une case d'environ 100 m est enregistrée. Le point exact n'est jamais conservé.",
-      "exactHint": "Le point exact est gardé pour les modérateurs. La carte publique n'affiche qu'environ 100 m près.",
-      "governorate": "Gouvernorat",
-      "unknownPlace": "Je ne sais pas / je préfère ne pas dire"
+      "mode": {
+        "APPROXIMATE": "À 100 m près",
+        "EXACT": "Point exact",
+        "AREA": "Seulement une zone"
+      },
+      "modeHint": {
+        "APPROXIMATE": "Votre point est arrondi à une case d’environ 100 m avant l’envoi. Le point exact ne quitte jamais votre navigateur.",
+        "EXACT": "Le point exact est conservé pour les modérateurs. La carte publique ne le montre qu’à 100 m près.",
+        "AREA": "Seule la zone choisie est envoyée (délégation, municipalité, quartier…). Aucune coordonnée."
+      },
+      "areaLabel": "Zone",
+      "areaPlaceholder": "Tapez une délégation, une municipalité ou un quartier",
+      "areaNone": "Aucune zone trouvée avec ce nom.",
+      "changeArea": "Changer"
     },
     "details": {
       "title": "Détails",
@@ -117,28 +134,21 @@
       "title": "Merci pour votre signalement",
       "published": "Il apparaît déjà sur la carte, à environ 100 m près.",
       "pending": "Il sera visible après vérification par un modérateur.",
-      "governorate": "Gouvernorat : {{name}}",
       "linked": "Vous le retrouverez dans « Mon compte ».",
       "anonymous": "Il n'est lié à aucun compte.",
       "toMap": "Voir la carte",
       "another": "Nouveau signalement",
-      "myReports": "Mes signalements"
+      "myReports": "Mes signalements",
+      "area": "Placé dans : {{name}}"
     }
   },
   "card": {
     "severity": "Gravité {{level}} sur 5",
     "when": "Date",
-    "where": "Gouvernorat",
+    "where": "Lieu",
     "unknownPlace": "Non précisé",
     "precision": "Précision",
     "privacy": "Le texte libre, l'identité de la personne qui signale et la position exacte ne sont jamais publiés."
-  },
-  "precision": {
-    "EXACT": "Exacte (visible des modérateurs seulement)",
-    "APPROX_100M": "Environ 100 m",
-    "AREA_ONLY": "Gouvernorat seulement",
-    "undefined": "Lieu non précisé",
-    "null": "Lieu non précisé"
   },
   "status": {
     "PENDING": "En attente",
@@ -147,7 +157,11 @@
     "REMOVED": "Supprimé",
     "WITHDRAWN": "Retiré"
   },
-  "platform": { "WEB": "Navigateur web", "IOS": "iPhone", "ANDROID": "Android" },
+  "platform": {
+    "WEB": "Navigateur web",
+    "IOS": "iPhone",
+    "ANDROID": "Android"
+  },
   "account": {
     "title": "Compte anonyme",
     "lead": "Un compte est facultatif. Il sert seulement à retrouver et retirer vos propres signalements.",
@@ -252,5 +266,19 @@
       "title": "Sources et licences",
       "body": "Fond de carte © contributeurs OpenStreetMap (ODbL). Limites des gouvernorats : geoBoundaries (ODbL). Code sous licence AGPL-3.0."
     }
+  },
+  "locationMode": {
+    "EXACT": "Exacte (modérateurs seulement)",
+    "APPROXIMATE": "À 100 m près",
+    "AREA": "Zone seulement",
+    "undefined": "Lieu non indiqué",
+    "null": "Lieu non indiqué"
+  },
+  "level": {
+    "GOVERNORATE": "Gouvernorat",
+    "DELEGATION": "Délégation",
+    "MUNICIPALITY": "Municipalité",
+    "SECTOR": "Imada",
+    "NEIGHBOURHOOD": "Quartier"
   }
 }

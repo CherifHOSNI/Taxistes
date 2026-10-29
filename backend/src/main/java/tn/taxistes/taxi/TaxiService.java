@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
 import tn.taxistes.geo.AdminArea;
-import tn.taxistes.geo.AdminAreaRepository;
 import tn.taxistes.geo.AreaDto;
 
 @Service
@@ -19,12 +18,10 @@ public class TaxiService {
 
 	private final TaxiRepository taxis;
 	private final TaxiStatsRepository stats;
-	private final AdminAreaRepository areas;
 
-	public TaxiService(TaxiRepository taxis, TaxiStatsRepository stats, AdminAreaRepository areas) {
+	public TaxiService(TaxiRepository taxis, TaxiStatsRepository stats) {
 		this.taxis = taxis;
 		this.stats = stats;
-		this.areas = areas;
 	}
 
 	/**
@@ -92,12 +89,5 @@ public class TaxiService {
 		return new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(), taxi.getTaxiNumber(),
 				AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.byIncidentType(), s.firstReportedAt(),
 				s.lastReportedAt());
-	}
-
-	/** Resolves an optional {@code TN-xx} code sent by a client that has no GPS fix. */
-	@Transactional(readOnly = true)
-	public AdminArea requireGovernorate(String code) {
-		return areas.findByCode(code)
-				.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "report.governorate.unknown", code));
 	}
 }

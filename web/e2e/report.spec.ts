@@ -26,7 +26,10 @@ for (const lang of ['fr', 'en', 'ar-TN'] as const) {
     const response = await created;
     expect(response.status()).toBe(201);
     const body = response.request().postDataJSON();
-    expect(body.shareExactLocation).toBe(false); // approximate is the default
+    // approximate is the default, and the pin is snapped to the 100 m grid in the browser
+    expect(body.location.mode).toBe('APPROXIMATE');
+    expect(body.location.areaCode).toBeUndefined();
+    for (const n of [body.location.point.lat, body.location.point.lon]) expect(Math.round(n * 1000) / 1000).toBe(n);
     expect(response.request().headers()['x-client-platform']).toBe('WEB');
     await expect(page.getByRole('heading', { name: t.thanks })).toBeVisible();
 
@@ -42,4 +45,24 @@ test('the "Other" type requires a description', async ({ page }) => {
   await page.locator('.type-card', { has: page.getByText('Other', { exact: true }) }).click();
   await page.getByRole('button', { name: 'Send report' }).click();
   await expect(page.getByText('Describe the incident when you choose')).toBeVisible();
+});
+
+test('an AREA report sends the picked area and no coordinates', async ({ page }) => {
+  await openIn(page, 'fr', '/report');
+  await page.locator('.type-card', { hasText: TEXT.fr.type }).click();
+  // a pin dropped first must not leak once the reporter switches to an area
+  await dropPin(page, 'app-location-picker');
+  await page.getByRole('radio', { name: 'Seulement une zone' }).check();
+  await page.locator('#area-search').fill('menzah 6');
+  await page.locator('#area-results button', { hasText: 'El Menzah 6' }).first().click();
+  await expect(page.locator('app-area-picker .picked')).toContainText('Quartier');
+
+  const created = page.waitForResponse((r) => r.url().endsWith('/api/v1/reports') && r.request().method() === 'POST');
+  await page.getByRole('button', { name: TEXT.fr.send }).click();
+  const response = await created;
+  expect(response.status()).toBe(201);
+  const sent = response.request().postData() ?? '';
+  expect(JSON.parse(sent).location).toEqual({ mode: 'AREA', areaCode: 'OSM-N1164941677' });
+  expect(sent).not.toMatch(/lat|lon/);
+  await expect(page.getByText('Placé dans : El Menzah 6')).toBeVisible();
 });

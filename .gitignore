@@ -39,3 +39,6 @@ out/
 
 ### Logs ###
 *.log
+
+### Gazetteer build inputs (downloaded) ###
+infra/gazetteer/.work/

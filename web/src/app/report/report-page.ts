@@ -3,14 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { CreateReportRequest, PublicApi, ReportCreated } from '../api/api';
+import { AreaItem, CreateReportRequest, LocationMode, PublicApi, ReportCreated } from '../api/api';
 import { Session } from '../account/session';
 import { ErrorMessage } from '../core/error-message';
 import { ReferenceData, severityColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
+import { AreaPicker } from './area-picker';
 import { LatLon, LocationPicker } from './location-picker';
-
-type Precision = 'approximate' | 'exact';
 
 /** Value for `<input type="datetime-local">` in the browser's time zone. */
 export function toLocalInput(date: Date): string {
@@ -23,10 +22,15 @@ export interface ReportDraft {
   plate: string;
   taxiNumber: string;
   occurredAt: string;
+  mode: LocationMode;
   point: LatLon | null;
-  precision: Precision;
-  governorateCode: string;
+  area: AreaItem | null;
   description: string;
+}
+
+/** The fixed public grid (0.001° ≈ 100 m). APPROXIMATE snaps before sending; the server snaps again. */
+export function snap(value: number): number {
+  return Math.round(value * 1000) / 1000;
 }
 
 /** Maps the form onto `CreateReportRequest`, leaving out everything the reporter left blank. */
@@ -39,11 +43,15 @@ export function toRequest(draft: ReportDraft): CreateReportRequest {
   if (taxiNumber) request.taxiNumber = taxiNumber;
   if (description) request.description = description;
   if (draft.occurredAt) request.occurredAt = new Date(draft.occurredAt).toISOString();
-  if (draft.point) {
-    request.location = { lat: draft.point.lat, lon: draft.point.lon };
-    request.shareExactLocation = draft.precision === 'exact';
-  } else if (draft.governorateCode) {
-    request.governorateCode = draft.governorateCode;
+  if (draft.mode === 'AREA') {
+    // only the picked code: AREA never sends coordinates, even if a pin was dropped before switching
+    if (draft.area?.code) request.location = { mode: 'AREA', areaCode: draft.area.code };
+  } else if (draft.point) {
+    const { lat, lon } = draft.point;
+    request.location = {
+      mode: draft.mode,
+      point: draft.mode === 'EXACT' ? { lat, lon } : { lat: snap(lat), lon: snap(lon) },
+    };
   }
   return request;
 }
@@ -52,7 +60,7 @@ const DESCRIPTION_MAX = 1000;
 
 @Component({
   selector: 'app-report-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, LocationPicker],
+  imports: [FormsModule, RouterLink, TranslocoPipe, AreaPicker, ErrorMessage, Icon, LocationPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './report-page.html',
   styleUrl: './report-page.css',
@@ -66,9 +74,10 @@ export class ReportPage {
   protected readonly plate = signal('');
   protected readonly taxiNumber = signal('');
   protected readonly occurredAt = signal(toLocalInput(new Date()));
+  protected readonly mode = signal<LocationMode>('APPROXIMATE');
   protected readonly point = signal<LatLon | null>(null);
-  protected readonly precision = signal<Precision>('approximate');
-  protected readonly governorateCode = signal('');
+  protected readonly area = signal<AreaItem | null>(null);
+  protected readonly modes: LocationMode[] = ['APPROXIMATE', 'EXACT', 'AREA'];
   protected readonly description = signal('');
 
   protected readonly submitted = signal(false);
@@ -98,9 +107,9 @@ export class ReportPage {
       plate: this.plate(),
       taxiNumber: this.taxiNumber(),
       occurredAt: this.occurredAt(),
+      mode: this.mode(),
       point: this.point(),
-      precision: this.precision(),
-      governorateCode: this.governorateCode(),
+      area: this.area(),
       description: this.description(),
     });
     this.api.createReport(request).subscribe({
@@ -121,9 +130,9 @@ export class ReportPage {
     this.plate.set('');
     this.taxiNumber.set('');
     this.occurredAt.set(toLocalInput(new Date()));
+    this.mode.set('APPROXIMATE');
     this.point.set(null);
-    this.precision.set('approximate');
-    this.governorateCode.set('');
+    this.area.set(null);
     this.description.set('');
     this.submitted.set(false);
     this.error.set(null);

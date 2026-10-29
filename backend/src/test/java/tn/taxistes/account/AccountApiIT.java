@@ -132,7 +132,7 @@ class AccountApiIT {
 		String created = mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
 						.header("Authorization", bearer(s))
 						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"55 تونس 1234\","
-								+ "\"location\":{\"lat\":36.80651,\"lon\":10.18149}}"))
+								+ "\"location\":{\"mode\":\"APPROXIMATE\",\"point\":{\"lat\":36.807,\"lon\":10.181}}}"))
 				.andExpect(status().isCreated())
 				.andReturn().getResponse().getContentAsString();
 		String reportId = JsonPath.read(created, "$.id");

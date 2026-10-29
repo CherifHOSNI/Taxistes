@@ -8,6 +8,8 @@ import type { components } from './schema';
 type Schemas = components['schemas'];
 
 export type AreaDto = Schemas['AreaDto'];
+export type AreaItem = Schemas['AreaItemDto'];
+export type ReportLocation = Schemas['ReportLocation'];
 export type IncidentType = Schemas['IncidentTypeDto'];
 export type CreateReportRequest = Schemas['CreateReportRequest'];
 export type ReportCreated = Schemas['ReportCreatedResponse'];
@@ -25,7 +27,7 @@ export type OwnReportPage = Schemas['OwnReportPage'];
 export type Device = Schemas['DeviceDto'];
 export type DeviceList = Schemas['DeviceList'];
 export type ReportStatus = NonNullable<OwnReport['status']>;
-export type LocationPrecision = NonNullable<OwnReport['locationPrecision']>;
+export type LocationMode = NonNullable<OwnReport['locationMode']>;
 
 /** GeoJSON returned by `GET /reports`; `properties` are set by `ReportService.toFeature`. */
 export interface ReportFeatureProperties {
@@ -33,7 +35,7 @@ export interface ReportFeatureProperties {
   incidentType: string;
   occurredAt: string;
   governorate: string | null;
-  precision: LocationPrecision;
+  locationMode: LocationMode;
 }
 
 export interface ReportFeatureCollection {
@@ -73,6 +75,14 @@ export class PublicApi {
 
   governorates(): Observable<AreaDto[]> {
     return this.http.get<AreaDto[]>(`${API}/areas`, { params: { level: 'GOVERNORATE' } });
+  }
+
+  /** Typeahead over the gazetteer in the three languages (`q` needs 2 characters or more). */
+  searchAreas(q: string, lang: string): Observable<AreaItem[]> {
+    return this.http.get<AreaItem[]>(`${API}/areas`, {
+      params: { q, limit: 8 },
+      headers: { 'Accept-Language': lang },
+    });
   }
 
   reports(query: MapQuery): Observable<ReportFeatureCollection> {

@@ -2,6 +2,7 @@ package tn.taxistes.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -33,6 +34,20 @@ class ReportApiIT {
 	static final String SFAX_POINT = "{\"lat\": 34.7406, \"lon\": 10.7603}";
 	// Mediterranean, off Cap Bon — no governorate
 	static final String SEA_POINT = "{\"lat\": 37.5, \"lon\": 11.5}";
+	// a street in El Menzah 6 (quartier OSM node 1164941677, municipality Ariana Ville, governorate Ariana)
+	static final String MENZAH6_POINT = "{\"lat\": 36.8497, \"lon\": 10.1631}";
+
+	static String approx(String point) {
+		return "{\"mode\":\"APPROXIMATE\",\"point\":" + point + "}";
+	}
+
+	static String exact(String point) {
+		return "{\"mode\":\"EXACT\",\"point\":" + point + "}";
+	}
+
+	static String area(String code) {
+		return "{\"mode\":\"AREA\",\"areaCode\":\"" + code + "\"}";
+	}
 
 	@Autowired
 	MockMvc mvc;
@@ -44,11 +59,11 @@ class ReportApiIT {
 						.header("Accept-Language", "ar-TN")
 						.header("X-Install-Id", "test-install-1")
 						.header("X-Client-Platform", "android")
-						.content("{\"incidentType\":\"REFUSED_TO_STOP\",\"location\":" + TUNIS_POINT + "}"))
+						.content("{\"incidentType\":\"REFUSED_TO_STOP\",\"location\":" + approx(TUNIS_POINT) + "}"))
 				.andExpect(status().isCreated())
 				.andExpect(header().string("Location", startsWith("http://localhost/api/v1/reports/")))
 				.andExpect(jsonPath("$.status").value("PUBLISHED"))
-				.andExpect(jsonPath("$.locationPrecision").value("APPROX_100M"))
+				.andExpect(jsonPath("$.locationMode").value("APPROXIMATE"))
 				.andExpect(jsonPath("$.governorate.code").value("TN-11"))
 				.andExpect(jsonPath("$.governorate.name").value("تونس"))
 				.andReturn();
@@ -61,18 +76,108 @@ class ReportApiIT {
 				// snapped to the 0.001° grid, never the exact pin
 				.andExpect(jsonPath("$.location.lat").value(36.807))
 				.andExpect(jsonPath("$.location.lon").value(10.181))
+				.andExpect(jsonPath("$.locationMode").value("APPROXIMATE"))
+				.andExpect(jsonPath("$.area.level").value("MUNICIPALITY"))
 				.andExpect(jsonPath("$.description").doesNotExist());
 	}
 
 	@Test
-	void exactLocationIsOnlyKeptWhenOptedInAndNeverServedPublicly() throws Exception {
+	void exactLocationIsKeptButNeverServedPublicly() throws Exception {
 		MvcResult created = mvc.perform(post("/api/v1/reports")
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"shareExactLocation\":true,\"location\":" + TUNIS_POINT + "}"))
+						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"location\":" + exact(TUNIS_POINT) + "}"))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.locationPrecision").value("EXACT"))
+				.andExpect(jsonPath("$.locationMode").value("EXACT"))
 				.andReturn();
 
+		mvc.perform(get("/api/v1/reports/{id}", idOf(created)))
+				.andExpect(jsonPath("$.location.lat").value(36.807))
+				.andExpect(jsonPath("$.location.lon").value(10.181))
+				.andExpect(jsonPath("$.locationMode").value("EXACT"));
+	}
+
+	@Test
+	void aPointIsPlacedInQuartierMunicipalityDelegationAndGovernorate() throws Exception {
+		MvcResult created = mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.header("Accept-Language", "fr")
+						.content("{\"incidentType\":\"HARASSMENT\",\"location\":" + exact(MENZAH6_POINT) + "}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.area.code").value("OSM-N1164941677"))
+				.andExpect(jsonPath("$.area.name").value("El Menzah 6"))
+				.andExpect(jsonPath("$.area.level").value("NEIGHBOURHOOD"))
+				.andExpect(jsonPath("$.governorate.code").value("TN-12"))
+				.andReturn();
+
+		// the public card never names the quartier, only the municipality
+		mvc.perform(get("/api/v1/reports/{id}", idOf(created)).header("Accept-Language", "fr"))
+				.andExpect(jsonPath("$.area.code").value("OSM-R7209680"))
+				.andExpect(jsonPath("$.area.level").value("MUNICIPALITY"))
+				.andExpect(jsonPath("$.governorate.name").value("Ariana"));
+
+		mvc.perform(get("/api/v1/stats/areas").param("level", "DELEGATION").param("types", "HARASSMENT"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.areas[?(@.code == 'TN-12-51')].count").value(hasItem(greaterThanOrEqualTo(1))));
+	}
+
+	@Test
+	void anAreaReportCarriesNoCoordinatesButCountsInItsAreaAndAncestors() throws Exception {
+		MvcResult created = mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.header("Accept-Language", "ar-TN")
+						.content("{\"incidentType\":\"REFUSED_DESTINATION\",\"location\":" + area("TN-12-51") + "}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.locationMode").value("AREA"))
+				.andExpect(jsonPath("$.area.code").value("TN-12-51"))
+				.andExpect(jsonPath("$.area.level").value("DELEGATION"))
+				.andExpect(jsonPath("$.governorate.code").value("TN-12"))
+				.andExpect(jsonPath("$.governorate.name").value("أريانة"))
+				.andReturn();
+
+		mvc.perform(get("/api/v1/reports/{id}", idOf(created)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.locationMode").value("AREA"))
+				.andExpect(jsonPath("$.location").doesNotExist())
+				.andExpect(jsonPath("$.area.code").value("TN-12-51"));
+
+		// not a pin on the map…
+		mvc.perform(get("/api/v1/reports").param("bbox", "9.9,36.6,10.6,37.2").param("types", "REFUSED_DESTINATION"))
+				.andExpect(jsonPath("$.features", hasSize(0)));
+		// …but counted in its délégation and its governorate
+		mvc.perform(get("/api/v1/stats/areas").param("level", "DELEGATION").param("types", "REFUSED_DESTINATION"))
+				.andExpect(jsonPath("$.areas[?(@.code == 'TN-12-51')].count").value(hasItem(1)));
+		mvc.perform(get("/api/v1/stats/areas").param("level", "GOVERNORATE").param("types", "REFUSED_DESTINATION")
+						.param("bbox", "10.0,36.7,10.4,37.0").header("Accept-Language", "fr"))
+				.andExpect(jsonPath("$.areas[0].code").value("TN-12"))
+				.andExpect(jsonPath("$.areas[0].name").value("Ariana"))
+				.andExpect(jsonPath("$.areas[0].count").value(1))
+				.andExpect(jsonPath("$.areas[0].centroid.lat").isNumber());
+	}
+
+	@Test
+	void locationModesRejectTheWrongFields() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"location\":{\"mode\":\"AREA\",\"areaCode\":\"TN-11\",\"point\":" + TUNIS_POINT + "}}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.location.area"));
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"location\":{\"mode\":\"AREA\"}}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.location.area"));
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"location\":{\"mode\":\"EXACT\"}}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.location.point"));
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"location\":{\"point\":" + TUNIS_POINT + "}}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors").isArray());
+	}
+
+	@Test
+	void approximatePointsAreSnappedAgainByTheServer() throws Exception {
+		MvcResult created = mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"location\":" + approx("{\"lat\":36.80651,\"lon\":10.18149}") + "}"))
+				.andExpect(status().isCreated())
+				.andReturn();
 		mvc.perform(get("/api/v1/reports/{id}", idOf(created)))
 				.andExpect(jsonPath("$.location.lat").value(36.807))
 				.andExpect(jsonPath("$.location.lon").value(10.181));
@@ -81,7 +186,7 @@ class ReportApiIT {
 	@Test
 	void mapQueriesReturnGeoJsonAndHeatmap() throws Exception {
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"DANGEROUS_DRIVING\",\"location\":" + SFAX_POINT + "}"))
+						.content("{\"incidentType\":\"DANGEROUS_DRIVING\",\"location\":" + approx(SFAX_POINT) + "}"))
 				.andExpect(status().isCreated());
 
 		mvc.perform(get("/api/v1/reports").param("bbox", "10.6,34.6,10.9,34.9"))
@@ -91,7 +196,8 @@ class ReportApiIT {
 				.andExpect(jsonPath("$.features[0].geometry.type").value("Point"))
 				.andExpect(jsonPath("$.features[0].geometry.coordinates[0]").value(10.76))
 				.andExpect(jsonPath("$.features[0].geometry.coordinates[1]").value(34.741))
-				.andExpect(jsonPath("$.features[0].properties.governorate").value("TN-61"));
+				.andExpect(jsonPath("$.features[0].properties.governorate").value("TN-61"))
+				.andExpect(jsonPath("$.features[0].properties.locationMode").value("APPROXIMATE"));
 
 		// type filter excludes everything else (no test files a HARASSMENT report in Sfax)
 		mvc.perform(get("/api/v1/reports").param("bbox", "10.6,34.6,10.9,34.9").param("types", "HARASSMENT"))
@@ -109,26 +215,33 @@ class ReportApiIT {
 	}
 
 	@Test
-	void reportWithoutLocationCanNameGovernorate() throws Exception {
+	void anAreaReportCanNameJustAGovernorateOrNoPlaceAtAll() throws Exception {
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"SMOKING\",\"governorateCode\":\"TN-61\"}"))
+						.content("{\"incidentType\":\"SMOKING\",\"location\":" + area("TN-61") + "}"))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.locationPrecision").value("AREA_ONLY"))
+				.andExpect(jsonPath("$.locationMode").value("AREA"))
 				.andExpect(jsonPath("$.governorate.code").value("TN-61"))
 				.andExpect(jsonPath("$.governorate.name").value("Sfax"));
 
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"SMOKING\",\"governorateCode\":\"TN-99\"}"))
+						.content("{\"incidentType\":\"SMOKING\",\"location\":" + area("TN-99") + "}"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("report.governorate.unknown"));
+				.andExpect(jsonPath("$.code").value("report.area.unknown"));
+
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\"}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.locationMode").doesNotExist())
+				.andExpect(jsonPath("$.area").doesNotExist());
 	}
 
 	@Test
 	void pointOutsideTunisiaIsAcceptedWithoutGovernorate() throws Exception {
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"OTHER\",\"description\":\"at sea\",\"location\":" + SEA_POINT + "}"))
+						.content("{\"incidentType\":\"OTHER\",\"description\":\"at sea\",\"location\":" + approx(SEA_POINT) + "}"))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.governorate").doesNotExist());
+				.andExpect(jsonPath("$.governorate").doesNotExist())
+				.andExpect(jsonPath("$.area").doesNotExist());
 	}
 
 	@Test
@@ -151,7 +264,7 @@ class ReportApiIT {
 				.andExpect(jsonPath("$.code").value("report.occurredAt.future"));
 
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"location\":{\"lat\":999,\"lon\":0}}"))
+						.content("{\"location\":{\"mode\":\"EXACT\",\"point\":{\"lat\":999,\"lon\":0}}}"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.errors").isArray());
 	}
@@ -159,7 +272,7 @@ class ReportApiIT {
 	@Test
 	void plateInArabicScriptAggregatesOntoSameTaxiAsLatin() throws Exception {
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"METER_OFF_OVERCHARGE\",\"plate\":\"777 تونس 8888\",\"location\":" + TUNIS_POINT + "}"))
+						.content("{\"incidentType\":\"METER_OFF_OVERCHARGE\",\"plate\":\"777 تونس 8888\",\"location\":" + approx(TUNIS_POINT) + "}"))
 				.andExpect(status().isCreated());
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
 						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"777 TU 8888\",\"taxiNumber\":\"12\"}"))
@@ -189,13 +302,20 @@ class ReportApiIT {
 
 		// with a Sfax location the number is scoped to TN-61
 		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + SFAX_POINT + "}"))
+						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + approx(SFAX_POINT) + "}"))
 				.andExpect(status().isCreated());
 		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099"))
 				.andExpect(jsonPath("$.matches", hasSize(1)))
 				.andExpect(jsonPath("$.matches[0].governorate.code").value("TN-61"));
 		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099").param("governorate", "TN-11"))
 				.andExpect(jsonPath("$.matches", hasSize(0)));
+
+		// an AREA report scopes the number too, through the governorate of the picked area
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + area("TN-12-51") + "}"))
+				.andExpect(status().isCreated());
+		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099").param("governorate", "TN-12"))
+				.andExpect(jsonPath("$.matches", hasSize(1)));
 
 		mvc.perform(get("/api/v1/taxis/lookup"))
 				.andExpect(status().isBadRequest())

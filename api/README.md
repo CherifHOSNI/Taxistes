@@ -12,21 +12,21 @@ cp target/openapi.yaml ../api/openapi.yaml
 
 (Or download the `openapi` artifact from the CI run.)
 
-## Generate clients
+## Gazetteer files
 
-```bash
-# Angular (web/)
-npx @openapitools/openapi-generator-cli generate -i api/openapi.yaml -g typescript-angular \
-  -o web/src/app/api --additional-properties=providedIn=root,withInterfaces=true
+`gazetteer-bundle.json` (the `GET /api/v1/areas/bundle` payload) and `area-lookup-fixture.json` (2017 points
+placed by the server's `AreaLocator`) are exported by `GazetteerExportIT` into `backend/target/gazetteer/`.
+Copy both here after every gazetteer data release (`infra/gazetteer/`). The apps ship the bundle, so AREA mode
+works offline from the first launch, and their tests replay the fixture: a GPS fix must resolve to the same
+area on the phone and on the server.
 
-# Android (android/) — Retrofit + kotlinx.serialization
-npx @openapitools/openapi-generator-cli generate -i api/openapi.yaml -g kotlin \
-  -o android/api --additional-properties=library=jvm-retrofit2,serializationLibrary=kotlinx_serialization,packageName=tn.taxistes.api
+## Clients
 
-# iOS (ios/) — URLSession, async/await
-npx @openapitools/openapi-generator-cli generate -i api/openapi.yaml -g swift6 \
-  -o ios/TaxistesAPI --additional-properties=projectName=TaxistesAPI,responseAs=AsyncAwait
-```
+| Client | How it uses the contract |
+|---|---|
+| Web (`web/`) | Types only: `npm run api:types` (openapi-typescript → `src/app/api/schema.d.ts`), hand-written services |
+| Android (`android/`) | Retrofit + kotlinx.serialization generated at build time by the `openApiGenerate` Gradle task |
+| iOS (`ios/`) | Hand-written Codable models |
 
 ## Conventions every client must follow
 
@@ -34,4 +34,7 @@ npx @openapitools/openapi-generator-cli generate -i api/openapi.yaml -g swift6 \
 * Generate a random `X-Install-Id` once, keep it in local storage / Keychain / Keystore, send it
   on every request. Never derive it from a hardware identifier.
 * Send `X-Client-Platform` (`IOS`, `ANDROID`, `WEB`).
-* Treat any `application/problem+json` body as the error: show `detail`, branch on `code`.
+* Treat any `application/problem+json` body as the error (schema `Problem`): show `detail`, branch on `code`.
+* Locations: `{"mode":"APPROXIMATE","point":{…}}` (default; snap to 3 decimals before sending),
+  `{"mode":"EXACT","point":{…}}`, or `{"mode":"AREA","areaCode":"…"}` with **no coordinates at all**
+  (the server rejects them). Resolve a GPS fix to an area on the device, never on the server.

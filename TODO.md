@@ -31,8 +31,14 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 
 ## 🟠 Évolutions déjà décidées, pas encore codées
 
-- [ ] **Trois modes de localisation (§9.1–9.8)** : EXACT, APPROXIMATE ou AREA (délégation / municipalité /
-      quartier). Le code utilise encore `shareExactLocation` + `governorateCode`. Migration `V5__gazetteer.sql`.
+- [x] **Trois modes de localisation (§9.1–9.8)** : fait en Phase 4 (backend V5/V5_1/V5_2, web, Android).
+- [ ] **Carte par zone sur le web** (§9.5) : Android ombre les zones avec `/stats/areas`, le web n'affiche que
+      les points et la densité. Le web n'a pas le bundle (2,6 Mo) : prévoir un endpoint GeoJSON simplifié, ou
+      charger le bundle à la demande.
+- [ ] **Gazetteer incomplet** : 338 municipalités sur ~350 et ~310 quartiers seulement (OSM, surtout le Grand
+      Tunis). Compléter dans OSM ou avec data.gov.tn, puis relancer `infra/gazetteer/build.sh`.
+- [x] **Outbox hors ligne Android** (§9.10) : fait (`data/Outbox.kt`, WorkManager, jeton demandé à l'envoi).
+      Reste : l'outbox n'est pas visible dans l'app (pas de liste « en attente d'envoi »).
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
 - [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V6__drivers.sql`, file de modération.
 - [ ] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : la table `report_flag`
@@ -64,7 +70,8 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] **`api/openapi.yaml` est copié à la main** depuis `backend/target/`. Ajouter à la CI une vérification
       qui échoue si les deux fichiers diffèrent. (Côté web, la CI vérifie déjà que `schema.d.ts` correspond
       à `api/openapi.yaml`.)
-- [ ] **Réponses 200 absentes du contrat** : les endpoints qui déclarent seulement leurs erreurs
+- [x] **Réponses 200 absentes du contrat** (réglé en Phase 4 par `ContractCustomizer` : erreurs typées
+      `Problem`, 200 ajoutées, 204/304 sans corps) : les endpoints qui déclarent seulement leurs erreurs
       (`/reports/{id}`, `/auth/refresh`, `/auth/device/login`, `/auth/recover`, `/me/recovery/email/confirm`)
       n'ont pas de réponse 200 typée dans l'OpenAPI, et les réponses d'erreur y sont typées avec le schéma de
       succès. Le web contourne en utilisant `components.schemas` ; les clients natifs générés en souffriront.
@@ -77,6 +84,11 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       renouvellement, mais deux onglets qui renouvellent exactement en même temps peuvent déclencher la
       détection de réutilisation. Le client retombe alors sur une signature de challenge (pas de perte de
       session), au prix d'une requête de plus. Un `BroadcastChannel` ou un verrou Web Locks réglerait ça.
+- [ ] **Champs de réponse tous optionnels dans le contrat** : les records Java ne déclarent pas `required`,
+      donc les modèles Kotlin générés sont tous nullables (`code: String?`). Marquer les champs toujours
+      présents (`@Schema(requiredMode = REQUIRED)` ou un `ContractCustomizer`).
+- [ ] **Android, tests instrumentés hors CI** : ils demandent un émulateur et un backend. Ajouter un job avec
+      émulateur (`reactivecircus/android-emulator-runner`) et le backend en service.
 - [ ] **CI** :
   - passer `actions/checkout`, `actions/setup-java` et `actions/upload-artifact` en v5 (Node 20 déprécié) ;
   - `ubuntu-latest` bascule vers Ubuntu 26.
@@ -101,6 +113,12 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   refuse les écritures en 403.
 - **Locales Angular** : toute nouvelle langue doit être enregistrée dans `web/src/main.ts`
   (`registerLocaleData`), sinon le `DatePipe` lève une erreur et casse le rendu.
+- **Android** : Gradle/AGP ne tournent pas sur le JDK 27, utiliser `openjdk@21` (`JAVA_HOME`). Le client API
+  est régénéré à chaque build depuis `api/openapi.yaml` : un champ `Map<String, Object>` dans un DTO casse le
+  plugin kotlinx.serialization (d'où `ReportFeatureProperties`). Dans un commentaire KDoc, `/*` ouvre un
+  commentaire imbriqué en Kotlin.
+- **Gazetteer** : COD-AB utilise les codes INS, pas l'ISO (INS `TN15` = Nabeul = ISO `TN-21`) ; `build.sql`
+  fait la correspondance. `ST_DistanceSphere` utilise R = 6 371 008,8 m : les apps doivent prendre le même rayon.
 - **Liste des pseudonymes** (`Pseudonyms`) : on peut ajouter des mots, jamais en retirer, sinon les pseudonymes
   déjà attribués ne s'affichent plus.
 
@@ -113,4 +131,5 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] Visibilité du dépôt GitHub (privé aujourd'hui).
 - [ ] Faire relire par un locuteur natif les textes en dialecte tunisien : `messages_ar_TN.properties`, les types
       d'incidents dans `V2__seed_incident_types.sql`, les mots de `Pseudonyms`, et `web/public/i18n/ar-TN.json`
-      (écrit en Phase 3, jamais relu).
+      (écrit en Phase 3, jamais relu), ainsi que
+      `android/app/src/main/res/values-ar/strings.xml` (Phase 4).

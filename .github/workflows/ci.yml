@@ -46,3 +46,20 @@ jobs:
         run: npm test
       - name: Production build
         run: npx ng build
+
+  android:
+    runs-on: ubuntu-latest   # Android SDK preinstalled; instrumentation tests need an emulator and a backend (local only)
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: SDK platform 37
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
+      - name: Unit tests (incl. server/device gazetteer parity) and lint
+        run: ./gradlew --no-configuration-cache testDebugUnitTest lintDebug assembleDebug
