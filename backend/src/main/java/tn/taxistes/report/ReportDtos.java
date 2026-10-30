@@ -48,7 +48,9 @@ public final class ReportDtos {
 	public record ReportCardDto(UUID id, String incidentType, Instant occurredAt, AreaDto governorate,
 			@Schema(description = "The area of the report, coarsened to the municipality when it is a quartier") AreaDto area,
 			@Schema(description = "~100 m grid cell; NULL for AREA reports") LatLon location,
-			LocationMode locationMode, Instant createdAt) {
+			LocationMode locationMode, Instant createdAt,
+			@Schema(description = "LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity "
+					+ "document or other people reporting the same taxi and problem") Reliability reliability) {
 	}
 
 	@Schema(description = "One of the caller's own reports, as submitted (only ever shown to its author).")
@@ -56,7 +58,8 @@ public final class ReportDtos {
 			Instant createdAt, String taxiNumber, String plate, String description, AreaDto governorate,
 			@Schema(description = "The picked area, or the finest area containing the point") AreaDto area,
 			LatLon location, LocationMode locationMode,
-			@Schema(description = "The author can still withdraw it: pending or published, and sent less than 30 days ago") boolean withdrawable) {
+			@Schema(description = "The author can still withdraw it: pending or published, and sent less than 30 days ago") boolean withdrawable,
+			Reliability reliability) {
 	}
 
 	public record OwnReportPage(List<OwnReportDto> items, int page, int size, long totalItems) {

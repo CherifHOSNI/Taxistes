@@ -6,6 +6,7 @@ import { OwnReport } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData } from '../core/reference-data';
+import { ReliabilityBadge } from '../shared/reliability-badge';
 import { AccountApi } from './account-api';
 
 const PAGE_SIZE = 20;
@@ -13,7 +14,7 @@ const PAGE_SIZE = 20;
 /** The signed-in user's own reports, exactly as submitted. Only ever shown to their author. */
 @Component({
   selector: 'app-my-reports',
-  imports: [DatePipe, TranslocoPipe, ErrorMessage],
+  imports: [DatePipe, TranslocoPipe, ErrorMessage, ReliabilityBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
@@ -28,6 +29,7 @@ const PAGE_SIZE = 20;
             <div class="report-main">
               <strong>{{ ref.typeLabel(r.incidentType) }}</strong>
               <span class="chip" [class]="'chip-' + r.status">{{ 'status.' + r.status | transloco }}</span>
+              <app-reliability-badge [level]="r.reliability" />
             </div>
             <div class="muted small">
               {{ r.occurredAt | date: 'medium' : undefined : lang() }}

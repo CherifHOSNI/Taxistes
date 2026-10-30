@@ -36,14 +36,22 @@ struct ReportCardView: View {
     private func content(_ card: ReportCard) -> some View {
         let type = reference.type(card.incidentType)
         HStack(spacing: 10) {
-            SeverityBadge(level: type?.severity ?? 3)
-            Text(l.t("card.severity", type?.severity ?? 3)).font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.severity(type?.severity ?? 3))
+            if type?.isPositive == true {
+                Image(systemName: "hand.thumbsup.fill").foregroundStyle(Theme.good)
+                Text(l.t("card.positive")).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.good)
+            } else {
+                SeverityBadge(level: type?.severity ?? 3)
+                Text(l.t("card.severity", type?.severity ?? 3)).font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.severity(type?.severity ?? 3))
+            }
+            Spacer()
+            ReliabilityBadge(level: card.reliabilityLevel)
         }
         Text(type?.label ?? card.incidentType).font(.title2.bold()).foregroundStyle(Theme.ink)
         if let description = type?.description {
             Text(description).font(.subheadline).foregroundStyle(Theme.secondary)
         }
+        Text(l.t("reliability.hint")).font(.footnote).foregroundStyle(Theme.secondary)
         Card {
             row(l.t("card.when"), card.occurredAt.map(l.dateTime) ?? "—")
             Divider()

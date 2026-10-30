@@ -83,7 +83,9 @@
     },
     "disclaimer": "Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne.",
     "positive": "{{count}} retour(s) positif(s)",
-    "negative": "{{count}} problème(s)"
+    "negative": "{{count}} problème(s)",
+    "reliability": "Fiabilité : {{high}} élevée · {{medium}} moyenne · {{low}} faible",
+    "weightedShare": "{{share}} % positif en pondérant par la fiabilité"
   },
   "report": {
     "title": "Signaler un incident",
@@ -168,7 +170,9 @@
     "where": "Lieu",
     "unknownPlace": "Non précisé",
     "precision": "Précision",
-    "privacy": "Le texte libre, l'identité de la personne qui signale et la position exacte ne sont jamais publiés."
+    "privacy": "Le texte libre, l'identité de la personne qui signale et la position exacte ne sont jamais publiés.",
+    "reliability": "Fiabilité",
+    "positive": "Avis positif"
   },
   "status": {
     "PENDING": "En attente",
@@ -254,7 +258,28 @@
       "withdrawToo": "Retirer aussi tous mes signalements",
       "eraseConfirm": "Supprimer définitivement"
     },
-    "erased": "Votre compte a été supprimé."
+    "erased": "Votre compte a été supprimé.",
+    "reliability": {
+      "title": "Fiabilité de vos signalements",
+      "lead": "Un signalement anonyme isolé a une fiabilité faible. Elle augmente avec ce que vous ajoutez à votre compte, sans jamais être affiché : le public ne voit que le niveau de fiabilité.",
+      "email": "E-mail vérifié (section « Récupération du compte »)",
+      "document": "Pièce d’identité déclarée",
+      "corroboration": "D’autres personnes signalent le même problème sur le même taxi dans les 30 jours"
+    },
+    "identity": {
+      "heading": "Pièce d’identité",
+      "type": "Type",
+      "types": {
+        "CIN": "Carte d’identité (CIN)",
+        "STUDENT_CARD": "Carte étudiant"
+      },
+      "number": "Numéro",
+      "privacy": "Le numéro n’est jamais conservé : le serveur en garde une empreinte chiffrée, qui empêche seulement de déclarer la même pièce sur deux comptes. Il n’est pas vérifié et ne sera plus jamais affiché.",
+      "declare": "Déclarer",
+      "remove": "Retirer la pièce d’identité",
+      "declared": "{{type}} déclarée le {{date}}.",
+      "saved": "Pièce d’identité déclarée."
+    }
   },
   "about": {
     "title": "Confidentialité",
@@ -434,5 +459,11 @@
     "empty": "Pas encore assez de signalements pour établir un classement.",
     "share": "{{share}} % de retours positifs",
     "method": "Classement pondéré par le nombre de signalements : un taxi doit en cumuler plusieurs pour monter."
+  },
+  "reliability": {
+    "LOW": "Fiabilité faible",
+    "MEDIUM": "Fiabilité moyenne",
+    "HIGH": "Fiabilité élevée",
+    "hint": "Plus élevée quand l’auteur a vérifié son e-mail ou déclaré une pièce d’identité, et quand d’autres personnes ont signalé le même problème sur ce taxi."
   }
 }

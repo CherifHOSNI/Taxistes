@@ -51,6 +51,28 @@ struct Card<Content: View>: View {
 }
 
 /// Small coloured disc with the severity digit (mockup 05).
+/// "Low / Medium / High reliability" chip of a report.
+struct ReliabilityBadge: View {
+    @Environment(Localizer.self) private var l
+    let level: Reliability?
+
+    var body: some View {
+        if let level {
+            let color = switch level {
+            case .low: Theme.secondary
+            case .medium: Theme.warning
+            case .high: Theme.success
+            }
+            Text(l.t("reliability.\(level.rawValue)"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(color)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(color.opacity(0.12), in: .capsule)
+                .accessibilityIdentifier("reliability")
+        }
+    }
+}
+
 struct SeverityBadge: View {
     let level: Int
 

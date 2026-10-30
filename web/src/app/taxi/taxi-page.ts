@@ -77,6 +77,11 @@ export class TaxiPage {
     void this.router.navigate([], { queryParams });
   }
 
+  /** Share of praise where reliable reports weigh more, in percent. */
+  protected weightedShare(taxi: TaxiSummary): number {
+    return Math.round((taxi.weightedPositiveShare ?? 0) * 100);
+  }
+
   protected plateOf(plate: string | undefined): string {
     return formatPlate(plate, this.lang());
   }

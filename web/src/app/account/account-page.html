@@ -141,6 +141,60 @@
     </section>
 
     <section class="card">
+      <h2>{{ 'account.reliability.title' | transloco }}</h2>
+      <p class="muted small">{{ 'account.reliability.lead' | transloco }}</p>
+      <ul class="reliability-steps">
+        <li [class.done]="!!session.me()?.recovery?.email">
+          <app-icon [name]="session.me()?.recovery?.email ? 'check' : 'info'" [size]="18" />
+          {{ 'account.reliability.email' | transloco }}
+        </li>
+        <li [class.done]="!!session.me()?.identityDocument">
+          <app-icon [name]="session.me()?.identityDocument ? 'check' : 'info'" [size]="18" />
+          {{ 'account.reliability.document' | transloco }}
+        </li>
+        <li>
+          <app-icon name="user" [size]="18" />
+          {{ 'account.reliability.corroboration' | transloco }}
+        </li>
+      </ul>
+
+      <h3 class="spaced">{{ 'account.identity.heading' | transloco }}</h3>
+      @if (session.me()?.identityDocument; as doc) {
+        <p class="small">
+          {{ 'account.identity.declared' | transloco: {
+            type: ('account.identity.types.' + doc.type | transloco),
+            date: (doc.declaredAt | date: 'mediumDate' : undefined : lang())
+          } }}
+        </p>
+        <button type="button" class="btn btn-small btn-danger" [disabled]="busy()" (click)="removeIdentityDocument()">
+          {{ 'account.identity.remove' | transloco }}
+        </button>
+      } @else {
+        <form (submit)="$event.preventDefault(); declareIdentityDocument()">
+          <div class="two-cols">
+            <div class="field">
+              <label for="doc-type">{{ 'account.identity.type' | transloco }}</label>
+              <select id="doc-type" name="docType" [ngModel]="docType()" (ngModelChange)="docType.set($event)">
+                <option value="CIN">{{ 'account.identity.types.CIN' | transloco }}</option>
+                <option value="STUDENT_CARD">{{ 'account.identity.types.STUDENT_CARD' | transloco }}</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="doc-number">{{ 'account.identity.number' | transloco }}</label>
+              <input id="doc-number" type="text" class="ltr-input" autocomplete="off" spellcheck="false" maxlength="32"
+                [attr.inputmode]="docType() === 'CIN' ? 'numeric' : null" name="docNumber" [ngModel]="docNumber()"
+                (ngModelChange)="docNumber.set($event)" />
+            </div>
+          </div>
+          <p class="hint">{{ 'account.identity.privacy' | transloco }}</p>
+          <button type="submit" class="btn btn-small" [disabled]="busy() || !docNumber().trim()">
+            {{ 'account.identity.declare' | transloco }}
+          </button>
+        </form>
+      }
+    </section>
+
+    <section class="card">
       <h2>{{ 'account.devices.title' | transloco }}</h2>
       <ul class="devices">
         @for (d of devices(); track d.id) {

@@ -41,6 +41,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 	static final String REPORTS_PATH = "/api/v1/reports";
 	static final String AUTH_PREFIX = "/api/v1/auth/";
 	static final String STAFF_AUTH_PREFIX = "/api/v1/admin/auth/";
+	/** Declaring a document answers 409 when it is taken: capped like auth, so it cannot probe numbers in bulk. */
+	static final String IDENTITY_DOCUMENT_PATH = "/api/v1/me/identity-document";
 	private static final Pattern FLAG_PATH = Pattern.compile("/api/v1/reports/[^/]+/flag");
 	static final String INSTALL_HEADER = "X-Install-Id";
 	private static final Duration WINDOW = Duration.ofHours(1);
@@ -64,7 +66,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 		}
 		String path = request.getRequestURI();
 		return !(REPORTS_PATH.equals(path) || path.startsWith(AUTH_PREFIX) || path.startsWith(STAFF_AUTH_PREFIX)
-				|| FLAG_PATH.matcher(path).matches());
+				|| IDENTITY_DOCUMENT_PATH.equals(path) || FLAG_PATH.matcher(path).matches());
 	}
 
 	@Override
@@ -82,6 +84,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
 		else if (path.startsWith(STAFF_AUTH_PREFIX)) {
 			// on top of the per-account lockout: slows down guessing across many addresses
 			allowed = bucket("staff-auth-ip:" + ip, props.auth().maxPerHourPerIp()).tryConsume(1);
+			messageKey = "ratelimit.auth.exceeded";
+		}
+		else if (IDENTITY_DOCUMENT_PATH.equals(path)) {
+			allowed = bucket("identity-ip:" + ip, props.auth().maxPerHourPerIp()).tryConsume(1);
 			messageKey = "ratelimit.auth.exceeded";
 		}
 		else if (FLAG_PATH.matcher(path).matches()) {

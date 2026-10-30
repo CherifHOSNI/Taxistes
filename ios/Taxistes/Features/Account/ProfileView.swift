@@ -158,6 +158,22 @@ struct ProfileView: View {
             Text(l.t("account.recovery.lead"))
         }
         Section {
+            Label(l.t("account.reliability.email"), systemImage: session.me?.recovery.email == nil ? "circle" : "checkmark.circle.fill")
+                .foregroundStyle(session.me?.recovery.email == nil ? Theme.secondary : Theme.success)
+            NavigationLink { IdentityDocumentView() } label: {
+                Label(l.t("account.reliability.document"),
+                      systemImage: session.me?.identityDocument == nil ? "circle" : "checkmark.circle.fill")
+                    .foregroundStyle(session.me?.identityDocument == nil ? Theme.ink : Theme.success)
+            }
+            .accessibilityIdentifier("account.identityDocument")
+            Label(l.t("account.reliability.corroboration"), systemImage: "person.2")
+                .foregroundStyle(Theme.secondary)
+        } header: {
+            Text(l.t("account.reliability.title"))
+        } footer: {
+            Text(l.t("account.reliability.lead"))
+        }
+        Section {
             NavigationLink { DevicesView() } label: { Label(l.t("account.devices.title"), systemImage: "iphone") }
         } footer: {
             Text(session.usesSecureEnclave ? l.t("account.key.secureEnclave") : l.t("account.key.software"))

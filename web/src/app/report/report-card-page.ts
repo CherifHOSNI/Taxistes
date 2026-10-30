@@ -9,7 +9,8 @@ import { Session } from '../account/session';
 import { API, FlagReason, PublicApi, ReportCard } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
-import { ReferenceData, severityColor } from '../core/reference-data';
+import { ReferenceData, typeColor } from '../core/reference-data';
+import { ReliabilityBadge } from '../shared/reliability-badge';
 import { Turnstile } from '../shared/turnstile';
 
 const FLAG_REASONS: FlagReason[] = ['FALSE_INFORMATION', 'PERSONAL_DATA', 'OFFENSIVE', 'SPAM', 'OTHER'];
@@ -18,7 +19,7 @@ const COMMENT_MAX = 500;
 /** Anonymised public card: type, date, area (never a quartier), coarse position. Never free text or reporter. */
 @Component({
   selector: 'app-report-card-page',
-  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Turnstile],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, ReliabilityBadge, Turnstile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page page-narrow">
@@ -27,8 +28,13 @@ const COMMENT_MAX = 500;
         @let r = report.value()!;
         <article class="card">
           <p class="row">
-            <span class="dot" [style.background]="severityColor(ref.type(r.incidentType)?.severity)"></span>
-            <span class="muted small">{{ 'card.severity' | transloco: { level: ref.type(r.incidentType)?.severity ?? '?' } }}</span>
+            <span class="dot" [style.background]="typeColor(ref.type(r.incidentType))"></span>
+            @if (ref.type(r.incidentType)?.polarity === 'POSITIVE') {
+              <span class="muted small">{{ 'card.positive' | transloco }}</span>
+            } @else {
+              <span class="muted small">{{ 'card.severity' | transloco: { level: ref.type(r.incidentType)?.severity ?? '?' } }}</span>
+            }
+            <app-reliability-badge [level]="r.reliability" />
           </p>
           <h1>{{ ref.typeLabel(r.incidentType) }}</h1>
           @if (ref.type(r.incidentType)?.description) {
@@ -44,6 +50,8 @@ const COMMENT_MAX = 500;
             </dd>
             <dt>{{ 'card.precision' | transloco }}</dt>
             <dd>{{ 'locationMode.' + r.locationMode | transloco }}</dd>
+            <dt>{{ 'card.reliability' | transloco }}</dt>
+            <dd>{{ 'reliability.' + r.reliability | transloco }} · <span class="muted small">{{ 'reliability.hint' | transloco }}</span></dd>
           </dl>
           <p class="alert small">{{ 'card.privacy' | transloco }}</p>
         </article>
@@ -135,7 +143,7 @@ export class ReportCardPage {
   readonly id = input.required<string>();
   protected readonly ref = inject(ReferenceData);
   protected readonly lang = inject(LanguageService).current;
-  protected readonly severityColor = severityColor;
+  protected readonly typeColor = typeColor;
 
   protected readonly report = httpResource<ReportCard>(() => ({
     url: `${API}/reports/${encodeURIComponent(this.id())}`,

@@ -555,6 +555,22 @@ html[dir='rtl'] .ltr-input {
   color: var(--danger);
 }
 
+/* Reliability of a report (view report_reliability): grey, amber, green */
+.reliability-LOW {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.reliability-MEDIUM {
+  background: color-mix(in srgb, var(--warning) 15%, white);
+  color: color-mix(in srgb, var(--warning) 80%, black);
+}
+
+.reliability-HIGH {
+  background: color-mix(in srgb, var(--success) 15%, white);
+  color: color-mix(in srgb, var(--success) 80%, black);
+}
+
 .chip-WITHDRAWN {
   color: var(--muted);
 }

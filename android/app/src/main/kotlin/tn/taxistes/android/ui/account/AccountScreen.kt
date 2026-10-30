@@ -1,5 +1,10 @@
 package tn.taxistes.android.ui.account
 
+import tn.taxistes.api.models.MeResponse
+import tn.taxistes.api.models.IdentityDocumentRequest
+import tn.taxistes.android.ui.common.ReliabilityChip
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import tn.taxistes.android.ui.theme.taxiButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -98,6 +103,7 @@ private fun SignedIn(s: Session.State.SignedIn, ui: AccountUi, lang: String, vm:
         Text(stringResource(R.string.account_signed_in_as), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(s.me?.pseudonym ?: "…", style = MaterialTheme.typography.titleLarge)
     }
+    ReliabilitySection(s.me, ui, lang, vm)
     SectionCard {
         Text(stringResource(R.string.account_my_reports), style = MaterialTheme.typography.titleMedium)
         if (ui.reports.isEmpty()) Text(stringResource(R.string.account_no_reports), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -153,11 +159,85 @@ private fun SignedIn(s: Session.State.SignedIn, ui: AccountUi, lang: String, vm:
     }
 }
 
+/**
+ * What makes the user's reports more credible: a verified e-mail and a declared identity document. Neither is
+ * ever shown to others; the public only sees each report's reliability level.
+ */
+@Composable
+private fun ReliabilitySection(me: MeResponse?, ui: AccountUi, lang: String, vm: AccountViewModel) {
+    var email by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var docType by remember { mutableStateOf(IdentityDocumentRequest.Type.CIN) }
+    var docNumber by remember { mutableStateOf("") }
+    SectionCard {
+        Text(stringResource(R.string.account_reliability_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.account_reliability_lead), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Text(stringResource(R.string.account_email_heading), style = MaterialTheme.typography.titleSmall)
+        val masked = me?.recovery?.email
+        when {
+            masked != null -> {
+                Text(stringResource(R.string.account_email_set, masked), color = Tokens.Success)
+                TextButton(onClick = vm::removeEmail, enabled = !ui.busy) { Text(stringResource(R.string.account_email_remove)) }
+            }
+            me?.recovery?.emailRecoveryAvailable == false ->
+                Text(stringResource(R.string.account_email_unavailable), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ui.emailPending != null -> {
+                Text(stringResource(R.string.account_email_sent, ui.emailPending), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(code, { code = it.filter(Char::isLetterOrDigit).take(16) }, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.account_email_code)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(colors = taxiButton(), onClick = { vm.confirmEmail(code); code = "" }, enabled = !ui.busy && code.isNotBlank()) {
+                        Text(stringResource(R.string.account_email_confirm))
+                    }
+                    TextButton(onClick = vm::cancelEmail) { Text(stringResource(R.string.common_cancel)) }
+                }
+            }
+            else -> {
+                OutlinedTextField(email, { email = it.take(254) }, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.account_email)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+                OutlinedButton(onClick = { vm.startEmail(email) }, enabled = !ui.busy && email.contains('@')) {
+                    Text(stringResource(R.string.account_email_add))
+                }
+            }
+        }
+
+        Text(stringResource(R.string.account_identity_heading), style = MaterialTheme.typography.titleSmall)
+        val doc = me?.identityDocument
+        if (doc != null) {
+            Text(stringResource(R.string.account_identity_declared, stringResource(documentLabel(doc.type?.value)),
+                formatDate(doc.declaredAt, lang)), color = Tokens.Success)
+            TextButton(onClick = vm::removeIdentityDocument, enabled = !ui.busy) { Text(stringResource(R.string.account_identity_remove)) }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                IdentityDocumentRequest.Type.entries.filter { it.name != "unknown_default_open_api" }.forEach { t ->
+                    FilterChip(selected = docType == t, onClick = { docType = t }, label = { Text(stringResource(documentLabel(t.value))) })
+                }
+            }
+            OutlinedTextField(docNumber, { docNumber = it.take(32) }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.account_identity_number)) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = if (docType == IdentityDocumentRequest.Type.CIN) KeyboardType.Number else KeyboardType.Ascii))
+            Text(stringResource(R.string.account_identity_privacy), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = { vm.declareIdentityDocument(docType, docNumber); docNumber = "" },
+                enabled = !ui.busy && docNumber.isNotBlank()) { Text(stringResource(R.string.account_identity_declare)) }
+        }
+        ui.error?.let { ErrorCard(it) }
+    }
+}
+
+private fun documentLabel(type: String?) = if (type == "STUDENT_CARD") R.string.account_identity_STUDENT_CARD else R.string.account_identity_CIN
+
 @Composable
 private fun OwnReportRow(r: OwnReportDto, typeLabel: String?, lang: String, onWithdraw: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(typeLabel ?: r.incidentType.orEmpty(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            ReliabilityChip(r.reliability?.value)
             AssistChip({}, { Text(stringResource(statusLabel(r.status?.value))) })
         }
         Text(listOfNotNull(formatDateTime(r.occurredAt, lang), r.area?.name, r.plate, r.taxiNumber?.let { "N° $it" }).joinToString(" · "),

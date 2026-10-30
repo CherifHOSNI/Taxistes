@@ -111,6 +111,12 @@ nonisolated struct ReportCreated: Codable, Sendable {
     var createdAt: Date
 }
 
+/// How much a report can be trusted (server view `report_reliability`). Kept as text so a new level never
+/// breaks decoding; `level` maps it.
+nonisolated enum Reliability: String, Sendable {
+    case low = "LOW", medium = "MEDIUM", high = "HIGH"
+}
+
 nonisolated struct ReportCard: Codable, Sendable {
     var id: UUID
     var incidentType: String
@@ -120,6 +126,8 @@ nonisolated struct ReportCard: Codable, Sendable {
     var location: LatLon?
     var locationMode: LocationMode?
     var createdAt: Date?
+    var reliability: String?
+    var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
 }
 
 nonisolated struct OwnReport: Codable, Sendable, Identifiable {
@@ -137,6 +145,8 @@ nonisolated struct OwnReport: Codable, Sendable, Identifiable {
     var locationMode: LocationMode?
     /// The author can still take it back: pending or published, and sent less than 30 days ago.
     var withdrawable: Bool?
+    var reliability: String?
+    var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
 }
 
 nonisolated struct OwnReportPage: Codable, Sendable {
@@ -185,9 +195,19 @@ nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
     var totalReports: Int
     var positiveReports: Int?
     var negativeReports: Int?
+    /// Published reports per reliability level.
+    var reliability: ReliabilityCounts?
+    /// Share of praise (0…1) where a report weighs 1, 2 or 3 by its reliability.
+    var weightedPositiveShare: Double?
     var byIncidentType: [String: Int]
     var firstReportedAt: Date?
     var lastReportedAt: Date?
+}
+
+nonisolated struct ReliabilityCounts: Codable, Hashable, Sendable {
+    var low: Int
+    var medium: Int
+    var high: Int
 }
 
 nonisolated struct TaxiLookup: Codable, Sendable {
@@ -300,6 +320,19 @@ nonisolated struct Me: Codable, Sendable {
     var locale: String?
     var createdAt: Date
     var recovery: Recovery
+    /// Declared to make my reports more credible; the number itself is never sent back.
+    var identityDocument: IdentityDocument?
+}
+
+nonisolated struct IdentityDocument: Codable, Sendable {
+    /// CIN or STUDENT_CARD
+    var type: String
+    var declaredAt: Date?
+}
+
+nonisolated struct IdentityDocumentRequest: Codable, Sendable {
+    var type: String
+    var number: String
 }
 
 nonisolated struct UpdateMeRequest: Codable, Sendable {

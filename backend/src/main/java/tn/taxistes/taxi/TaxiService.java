@@ -8,10 +8,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.ToLongFunction;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -114,7 +115,7 @@ public class TaxiService {
 		return new Ranking(summaries(best, lang), summaries(worst, lang));
 	}
 
-	private record RankedIds(List<UUID> best, List<UUID> worst, Instant computedAt) {
+	record RankedIds(List<UUID> best, List<UUID> worst, Instant computedAt) {
 	}
 
 	private RankedIds rankedIds() {
@@ -122,6 +123,17 @@ public class TaxiService {
 		if (cached != null && cached.computedAt().plus(rankingCache).isAfter(Instant.now())) {
 			return cached;
 		}
+		return refreshRanking();
+	}
+
+	/**
+	 * Recomputes the order in the background (a few seconds over every report), shortly before the cached one
+	 * expires, so visitors are not the ones waiting for it.
+	 */
+	@Scheduled(initialDelayString = "${taxistes.taxis.ranking-refresh-initial-delay:15s}",
+			fixedDelayString = "${taxistes.taxis.ranking-refresh:4m}")
+	@Transactional(readOnly = true)
+	public RankedIds refreshRanking() {
 		List<TaxiStatsRepository.Score> scores = stats.visibleScores();
 		RankedIds fresh = new RankedIds(top(scores, s -> s.positive()), top(scores, s -> s.total() - s.positive()),
 				Instant.now());
@@ -130,10 +142,10 @@ public class TaxiService {
 	}
 
 	private static List<UUID> top(List<TaxiStatsRepository.Score> scores,
-			ToLongFunction<TaxiStatsRepository.Score> wanted) {
+			ToDoubleFunction<TaxiStatsRepository.Score> wanted) {
 		return scores.stream()
-				.filter(s -> wanted.applyAsLong(s) > 0)
-				.sorted(Comparator.comparingDouble((TaxiStatsRepository.Score s) -> -wilsonLowerBound(wanted.applyAsLong(s), s.total()))
+				.filter(s -> wanted.applyAsDouble(s) > 0)
+				.sorted(Comparator.comparingDouble((TaxiStatsRepository.Score s) -> -wilsonLowerBound(wanted.applyAsDouble(s), s.total()))
 						.thenComparing(s -> -s.total())
 						.thenComparing(TaxiStatsRepository.Score::taxiId))
 				.limit(MAX_RANKING)
@@ -141,10 +153,13 @@ public class TaxiService {
 				.toList();
 	}
 
-	/** Lower bound of the 95 % Wilson score interval for {@code k} successes out of {@code n}. */
-	static double wilsonLowerBound(long k, long n) {
+	/**
+	 * Lower bound of the 95 % Wilson score interval for {@code k} successes out of {@code n}. Both are weighted by
+	 * reliability, so a reliable report counts as up to three.
+	 */
+	static double wilsonLowerBound(double k, double n) {
 		double z = 1.96;
-		double p = (double) k / n;
+		double p = k / n;
 		return (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4.0 * n * n))) / (1 + z * z / n);
 	}
 
@@ -159,6 +174,7 @@ public class TaxiService {
 	private Optional<TaxiSummaryDto> summary(Taxi taxi, String lang) {
 		return stats.statsFor(taxi.getId()).map(s -> new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(),
 				taxi.getTaxiNumber(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.positive(),
-				s.total() - s.positive(), s.byIncidentType(), s.firstReportedAt(), s.lastReportedAt()));
+				s.total() - s.positive(), new TaxiSummaryDto.ReliabilityCounts(s.low(), s.medium(), s.high()),
+				s.weightedPositiveShare(), s.byIncidentType(), s.firstReportedAt(), s.lastReportedAt()));
 	}
 }

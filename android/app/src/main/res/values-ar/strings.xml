@@ -180,4 +180,30 @@
     <string name="taxi_positive">%1$d رأي باهي</string>
     <string name="taxi_negative">%1$d مشكلة</string>
     <string name="account_withdraw_closed">تبعث عندو أكثر من 30 يوم: ما عادش تنجم تنحّيه.</string>
+    <!-- Reliability of reports -->
+    <string name="reliability_LOW">مصداقية ضعيفة</string>
+    <string name="reliability_MEDIUM">مصداقية متوسطة</string>
+    <string name="reliability_HIGH">مصداقية عالية</string>
+    <string name="reliability_hint">تطلع كي صاحب البلاغ ثبّت الإيميل متاعو ولا صرّح بوثيقة هوية، وكي ناس أخرين بلّغو على نفس المشكلة في التاكسي هذا.</string>
+    <string name="taxi_reliability">المصداقية: %1$d عالية · %2$d متوسطة · %3$d ضعيفة</string>
+    <string name="taxi_weighted_share">%1$d%% آراء باهية حسب المصداقية</string>
+    <string name="account_reliability_title">مصداقية البلاغات متاعك</string>
+    <string name="account_reliability_lead">البلاغ بلا اسم ووحدو مصداقيتو ضعيفة. الإيميل المثبّت ووثيقة الهوية يطلّعوها؛ الناس يشوفو كان المستوى.</string>
+    <string name="account_email_heading">إيميل مثبّت</string>
+    <string name="account_email">الإيميل</string>
+    <string name="account_email_add">ابعث كود</string>
+    <string name="account_email_sent">بعثنا كود لـ %1$s.</string>
+    <string name="account_email_code">الكود اللي جاك</string>
+    <string name="account_email_confirm">ثبّت</string>
+    <string name="account_email_set">مثبّت: %1$s</string>
+    <string name="account_email_remove">نحّي الإيميل</string>
+    <string name="account_email_unavailable">الإيميل مازال موش متوفّر في السيرفر هذا.</string>
+    <string name="account_identity_heading">وثيقة الهوية</string>
+    <string name="account_identity_CIN">بطاقة التعريف</string>
+    <string name="account_identity_STUDENT_CARD">بطاقة الطالب</string>
+    <string name="account_identity_number">النومرو</string>
+    <string name="account_identity_privacy">النومرو ما يتسجّلش: كان بصمة مشفّرة، باش نفس الوثيقة ما تخدمش في زوز حسابات. ما يتثبّتش منها وما عادش تتورّى.</string>
+    <string name="account_identity_declare">صرّح</string>
+    <string name="account_identity_remove">نحّي وثيقة الهوية</string>
+    <string name="account_identity_declared">%1$s مصرّح بيها نهار %2$s</string>
 </resources>

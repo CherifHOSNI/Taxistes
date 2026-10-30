@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tn.taxistes.account.AccountDtos.DeviceDto;
 import tn.taxistes.account.AccountDtos.DeviceList;
+import tn.taxistes.account.AccountDtos.IdentityDocumentRequest;
 import tn.taxistes.account.AccountDtos.MeResponse;
 import tn.taxistes.account.AccountDtos.RecoveryCodeResponse;
 import tn.taxistes.account.AccountDtos.RecoveryStatus;
@@ -31,11 +32,12 @@ public class AccountService {
 	private final EmailCipher emailCipher;
 	private final RecoveryMailer mailer;
 	private final ReportService reports;
+	private final IdentityDocuments identityDocuments;
 	private final TaxistesProperties props;
 
 	AccountService(AppUserRepository users, DeviceCredentialRepository devices, RefreshTokenRepository refreshTokens,
 			UserRecoveryRepository recoveries, AuthService auth, EmailCipher emailCipher, RecoveryMailer mailer,
-			ReportService reports, TaxistesProperties props) {
+			ReportService reports, IdentityDocuments identityDocuments, TaxistesProperties props) {
 		this.users = users;
 		this.devices = devices;
 		this.refreshTokens = refreshTokens;
@@ -44,6 +46,7 @@ public class AccountService {
 		this.emailCipher = emailCipher;
 		this.mailer = mailer;
 		this.reports = reports;
+		this.identityDocuments = identityDocuments;
 		this.props = props;
 	}
 
@@ -56,7 +59,21 @@ public class AccountService {
 				: null;
 		return new MeResponse(user.getId(), Pseudonyms.render(user.getPseudonym(), SupportedLocales.contentLocale(locale)),
 				user.getLocale(), user.getCreatedAt(),
-				new RecoveryStatus(recovery != null, maskedEmail, mailer.available()));
+				new RecoveryStatus(recovery != null, maskedEmail, mailer.available()),
+				identityDocuments.find(userId).orElse(null));
+	}
+
+	/** Declares (or replaces) the identity document that makes this account's reports more credible. */
+	@Transactional
+	public MeResponse declareIdentityDocument(UUID userId, IdentityDocumentRequest req, Locale locale) {
+		user(userId);
+		identityDocuments.declare(userId, req.type(), req.number());
+		return me(userId, locale);
+	}
+
+	@Transactional
+	public void removeIdentityDocument(UUID userId) {
+		identityDocuments.remove(userId);
 	}
 
 	@Transactional

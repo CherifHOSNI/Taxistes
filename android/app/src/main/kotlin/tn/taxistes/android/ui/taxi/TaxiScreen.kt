@@ -178,6 +178,9 @@ fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String) {
             Text(stringResource(R.string.taxi_positive, taxi.positiveReports ?: 0), color = Tokens.Good, style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.taxi_negative, taxi.negativeReports ?: 0), color = Tokens.Danger, style = MaterialTheme.typography.titleSmall)
         }
+        Text(stringResource(R.string.taxi_reliability, taxi.reliability?.high ?: 0, taxi.reliability?.medium ?: 0, taxi.reliability?.low ?: 0)
+                + " · " + stringResource(R.string.taxi_weighted_share, Math.round((taxi.weightedPositiveShare ?: 0.0) * 100).toInt()),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         taxi.byIncidentType.orEmpty().forEach { (code, count) ->
             val type = types.firstOrNull { it.code == code }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

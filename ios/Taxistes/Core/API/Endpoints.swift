@@ -157,4 +157,14 @@ extension APIClient {
     func removeRecoveryEmail() async throws {
         try await sendWithoutResult(APIRequest(method: "DELETE", path: "api/v1/me/recovery/email", auth: .required))
     }
+
+    /// Only a keyed hash of the number is stored by the server; it never comes back.
+    func declareIdentityDocument(type: String, number: String) async throws -> Me {
+        try await send(APIRequest(method: "POST", path: "api/v1/me/identity-document",
+            body: json(IdentityDocumentRequest(type: type, number: number)), auth: .required))
+    }
+
+    func removeIdentityDocument() async throws {
+        try await sendWithoutResult(APIRequest(method: "DELETE", path: "api/v1/me/identity-document", auth: .required))
+    }
 }

@@ -70,6 +70,16 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - pas de jeton de rafraîchissement staff (2 h, puis reconnexion) : à revoir si c'est gênant à l'usage ;
   - le premier admin se crée avec `TAXISTES_BOOTSTRAP_ADMIN_EMAIL` ; son lien d'activation apparaît une fois dans les logs.
 
+- [x] **Fiabilité des signalements** (2026-10-30) : niveau LOW / MEDIUM / HIGH (vue `report_reliability`, V9) à
+      partir d'un e-mail vérifié, d'une pièce d'identité déclarée (CIN ou carte étudiant, numéro haché seulement) et du
+      recoupement (même taxi, même type, 30 jours). Badge sur la fiche, pondération 1/2/3 de la fiche taxi et du
+      classement. Web, Android (avec ajout de l'e-mail vérifié, absent jusqu'ici) et iOS. Reste :
+  - **téléphone vérifié par SMS** (phase suivante) : fournisseur SMS à choisir, stocker seulement un hash ;
+  - la pièce d'identité est **déclarée, pas vérifiée** : n'importe quel numéro à 8 chiffres passe ;
+  - recalcul à la lecture : la vue coûte ~2 s sur 100 000 signalements pour le classement (fait en tâche de fond),
+    quelques ms pour une fiche. Matérialiser si le volume grossit ;
+  - le profil iOS connecté (section fiabilité) n'a pas été vu sur simulateur, seulement compilé et testé en unitaire.
+
 ## 🟡 Dette technique et robustesse
 
 - [ ] **Carte avec beaucoup de données** : `GET /reports` renvoie au plus 500 points (les plus récents). Avec le jeu

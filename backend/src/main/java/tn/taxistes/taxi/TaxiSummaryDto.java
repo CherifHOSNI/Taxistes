@@ -16,7 +16,13 @@ public record TaxiSummaryDto(
 		long totalReports,
 		@Schema(description = "Reports praising the taxi (positive types)") long positiveReports,
 		@Schema(description = "Reports of a problem (negative types)") long negativeReports,
+		@Schema(description = "Published reports per reliability level") ReliabilityCounts reliability,
+		@Schema(description = "Share of positive reports (0 to 1) where a report weighs 1, 2 or 3 by its reliability")
+		double weightedPositiveShare,
 		@Schema(description = "Report count per incident type code") Map<String, Long> byIncidentType,
 		Instant firstReportedAt,
 		Instant lastReportedAt) {
+
+	public record ReliabilityCounts(long low, long medium, long high) {
+	}
 }

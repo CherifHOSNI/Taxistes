@@ -100,6 +100,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/identity-document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Declare an identity document (CIN or student card) to make my reports more credible
+         * @description Only a keyed hash of the number is stored: it is never shown again and is not verified. One document can back one account only. Replaces any previous document.
+         */
+        post: operations["declareIdentityDocument"];
+        /** Forget my identity document */
+        delete: operations["removeIdentityDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -837,6 +858,13 @@ export interface components {
             email: string;
             code: string;
         };
+        /** @description An identity document declared to make my reports more credible. Only a hash of the number is kept; it is not verified. */
+        IdentityDocumentStatus: {
+            /** @enum {string} */
+            type?: "CIN" | "STUDENT_CARD";
+            /** Format: date-time */
+            declaredAt?: string;
+        };
         MeResponse: {
             /** Format: uuid */
             id?: string;
@@ -845,6 +873,8 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             recovery?: components["schemas"]["RecoveryStatus"];
+            /** @description The declared identity document, if any (never its number) */
+            identityDocument?: components["schemas"]["IdentityDocumentStatus"];
         };
         RecoveryStatus: {
             recoveryCode?: boolean;
@@ -854,6 +884,12 @@ export interface components {
         };
         RecoveryCodeResponse: {
             recoveryCode?: string;
+        };
+        IdentityDocumentRequest: {
+            /** @enum {string} */
+            type: "CIN" | "STUDENT_CARD";
+            /** @description CIN: 8 digits. Student card: 4 to 20 letters or digits */
+            number: string;
         };
         RefreshRequest: {
             refreshToken: string;
@@ -1063,6 +1099,14 @@ export interface components {
             best?: components["schemas"]["TaxiSummaryDto"][];
             worst?: components["schemas"]["TaxiSummaryDto"][];
         };
+        ReliabilityCounts: {
+            /** Format: int64 */
+            low?: number;
+            /** Format: int64 */
+            medium?: number;
+            /** Format: int64 */
+            high?: number;
+        };
         /** @description Published-report summary for one taxi. Never contains driver or reporter data. */
         TaxiSummaryDto: {
             /** Format: uuid */
@@ -1084,6 +1128,13 @@ export interface components {
              * @description Reports of a problem (negative types)
              */
             negativeReports?: number;
+            /** @description Published reports per reliability level */
+            reliability?: components["schemas"]["ReliabilityCounts"];
+            /**
+             * Format: double
+             * @description Share of positive reports (0 to 1) where a report weighs 1, 2 or 3 by its reliability
+             */
+            weightedPositiveShare?: number;
             /** @description Report count per incident type code */
             byIncidentType?: {
                 [key: string]: number;
@@ -1152,6 +1203,11 @@ export interface components {
             locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
             /** Format: date-time */
             createdAt?: string;
+            /**
+             * @description LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity document or other people reporting the same taxi and problem
+             * @enum {string}
+             */
+            reliability?: "LOW" | "MEDIUM" | "HIGH";
         };
         HeatmapCell: {
             /** Format: double */
@@ -1188,6 +1244,8 @@ export interface components {
             locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
             /** @description The author can still withdraw it: pending or published, and sent less than 30 days ago */
             withdrawable?: boolean;
+            /** @enum {string} */
+            reliability?: "LOW" | "MEDIUM" | "HIGH";
         };
         OwnReportPage: {
             items?: components["schemas"]["OwnReportDto"][];
@@ -1593,6 +1651,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecoveryCodeResponse"];
                 };
+            };
+        };
+    };
+    declareIdentityDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Malformed number */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Document already declared by another account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    removeIdentityDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

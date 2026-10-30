@@ -274,6 +274,7 @@ private struct OwnReportRow: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title(type)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                 Spacer()
+                ReliabilityBadge(level: report.reliabilityLevel)
                 StatusPill(status: report.status)
             }
             Text(subtitle).font(.caption).foregroundStyle(Theme.secondary)
@@ -344,6 +345,71 @@ struct DevicesView: View {
             error = nil
         } catch {
             self.error = error
+        }
+    }
+}
+
+/// Declares a CIN or student card to make the user's reports more credible. The number is sent once and never
+/// shown again: the server keeps only a keyed hash, which stops one document from backing several accounts.
+struct IdentityDocumentView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Localizer.self) private var l
+    @Environment(Session.self) private var session
+
+    @State private var type = "CIN"
+    @State private var number = ""
+    @State private var busy = false
+    @State private var error: Error?
+
+    var body: some View {
+        Form {
+            if let document = session.me?.identityDocument {
+                Section {
+                    Text(l.t("account.identity.declared", l.t("account.identity.types.\(document.type)"),
+                             document.declaredAt.map(l.day) ?? "—"))
+                        .foregroundStyle(Theme.success)
+                    Button(l.t("account.identity.remove"), role: .destructive) {
+                        run {
+                            try await app.api.removeIdentityDocument()
+                            try await session.loadMe()
+                        }
+                    }
+                }
+            } else {
+                Section {
+                    Picker(l.t("account.identity.type"), selection: $type) {
+                        Text(l.t("account.identity.types.CIN")).tag("CIN")
+                        Text(l.t("account.identity.types.STUDENT_CARD")).tag("STUDENT_CARD")
+                    }
+                    TextField(l.t("account.identity.number"), text: $number)
+                        .keyboardType(type == "CIN" ? .numberPad : .asciiCapable)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("identity.number")
+                    Button(l.t("account.identity.declare")) {
+                        run {
+                            session.update(try await app.api.declareIdentityDocument(
+                                type: type, number: number.trimmingCharacters(in: .whitespaces)))
+                            number = "" // never kept on screen once sent
+                        }
+                    }
+                    .disabled(number.trimmingCharacters(in: .whitespaces).isEmpty)
+                } footer: {
+                    Text(l.t("account.identity.privacy"))
+                }
+            }
+            if let error { Section { Text(l.message(for: error)).foregroundStyle(Theme.error) } }
+        }
+        .navigationTitle(l.t("account.identity.heading"))
+        .disabled(busy)
+    }
+
+    private func run(_ action: @escaping () async throws -> Void) {
+        Task {
+            busy = true
+            error = nil
+            defer { busy = false }
+            do { try await action() } catch { self.error = error }
         }
     }
 }

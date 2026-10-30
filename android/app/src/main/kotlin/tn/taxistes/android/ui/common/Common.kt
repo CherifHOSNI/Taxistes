@@ -1,5 +1,6 @@
 package tn.taxistes.android.ui.common
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import tn.taxistes.android.ui.theme.Tokens
 import tn.taxistes.android.data.isPositive
 import tn.taxistes.api.models.IncidentTypeDto
@@ -101,3 +102,16 @@ fun formatDate(value: OffsetDateTime?, language: String): String =
 
 /** Blue for praise, the severity scale for problems. */
 fun typeColor(type: IncidentTypeDto?): Color = if (type?.isPositive == true) Tokens.Good else Tokens.severity(type?.severity)
+
+/** "Low / Medium / High reliability" of a report (`LOW`, `MEDIUM`, `HIGH` from the API). */
+@Composable
+fun ReliabilityChip(level: String?) {
+    val (label, color) = when (level) {
+        "HIGH" -> R.string.reliability_HIGH to Tokens.Success
+        "MEDIUM" -> R.string.reliability_MEDIUM to Tokens.Warning
+        "LOW" -> R.string.reliability_LOW to Tokens.Muted
+        else -> return
+    }
+    Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = color,
+        modifier = Modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp))
+}

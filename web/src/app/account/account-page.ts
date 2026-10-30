@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
-import { Device } from '../api/api';
+import { Device, IdentityDocumentType } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { Icon } from '../shared/icon';
@@ -29,6 +29,8 @@ export class AccountPage {
   protected readonly lang = inject(LanguageService).current;
 
   protected readonly busy = signal(false);
+  protected readonly docType = signal<IdentityDocumentType>('CIN');
+  protected readonly docNumber = signal('');
   protected readonly error = signal<unknown>(null);
   protected readonly notice = signal<string | null>(null);
   /** A recovery code to show once (after sign-up, recovery or regeneration). */
@@ -134,6 +136,21 @@ export class AccountPage {
   protected async removeEmail(): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.removeRecoveryEmail());
+      await this.session.loadMe();
+    });
+  }
+
+  protected async declareIdentityDocument(): Promise<void> {
+    await this.run(async () => {
+      this.session.me.set(await firstValueFrom(this.api.declareIdentityDocument(this.docType(), this.docNumber().trim())));
+      this.docNumber.set(''); // never kept in the page once sent
+      this.notice.set('account.identity.saved');
+    });
+  }
+
+  protected async removeIdentityDocument(): Promise<void> {
+    await this.run(async () => {
+      await firstValueFrom(this.api.removeIdentityDocument());
       await this.session.loadMe();
     });
   }

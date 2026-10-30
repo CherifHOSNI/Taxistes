@@ -737,6 +737,213 @@
         }
       }
     },
+    "account.identity.declare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Declare"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déclarer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرّح"
+          }
+        }
+      }
+    },
+    "account.identity.declared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ declared on %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ déclarée le %@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مصرّح بيها نهار %@."
+          }
+        }
+      }
+    },
+    "account.identity.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity document"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièce d’identité"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وثيقة الهوية"
+          }
+        }
+      }
+    },
+    "account.identity.number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النومرو"
+          }
+        }
+      }
+    },
+    "account.identity.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number is never kept: the server stores a keyed fingerprint that only stops the same document from being declared on two accounts. It is not verified and will never be shown again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le numéro n’est jamais conservé : le serveur en garde une empreinte chiffrée, qui empêche seulement de déclarer la même pièce sur deux comptes. Il n’est pas vérifié et ne sera plus jamais affiché."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النومرو ما يتسجّلش: السيرفر يخبّي كان بصمة مشفّرة، تمنع برك نفس الوثيقة في زوز حسابات. ما يتثبّتش منها وما عادش تتورّى."
+          }
+        }
+      }
+    },
+    "account.identity.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the identity document"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la pièce d’identité"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحّي وثيقة الهوية"
+          }
+        }
+      }
+    },
+    "account.identity.type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوع"
+          }
+        }
+      }
+    },
+    "account.identity.types.CIN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "National ID card (CIN)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte d’identité (CIN)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة التعريف الوطنية"
+          }
+        }
+      }
+    },
+    "account.identity.types.STUDENT_CARD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student card"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte étudiant"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة الطالب"
+          }
+        }
+      }
+    },
     "account.key.secureEnclave": {
       "extractionState": "manual",
       "localizations": {
@@ -1542,6 +1749,121 @@
         }
       }
     },
+    "account.reliability.corroboration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Others report the same problem on the same taxi within 30 days"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’autres signalent le même problème sur le même taxi dans les 30 jours"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناس أخرين يبلّغو على نفس المشكلة في نفس التاكسي في 30 يوم"
+          }
+        }
+      }
+    },
+    "account.reliability.document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity document"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièce d’identité"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وثيقة الهوية"
+          }
+        }
+      }
+    },
+    "account.reliability.email": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified e-mail (Account recovery)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail vérifié (Récupération du compte)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيميل مثبّت (استرجاع الحساب)"
+          }
+        }
+      }
+    },
+    "account.reliability.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An isolated anonymous report has low reliability. A verified e-mail and an identity document raise it; others only ever see the level."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un signalement anonyme isolé a une fiabilité faible. Un e-mail vérifié et une pièce d'identité l'augmentent ; les autres ne voient que le niveau."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البلاغ بلا اسم ووحدو مصداقيتو ضعيفة. الإيميل المثبّت ووثيقة الهوية يطلّعوها؛ الناس يشوفو كان المستوى."
+          }
+        }
+      }
+    },
+    "account.reliability.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reliability of your reports"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiabilité de vos signalements"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصداقية البلاغات متاعك"
+          }
+        }
+      }
+    },
     "account.reports.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -2113,6 +2435,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "إختار منطقة"
+          }
+        }
+      }
+    },
+    "card.positive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positive review"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis positif"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رأي باهي"
           }
         }
       }
@@ -3907,6 +4252,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "التفضيلات"
+          }
+        }
+      }
+    },
+    "reliability.HIGH": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High reliability"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiabilité élevée"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصداقية عالية"
+          }
+        }
+      }
+    },
+    "reliability.LOW": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low reliability"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiabilité faible"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصداقية ضعيفة"
+          }
+        }
+      }
+    },
+    "reliability.MEDIUM": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium reliability"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiabilité moyenne"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصداقية متوسطة"
+          }
+        }
+      }
+    },
+    "reliability.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higher when the reporter verified an e-mail or declared an identity document, and when other people reported the same problem on this taxi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus élevée quand l'auteur a vérifié son e-mail ou déclaré une pièce d'identité, et quand d'autres personnes ont signalé le même problème sur ce taxi."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطلع كي صاحب البلاغ ثبّت الإيميل متاعو ولا صرّح بوثيقة هوية، وكي ناس أخرين بلّغو على نفس المشكلة في التاكسي هذا."
           }
         }
       }
@@ -6073,6 +6510,29 @@
         }
       }
     },
+    "taxi.reliability": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reliability: %d high · %d medium · %d low"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiabilité : %d élevée · %d moyenne · %d faible"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المصداقية: %d عالية · %d متوسطة · %d ضعيفة"
+          }
+        }
+      }
+    },
     "taxi.reportCount": {
       "extractionState": "manual",
       "localizations": {
@@ -6299,6 +6759,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "لوّج على تاكسي"
+          }
+        }
+      }
+    },
+    "taxi.weightedShare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% positive, weighted by reliability"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d %% positif, pondéré par la fiabilité"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% آراء باهية حسب المصداقية"
           }
         }
       }

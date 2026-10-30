@@ -50,6 +50,12 @@ struct TaxiDetailView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+                if let counts = taxi.reliability {
+                    Label(l.t("taxi.reliability", counts.high, counts.medium, counts.low) + " · "
+                          + l.t("taxi.weightedShare", Int(((taxi.weightedPositiveShare ?? 0) * 100).rounded())),
+                          systemImage: "checkmark.seal")
+                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                }
                 if let first = taxi.firstReportedAt, let last = taxi.lastReportedAt {
                     Label(l.t("taxi.period", l.day(first), l.day(last)), systemImage: "calendar")
                         .font(.subheadline).foregroundStyle(Theme.secondary)

@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -158,7 +159,7 @@ public class ReportService {
 				: new LatLon(GeoUtils.snap(r.getLocation().getY()), GeoUtils.snap(r.getLocation().getX()));
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
-				r.getLocationMode(), r.getCreatedAt());
+				r.getLocationMode(), r.getCreatedAt(), queries.reliabilityOf(List.of(r.getId())).get(r.getId()));
 	}
 
 	@Transactional(readOnly = true)
@@ -199,11 +200,12 @@ public class ReportService {
 	public OwnReportPage ownReports(UUID userId, int page, int size, Locale locale) {
 		String lang = SupportedLocales.contentLocale(locale);
 		Page<Report> result = reports.findByReporterUserIdOrderByCreatedAtDesc(userId, PageRequest.of(page, size));
+		Map<UUID, Reliability> reliability = queries.reliabilityOf(result.stream().map(Report::getId).toList());
 		List<OwnReportDto> items = result.stream().map(r -> new OwnReportDto(r.getId(), r.getIncidentTypeCode(),
 				r.getStatus(), r.getOccurredAt(), r.getCreatedAt(), r.getRawTaxiNumber(), r.getRawPlate(),
 				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().area(), lang),
 				r.getLocation() == null ? null : new LatLon(r.getLocation().getY(), r.getLocation().getX()),
-				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r))).toList();
+				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r), reliability.get(r.getId()))).toList();
 		return new OwnReportPage(items, page, size, result.getTotalElements());
 	}
 

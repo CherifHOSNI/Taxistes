@@ -17,8 +17,12 @@ import tn.taxistes.common.TaxistesProperties;
 @Repository
 class TaxiStatsRepository {
 
-	record Stats(long total, long positive, Map<String, Long> byIncidentType, Instant firstReportedAt,
-			Instant lastReportedAt) {
+	/**
+	 * {@code weightedPositiveShare}: share of positive reports where each report weighs 1, 2 or 3 by its
+	 * reliability (view {@code report_reliability}).
+	 */
+	record Stats(long total, long positive, long low, long medium, long high, double weightedPositiveShare,
+			Map<String, Long> byIncidentType, Instant firstReportedAt, Instant lastReportedAt) {
 	}
 
 	private final JdbcClient jdbc;
@@ -37,9 +41,14 @@ class TaxiStatsRepository {
 	Optional<Stats> statsFor(UUID taxiId) {
 		Optional<Stats> totals = jdbc.sql("""
 				SELECT count(*) AS total, count(*) FILTER (WHERE t.polarity = 'POSITIVE') AS positive,
+				       count(*) FILTER (WHERE rr.level = 'LOW') AS low,
+				       count(*) FILTER (WHERE rr.level = 'MEDIUM') AS medium,
+				       count(*) FILTER (WHERE rr.level = 'HIGH') AS high,
+				       coalesce(sum(rr.weight) FILTER (WHERE t.polarity = 'POSITIVE'), 0)::float8 / sum(rr.weight) AS weighted_share,
 				       min(r.occurred_at) AS first_at, max(r.occurred_at) AS last_at
 				FROM report r
 				JOIN incident_type t ON t.code = r.incident_type_code
+				JOIN report_reliability rr ON rr.report_id = r.id AND rr.taxi_id = :id
 				WHERE r.taxi_id = :id AND r.status = 'PUBLISHED'
 				HAVING count(*) >= :minReports
 				   AND count(DISTINCT COALESCE(r.reporter_user_id::text, r.anon_install_hash)) >= :minDevices
@@ -47,7 +56,8 @@ class TaxiStatsRepository {
 				.param("id", taxiId)
 				.param("minReports", threshold.minReports())
 				.param("minDevices", threshold.minDistinctDevices())
-				.query((rs, i) -> new Stats(rs.getLong("total"), rs.getLong("positive"), new LinkedHashMap<>(),
+				.query((rs, i) -> new Stats(rs.getLong("total"), rs.getLong("positive"), rs.getLong("low"),
+						rs.getLong("medium"), rs.getLong("high"), rs.getDouble("weighted_share"), new LinkedHashMap<>(),
 						instant(rs.getObject("first_at", OffsetDateTime.class)),
 						instant(rs.getObject("last_at", OffsetDateTime.class))))
 				.optional();
@@ -65,15 +75,18 @@ class TaxiStatsRepository {
 		return totals;
 	}
 
-	record Score(UUID taxiId, long total, long positive) {
+	/** Reports of one taxi weighted by reliability (1, 2 or 3 each): all of them, and the positive ones. */
+	record Score(UUID taxiId, double total, double positive) {
 	}
 
-	/** Report counts of every taxi above the visibility threshold, for the ranking. */
+	/** Weighted report counts of every taxi above the visibility threshold, for the ranking. */
 	List<Score> visibleScores() {
 		return jdbc.sql("""
-				SELECT r.taxi_id, count(*) AS total, count(*) FILTER (WHERE t.polarity = 'POSITIVE') AS positive
+				SELECT r.taxi_id, sum(rr.weight) AS total,
+				       coalesce(sum(rr.weight) FILTER (WHERE t.polarity = 'POSITIVE'), 0) AS positive
 				FROM report r
 				JOIN incident_type t ON t.code = r.incident_type_code
+				JOIN report_reliability rr ON rr.report_id = r.id
 				WHERE r.status = 'PUBLISHED' AND r.taxi_id IS NOT NULL
 				GROUP BY r.taxi_id
 				HAVING count(*) >= :minReports
@@ -81,8 +94,8 @@ class TaxiStatsRepository {
 				""")
 				.param("minReports", threshold.minReports())
 				.param("minDevices", threshold.minDistinctDevices())
-				.query((rs, i) -> new Score(rs.getObject("taxi_id", UUID.class), rs.getLong("total"),
-						rs.getLong("positive")))
+				.query((rs, i) -> new Score(rs.getObject("taxi_id", UUID.class), rs.getDouble("total"),
+						rs.getDouble("positive")))
 				.list();
 	}
 

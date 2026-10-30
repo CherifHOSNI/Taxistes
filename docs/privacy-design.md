@@ -47,6 +47,13 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
 11. **Anti-abuse without de-anonymising.** ✅ Per-IP and per-install hourly caps.
     ◻ (7) App Attest / Play Integrity on submission, Turnstile on web only once a cap is hit,
     user flags + moderator queue.
+12. **Reliability without exposing who reports.** ✅ Each report gets a public level (LOW / MEDIUM /
+    HIGH, view `report_reliability`) from a verified e-mail, a declared identity document and
+    corroboration by other devices. The public sees only the level, never which signal raised it.
+    An identity document (CIN or student card) is stored only as `HMAC(pepper, type + number)` in
+    `user_identity_document`: the number is never stored, never returned and not verified; the hash
+    only stops one document from backing two accounts. Declaring is rate-limited per address, since
+    a 409 tells whether a number is already declared. Erasing the account deletes the row.
 
 ## Legal notes to validate before public launch
 
@@ -54,6 +61,9 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
   linkable to a person. Publishing accusations tied to a plate carries defamation risk. Keep the
   public surface aggregate, moderate before publishing (`TAXISTES_REPORTS_AUTO_PUBLISH=false`
   once a moderation team exists), and document a takedown process.
+* Declared identity documents (hashes of CIN numbers) are personal data under 2004-63 even
+  hashed: include them in the INPDP declaration. A leaked pepper would let an attacker test CIN
+  numbers against the hashes (8 digits), so the pepper must stay secret and rotation needs a plan.
 * Keep this file and the DB schema comments in sync when adding any column that could identify
   a person.
 

@@ -174,4 +174,30 @@
     <string name="taxi_positive">%1$d positif(s)</string>
     <string name="taxi_negative">%1$d problème(s)</string>
     <string name="account_withdraw_closed">Envoyé il y a plus de 30 jours : ne peut plus être retiré.</string>
+    <!-- Reliability of reports -->
+    <string name="reliability_LOW">Fiabilité faible</string>
+    <string name="reliability_MEDIUM">Fiabilité moyenne</string>
+    <string name="reliability_HIGH">Fiabilité élevée</string>
+    <string name="reliability_hint">Plus élevée quand l\'auteur a vérifié son e-mail ou déclaré une pièce d\'identité, et quand d\'autres personnes ont signalé le même problème sur ce taxi.</string>
+    <string name="taxi_reliability">Fiabilité : %1$d élevée · %2$d moyenne · %3$d faible</string>
+    <string name="taxi_weighted_share">%1$d %% positif, pondéré par la fiabilité</string>
+    <string name="account_reliability_title">Fiabilité de vos signalements</string>
+    <string name="account_reliability_lead">Un signalement anonyme isolé a une fiabilité faible. Un e-mail vérifié et une pièce d\'identité l\'augmentent ; les autres ne voient que le niveau.</string>
+    <string name="account_email_heading">E-mail vérifié</string>
+    <string name="account_email">Adresse e-mail</string>
+    <string name="account_email_add">Envoyer un code</string>
+    <string name="account_email_sent">Un code a été envoyé à %1$s.</string>
+    <string name="account_email_code">Code reçu</string>
+    <string name="account_email_confirm">Confirmer</string>
+    <string name="account_email_set">Vérifié : %1$s</string>
+    <string name="account_email_remove">Retirer l\'e-mail</string>
+    <string name="account_email_unavailable">L\'e-mail n\'est pas encore disponible sur ce serveur.</string>
+    <string name="account_identity_heading">Pièce d\'identité</string>
+    <string name="account_identity_CIN">CIN</string>
+    <string name="account_identity_STUDENT_CARD">Carte étudiant</string>
+    <string name="account_identity_number">Numéro</string>
+    <string name="account_identity_privacy">Le numéro n\'est jamais conservé : seulement une empreinte chiffrée, pour qu\'une même pièce ne serve pas sur deux comptes. Il n\'est pas vérifié et ne sera plus affiché.</string>
+    <string name="account_identity_declare">Déclarer</string>
+    <string name="account_identity_remove">Retirer la pièce d\'identité</string>
+    <string name="account_identity_declared">%1$s déclarée le %2$s</string>
 </resources>

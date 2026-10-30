@@ -95,7 +95,21 @@ public final class AccountDtos {
 			boolean emailRecoveryAvailable) {
 	}
 
-	public record MeResponse(UUID id, String pseudonym, String locale, Instant createdAt, RecoveryStatus recovery) {
+	public record MeResponse(UUID id, String pseudonym, String locale, Instant createdAt, RecoveryStatus recovery,
+			@Schema(description = "The declared identity document, if any (never its number)") IdentityDocumentStatus identityDocument) {
+	}
+
+	public enum IdentityDocumentType {
+		CIN, STUDENT_CARD
+	}
+
+	@Schema(description = "An identity document declared to make my reports more credible. Only a hash of the number "
+			+ "is kept; it is not verified.")
+	public record IdentityDocumentStatus(IdentityDocumentType type, Instant declaredAt) {
+	}
+
+	public record IdentityDocumentRequest(@NotNull IdentityDocumentType type,
+			@NotBlank @Size(max = 32) @Schema(description = "CIN: 8 digits. Student card: 4 to 20 letters or digits") String number) {
 	}
 
 	public record UpdateMeRequest(

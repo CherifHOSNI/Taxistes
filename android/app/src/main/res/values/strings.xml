@@ -176,4 +176,30 @@
     <string name="taxi_positive">%1$d positive</string>
     <string name="taxi_negative">%1$d problem(s)</string>
     <string name="account_withdraw_closed">Sent more than 30 days ago: it can no longer be withdrawn.</string>
+    <!-- Reliability of reports -->
+    <string name="reliability_LOW">Low reliability</string>
+    <string name="reliability_MEDIUM">Medium reliability</string>
+    <string name="reliability_HIGH">High reliability</string>
+    <string name="reliability_hint">Higher when the reporter verified an e-mail or declared an identity document, and when other people reported the same problem on this taxi.</string>
+    <string name="taxi_reliability">Reliability: %1$d high · %2$d medium · %3$d low</string>
+    <string name="taxi_weighted_share">%1$d%% positive, weighted by reliability</string>
+    <string name="account_reliability_title">Reliability of your reports</string>
+    <string name="account_reliability_lead">An isolated anonymous report has low reliability. A verified e-mail and an identity document raise it; others only ever see the level.</string>
+    <string name="account_email_heading">Verified e-mail</string>
+    <string name="account_email">E-mail address</string>
+    <string name="account_email_add">Send a code</string>
+    <string name="account_email_sent">A code was sent to %1$s.</string>
+    <string name="account_email_code">Code received</string>
+    <string name="account_email_confirm">Confirm</string>
+    <string name="account_email_set">Verified: %1$s</string>
+    <string name="account_email_remove">Remove the e-mail</string>
+    <string name="account_email_unavailable">E-mail is not available on this server yet.</string>
+    <string name="account_identity_heading">Identity document</string>
+    <string name="account_identity_CIN">CIN</string>
+    <string name="account_identity_STUDENT_CARD">Student card</string>
+    <string name="account_identity_number">Number</string>
+    <string name="account_identity_privacy">The number is never kept: only a keyed fingerprint, so the same document cannot be used on two accounts. It is not verified and never shown again.</string>
+    <string name="account_identity_declare">Declare</string>
+    <string name="account_identity_remove">Remove the identity document</string>
+    <string name="account_identity_declared">%1$s declared on %2$s</string>
 </resources>

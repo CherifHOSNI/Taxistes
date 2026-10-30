@@ -5,13 +5,14 @@ import { Observable } from 'rxjs';
 import {
   API,
   AuthSession,
-  captchaHeaders,
   ChallengeResponse,
   DeviceList,
+  IdentityDocumentType,
   KeyProof,
   MeResponse,
   OwnReportPage,
   TokenResponse,
+  captchaHeaders,
 } from '../api/api';
 import type { components } from '../api/schema';
 
@@ -64,6 +65,15 @@ export class AccountApi {
 
   erase(withdrawReports: boolean): Observable<void> {
     return this.http.delete<void>(`${API}/me`, { params: { withdrawReports } });
+  }
+
+  /** Only a hash of the number is kept by the server; it is never shown again. */
+  declareIdentityDocument(type: IdentityDocumentType, number: string): Observable<MeResponse> {
+    return this.http.post<MeResponse>(`${API}/me/identity-document`, { type, number });
+  }
+
+  removeIdentityDocument(): Observable<void> {
+    return this.http.delete<void>(`${API}/me/identity-document`);
   }
 
   myReports(page: number, size = 20): Observable<OwnReportPage> {

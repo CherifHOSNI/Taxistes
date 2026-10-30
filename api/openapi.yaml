@@ -264,6 +264,53 @@ paths:
                 $ref: "#/components/schemas/RecoveryCodeResponse"
       security:
       - bearer: []
+  /api/v1/me/identity-document:
+    post:
+      tags:
+      - Me
+      summary: Declare an identity document (CIN or student card) to make my reports
+        more credible
+      description: "Only a keyed hash of the number is stored: it is never shown again\
+        \ and is not verified. One document can back one account only. Replaces any\
+        \ previous document."
+      operationId: declareIdentityDocument
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityDocumentRequest"
+        required: true
+      responses:
+        "400":
+          description: Malformed number
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Document already declared by another account
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+      security:
+      - bearer: []
+    delete:
+      tags:
+      - Me
+      summary: Forget my identity document
+      operationId: removeIdentityDocument
+      responses:
+        "204":
+          description: Removed
+      security:
+      - bearer: []
   /api/v1/auth/refresh:
     post:
       tags:
@@ -1404,6 +1451,19 @@ components:
       required:
       - code
       - email
+    IdentityDocumentStatus:
+      type: object
+      description: An identity document declared to make my reports more credible.
+        Only a hash of the number is kept; it is not verified.
+      properties:
+        type:
+          type: string
+          enum:
+          - CIN
+          - STUDENT_CARD
+        declaredAt:
+          type: string
+          format: date-time
     MeResponse:
       type: object
       properties:
@@ -1419,6 +1479,9 @@ components:
           format: date-time
         recovery:
           $ref: "#/components/schemas/RecoveryStatus"
+        identityDocument:
+          $ref: "#/components/schemas/IdentityDocumentStatus"
+          description: "The declared identity document, if any (never its number)"
     RecoveryStatus:
       type: object
       properties:
@@ -1434,6 +1497,22 @@ components:
       properties:
         recoveryCode:
           type: string
+    IdentityDocumentRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - CIN
+          - STUDENT_CARD
+        number:
+          type: string
+          description: "CIN: 8 digits. Student card: 4 to 20 letters or digits"
+          maxLength: 32
+          minLength: 0
+      required:
+      - number
+      - type
     RefreshRequest:
       type: object
       properties:
@@ -1893,6 +1972,18 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaxiSummaryDto"
+    ReliabilityCounts:
+      type: object
+      properties:
+        low:
+          type: integer
+          format: int64
+        medium:
+          type: integer
+          format: int64
+        high:
+          type: integer
+          format: int64
     TaxiSummaryDto:
       type: object
       description: Published-report summary for one taxi. Never contains driver or
@@ -1920,6 +2011,14 @@ components:
           type: integer
           format: int64
           description: Reports of a problem (negative types)
+        reliability:
+          $ref: "#/components/schemas/ReliabilityCounts"
+          description: Published reports per reliability level
+        weightedPositiveShare:
+          type: number
+          format: double
+          description: "Share of positive reports (0 to 1) where a report weighs 1,\
+            \ 2 or 3 by its reliability"
         byIncidentType:
           type: object
           additionalProperties:
@@ -2049,6 +2148,15 @@ components:
         createdAt:
           type: string
           format: date-time
+        reliability:
+          type: string
+          description: "LOW for an isolated anonymous report; higher with a verified\
+            \ e-mail, a declared identity document or other people reporting the same\
+            \ taxi and problem"
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
     HeatmapCell:
       type: object
       properties:
@@ -2118,6 +2226,12 @@ components:
           type: boolean
           description: "The author can still withdraw it: pending or published, and\
             \ sent less than 30 days ago"
+        reliability:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
     OwnReportPage:
       type: object
       properties:

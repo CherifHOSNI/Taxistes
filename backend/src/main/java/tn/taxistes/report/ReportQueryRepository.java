@@ -3,7 +3,10 @@ package tn.taxistes.report;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -34,6 +37,20 @@ class ReportQueryRepository {
 
 	ReportQueryRepository(JdbcClient jdbc) {
 		this.jdbc = jdbc;
+	}
+
+	/** Reliability of each report, from the {@code report_reliability} view (computed when read). */
+	Map<UUID, Reliability> reliabilityOf(Collection<UUID> reportIds) {
+		if (reportIds.isEmpty()) {
+			return Map.of();
+		}
+		Map<UUID, Reliability> levels = new HashMap<>();
+		jdbc.sql("SELECT report_id, level FROM report_reliability WHERE report_id IN (:ids)")
+				.param("ids", reportIds)
+				.query((rs, i) -> Map.entry(rs.getObject("report_id", UUID.class), Reliability.valueOf(rs.getString("level"))))
+				.list()
+				.forEach(e -> levels.put(e.getKey(), e.getValue()));
+		return levels;
 	}
 
 	List<MapPoint> findPublishedInBox(BoundingBox box, Instant since, List<String> types, int limit) {

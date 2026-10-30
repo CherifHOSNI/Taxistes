@@ -73,6 +73,10 @@
             </div>
           </header>
 
+          <p class="small reliability-line">
+            {{ 'taxi.reliability' | transloco: { high: taxi.reliability?.high ?? 0, medium: taxi.reliability?.medium ?? 0, low: taxi.reliability?.low ?? 0 } }}
+            · {{ 'taxi.weightedShare' | transloco: { share: weightedShare(taxi) } }}
+          </p>
           <p class="balance">
             <span class="good"><app-icon name="thumb" [size]="16" />{{ 'taxi.positive' | transloco: { count: taxi.positiveReports } }}</span>
             <span class="bad"><app-icon name="report" [size]="16" />{{ 'taxi.negative' | transloco: { count: taxi.negativeReports } }}</span>

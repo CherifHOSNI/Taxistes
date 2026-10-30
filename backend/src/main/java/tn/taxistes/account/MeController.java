@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import tn.taxistes.account.AccountDtos.IdentityDocumentRequest;
 import tn.taxistes.account.AccountDtos.DeviceList;
 import tn.taxistes.account.AccountDtos.EmailConfirmRequest;
 import tn.taxistes.account.AccountDtos.EmailRequest;
@@ -108,6 +109,25 @@ class MeController {
 	@ApiResponse(responseCode = "204", description = "Removed")
 	ResponseEntity<Void> removeEmail(@AuthenticationPrincipal Jwt jwt) {
 		accounts.removeEmail(userId(jwt));
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/identity-document")
+	@Operation(summary = "Declare an identity document (CIN or student card) to make my reports more credible",
+			description = "Only a keyed hash of the number is stored: it is never shown again and is not verified. "
+					+ "One document can back one account only. Replaces any previous document.")
+	@ApiResponse(responseCode = "400", description = "Malformed number")
+	@ApiResponse(responseCode = "409", description = "Document already declared by another account")
+	MeResponse declareIdentityDocument(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody IdentityDocumentRequest body,
+			Locale locale) {
+		return accounts.declareIdentityDocument(userId(jwt), body, locale);
+	}
+
+	@DeleteMapping("/identity-document")
+	@Operation(summary = "Forget my identity document")
+	@ApiResponse(responseCode = "204", description = "Removed")
+	ResponseEntity<Void> removeIdentityDocument(@AuthenticationPrincipal Jwt jwt) {
+		accounts.removeIdentityDocument(userId(jwt));
 		return ResponseEntity.noContent().build();
 	}
 

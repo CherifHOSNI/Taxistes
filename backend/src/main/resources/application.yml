@@ -129,8 +129,10 @@ taxistes:
     # planned values are 3 and 2, see TODO.md.
     min-reports: ${TAXISTES_TAXIS_MIN_REPORTS:1}
     min-distinct-devices: ${TAXISTES_TAXIS_MIN_DISTINCT_DEVICES:0}
-    # The ranking is computed over every report; its order is reused this long.
+    # The ranking is computed over every report; its order is reused this long, and recomputed in the
+    # background every ranking-refresh (shorter, so visitors never wait for it).
     ranking-cache: ${TAXISTES_TAXIS_RANKING_CACHE:5m}
+    ranking-refresh: ${TAXISTES_TAXIS_RANKING_REFRESH:4m}
   retention:
     # WITHDRAWN and REMOVED reports are deleted this long after the decision.
     closed-reports: ${TAXISTES_RETENTION_CLOSED_REPORTS:30d}

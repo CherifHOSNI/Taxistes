@@ -1,5 +1,7 @@
 package tn.taxistes.android.ui.card
 
+import tn.taxistes.android.ui.common.typeColor
+import tn.taxistes.android.ui.common.ReliabilityChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,10 +60,13 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
             card?.let { r ->
                 val type = types.firstOrNull { it.code == r.incidentType }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dot(Tokens.severity(type?.severity), 14)
+                    Dot(typeColor(type), 14)
                     Text(type?.label ?: r.incidentType.orEmpty(), style = MaterialTheme.typography.titleLarge)
                 }
                 type?.description?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                ReliabilityChip(r.reliability?.value)
+                Text(stringResource(R.string.reliability_hint), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LabelValue(stringResource(R.string.card_when), formatDateTime(r.occurredAt, lang))
                 val where = r.area?.name ?: stringResource(R.string.card_unknown_place)
                 val gov = r.governorate?.name?.takeIf { r.area?.level?.value != "GOVERNORATE" && it != r.area?.name }

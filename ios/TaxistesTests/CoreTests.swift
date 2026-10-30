@@ -76,6 +76,13 @@ struct JSONCodingTests {
         #expect(!types[1].isPositive) // older servers send no polarity: a problem
     }
 
+    @Test func readsReliabilityAndToleratesNewLevels() throws {
+        let known = #"{"id":"6f1c2a1e-0000-4000-8000-000000000001","incidentType":"SMOKING","reliability":"HIGH"}"#
+        #expect(try JSONCoding.decoder().decode(ReportCard.self, from: Data(known.utf8)).reliabilityLevel == .high)
+        let future = #"{"id":"6f1c2a1e-0000-4000-8000-000000000001","incidentType":"SMOKING","reliability":"CERTIFIED"}"#
+        #expect(try JSONCoding.decoder().decode(ReportCard.self, from: Data(future.utf8)).reliabilityLevel == nil)
+    }
+
     @Test func toleratesUnknownEnumValues() throws {
         let json = #"{"code":"TN-1","name":"X","level":"PLANET"}"#
         #expect(try JSONCoding.decoder().decode(Area.self, from: Data(json.utf8)).level == .unknown)
