@@ -69,4 +69,18 @@ describe('apiInterceptor', () => {
     req.flush({});
     await report;
   });
+
+  it('sends the token on flags, and never the citizen token to /admin', async () => {
+    const flag = firstValueFrom(http.post('/api/v1/reports/abc/flag', {}));
+    await Promise.resolve();
+    const req = backend.expectOne('/api/v1/reports/abc/flag');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer access-1');
+    req.flush(null);
+    await flag;
+
+    http.get('/api/v1/admin/reports').subscribe();
+    const admin = backend.expectOne('/api/v1/admin/reports').request;
+    expect(admin.headers.has('Authorization')).toBe(false);
+    expect(admin.headers.has('X-Install-Id')).toBe(false);
+  });
 });

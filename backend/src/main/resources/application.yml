@@ -88,3 +88,36 @@ taxistes:
     auto-publish: ${TAXISTES_REPORTS_AUTO_PUBLISH:true}
     max-per-hour-per-ip: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP:20}
     max-per-hour-per-install: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_INSTALL:10}
+  attestation:
+    # Production: true, so writes without a Play Integrity / App Attest / Turnstile token get a 403.
+    required: ${TAXISTES_ATTESTATION_REQUIRED:false}
+    # Accepts the fixed tokens of debug builds ("debug-verdict:<hash>", Turnstile's dummy token).
+    # The app refuses to start with this under the prod profile.
+    test-mode: ${TAXISTES_ATTESTATION_TEST_MODE:false}
+    play:
+      package-name: ${TAXISTES_PLAY_PACKAGE_NAME:tn.taxistes}
+      # Service-account key file (JSON) of the Cloud project linked in Play Console.
+      service-account-json: ${TAXISTES_PLAY_SERVICE_ACCOUNT_JSON:}
+      max-token-age: 60s
+      api-url: https://playintegrity.googleapis.com
+      token-url: https://oauth2.googleapis.com/token
+    apple:
+      # <team id>.<bundle id>, e.g. ABCDE12345.tn.taxistes.app
+      app-id: ${TAXISTES_APPLE_APP_ID:}
+      # Accept keys from the App Attest development environment (Xcode builds, TestFlight is production).
+      allow-development: ${TAXISTES_APPLE_ALLOW_DEVELOPMENT:false}
+      root-ca:
+    turnstile:
+      # Public site key, handed to the web client through its config.json.
+      site-key: ${TAXISTES_TURNSTILE_SITE_KEY:}
+      secret: ${TAXISTES_TURNSTILE_SECRET:}
+      verify-url: https://challenges.cloudflare.com/turnstile/v0/siteverify
+  staff:
+    token-ttl: 2h
+    setup-ttl: 24h
+    max-failed-logins: 5
+    lockout: 15m
+    # When set and no staff account exists yet, an ADMIN is created and its setup link is logged once.
+    bootstrap-admin-email: ${TAXISTES_BOOTSTRAP_ADMIN_EMAIL:}
+  moderation:
+    auto-hide-flags: ${TAXISTES_MODERATION_AUTO_HIDE_FLAGS:3}

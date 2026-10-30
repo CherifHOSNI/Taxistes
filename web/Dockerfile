@@ -15,5 +15,6 @@ COPY --from=build /build/dist/web/browser /usr/share/nginx/html
 ENV API_UPSTREAM=http://backend:8080 \
     MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty \
     MAP_ORIGINS=https://tiles.openfreemap.org \
+    TURNSTILE_SITE_KEY= \
     NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/conf.d
 EXPOSE 8080

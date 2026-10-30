@@ -24,7 +24,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import tn.taxistes.attestation.AttestationResult;
+import tn.taxistes.attestation.AttestationService;
 import tn.taxistes.geo.BoundingBox;
 import tn.taxistes.report.ReportDtos.CreateReportRequest;
 import tn.taxistes.report.ReportDtos.FeatureCollection;
@@ -41,27 +44,36 @@ class ReportController {
 	static final int MAX_LIMIT = 2000;
 
 	private final ReportService service;
+	private final AttestationService attestations;
 
-	ReportController(ReportService service) {
+	ReportController(ReportService service, AttestationService attestations) {
 		this.service = service;
+		this.attestations = attestations;
 	}
 
 	@PostMapping
 	@Operation(summary = "Submit a report",
 			description = "No account needed. If a bearer token is present the report is linked to that "
-					+ "pseudonymous account so the user can see or withdraw it later.")
+					+ "pseudonymous account so the user can see or withdraw it later. Attested with one of "
+					+ "`X-Play-Integrity`, `X-App-Attest-Key` + `X-App-Attest[-Attestation]` or `X-Turnstile-Token`, "
+					+ "each bound to the SHA-256 of the exact body. Only app-attested reports are published "
+					+ "immediately; the others start as PENDING.")
 	@ApiResponse(responseCode = "201", description = "Created")
 	@ApiResponse(responseCode = "400", description = "Validation error (problem+json)")
+	@ApiResponse(responseCode = "403", description = "Attestation missing or rejected (`attestation.*`)")
 	@ApiResponse(responseCode = "429", description = "Too many reports from this device or network")
+	@ApiResponse(responseCode = "503", description = "The attestation service is unreachable; retry after Retry-After")
 	ResponseEntity<ReportCreatedResponse> create(
 			@Valid @RequestBody CreateReportRequest body,
+			HttpServletRequest request,
 			@Parameter(description = "Random id generated once per app install") @RequestHeader(value = "X-Install-Id", required = false) String installId,
 			@Parameter(description = "IOS | ANDROID | WEB") @RequestHeader(value = "X-Client-Platform", required = false) String platform,
 			@AuthenticationPrincipal Jwt jwt,
 			Locale locale) {
+		AttestationResult attestation = attestations.verify(request);
 		UUID userId = jwt == null ? null : UUID.fromString(jwt.getSubject());
 		ReportCreatedResponse created = service.create(body,
-				new ReportService.Context(userId, installId, ClientPlatform.fromHeader(platform), locale));
+				new ReportService.Context(userId, installId, ClientPlatform.fromHeader(platform), locale, attestation));
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").build(created.id());
 		return ResponseEntity.created(location).body(created);
 	}

@@ -24,7 +24,8 @@
     "done": "Terminé",
     "copy": "Copier",
     "copied": "Copié",
-    "backToMap": "Retour à la carte"
+    "backToMap": "Retour à la carte",
+    "captcha": "Complétez la vérification ci-dessus, qui montre que vous n'êtes pas un robot."
   },
   "errors": {
     "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
@@ -280,5 +281,120 @@
     "MUNICIPALITY": "Municipalité",
     "SECTOR": "Imada",
     "NEIGHBOURHOOD": "Quartier"
+  },
+  "flag": {
+    "open": "Signaler ce contenu aux modérateurs",
+    "title": "Quel est le problème avec ce signalement ?",
+    "reason": {
+      "FALSE_INFORMATION": "Il est faux ou trompeur",
+      "PERSONAL_DATA": "Il identifie une personne (nom, téléphone, photo…)",
+      "OFFENSIVE": "Il est injurieux",
+      "SPAM": "C'est du spam ou une blague",
+      "OTHER": "Autre chose"
+    },
+    "comment": "Précisions pour les modérateurs",
+    "hint": "Seuls les modérateurs le lisent. Plusieurs alertes masquent le signalement jusqu'à leur examen.",
+    "pickReason": "Choisissez une raison.",
+    "send": "Envoyer aux modérateurs",
+    "done": "Merci. Les modérateurs vont examiner ce signalement.",
+    "needAccount": "Pour signaler un contenu, il faut un compte anonyme.",
+    "toAccount": "En créer un"
+  },
+  "admin": {
+    "title": "Modération",
+    "nav": {
+      "queue": "File",
+      "staff": "Équipe",
+      "logout": "Se déconnecter"
+    },
+    "login": {
+      "title": "Connexion de l'équipe",
+      "lead": "Réservé aux modérateurs et administrateurs.",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "code": "Code à 6 chiffres de votre application d'authentification",
+      "submit": "Se connecter"
+    },
+    "setup": {
+      "title": "Activer votre compte d'équipe",
+      "noToken": "Ouvrez cette page depuis le lien d'activation que l'on vous a remis.",
+      "for": "Compte : {{email}}",
+      "authenticator": "Ajoutez le compte à votre application d'authentification",
+      "authenticatorHint": "Dans votre application (Aegis, FreeOTP, Google Authenticator…), ajoutez un compte avec cette clé, ou ouvrez le lien sur votre téléphone.",
+      "openApp": "Ouvrir dans l'application d'authentification",
+      "password": "Choisissez un mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "passwordHint": "Au moins {{min}} caractères. Une courte phrase se retient facilement.",
+      "confirm": "Confirmez le mot de passe",
+      "firstCode": "Saisissez le code affiché par l'application",
+      "mismatch": "Les deux mots de passe diffèrent.",
+      "codeMissing": "Saisissez le code à 6 chiffres.",
+      "submit": "Activer et se connecter"
+    },
+    "queue": {
+      "PENDING": "En attente",
+      "FLAGGED": "Alertes",
+      "HIDDEN": "Masqués",
+      "ALL": "Tous",
+      "platform": "Source",
+      "allPlatforms": "Toutes les sources",
+      "refresh": "Actualiser",
+      "empty": "Rien à examiner ici.",
+      "flags": "{{n}} alerte(s) ouverte(s)"
+    },
+    "attestation": {
+      "PLAY_VERIFIED": "Vérifié par Play Integrity",
+      "APP_ATTEST_VERIFIED": "Vérifié par App Attest",
+      "CAPTCHA_ONLY": "CAPTCHA seulement",
+      "NONE": "Non vérifié"
+    },
+    "report": {
+      "occurred": "Incident",
+      "created": "Reçu",
+      "source": "Source",
+      "sameReporter": "Autres signalements du même auteur",
+      "taxi": "Plaque / numéro de taxi (tels que saisis)",
+      "place": "Lieu",
+      "description": "Texte de la personne qui signale",
+      "noDescription": "Pas de texte.",
+      "decide": "Décision",
+      "note": "Note pour les autres modérateurs",
+      "removeFinal": "Supprimer est définitif. Masquer met le signalement de côté le temps de vérifier.",
+      "flags": "Alertes",
+      "noFlags": "Aucune alerte.",
+      "history": "Historique",
+      "noHistory": "Aucune décision pour l'instant.",
+      "automatic": "automatique"
+    },
+    "action": {
+      "PUBLISH": "Publier",
+      "HIDE": "Masquer",
+      "REMOVE": "Supprimer",
+      "DISMISS_FLAGS": "Garder, classer les alertes",
+      "AUTO_HIDE": "Masqué après des alertes"
+    },
+    "flagStatus": {
+      "OPEN": "Ouverte",
+      "UPHELD": "Retenue",
+      "DISMISSED": "Classée"
+    },
+    "role": {
+      "MODERATOR": "Modérateur",
+      "ADMIN": "Administrateur"
+    },
+    "staff": {
+      "title": "Comptes de l'équipe",
+      "add": "Ajouter un membre",
+      "role": "Rôle",
+      "create": "Créer",
+      "linkFor": "Lien d'activation pour {{email}}",
+      "linkHint": "Transmettez-le par un canal de confiance. Il sert une fois, jusqu'au {{date}}.",
+      "disabled": "Désactivé",
+      "notSetUp": "Pas activé",
+      "never": "Jamais connecté",
+      "reset": "Nouveau lien d'activation",
+      "disable": "Désactiver",
+      "enable": "Réactiver"
+    }
   }
 }

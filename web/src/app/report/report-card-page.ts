@@ -1,18 +1,24 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { API, ReportCard } from '../api/api';
+import { Session } from '../account/session';
+import { API, FlagReason, PublicApi, ReportCard } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, severityColor } from '../core/reference-data';
+import { Turnstile } from '../shared/turnstile';
+
+const FLAG_REASONS: FlagReason[] = ['FALSE_INFORMATION', 'PERSONAL_DATA', 'OFFENSIVE', 'SPAM', 'OTHER'];
+const COMMENT_MAX = 500;
 
 /** Anonymised public card: type, date, area (never a quartier), coarse position. Never free text or reporter. */
 @Component({
   selector: 'app-report-card-page',
-  imports: [DatePipe, RouterLink, TranslocoPipe, ErrorMessage],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Turnstile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page page-narrow">
@@ -41,6 +47,49 @@ import { ReferenceData, severityColor } from '../core/reference-data';
           </dl>
           <p class="alert small">{{ 'card.privacy' | transloco }}</p>
         </article>
+
+        <section class="card flag">
+          @if (flagged()) {
+            <p class="alert alert-success" role="status">{{ 'flag.done' | transloco }}</p>
+          } @else if (!session.signedIn()) {
+            <p class="small muted">
+              {{ 'flag.needAccount' | transloco }} <a routerLink="/account">{{ 'flag.toAccount' | transloco }}</a>
+            </p>
+          } @else if (!flagOpen()) {
+            <button type="button" class="btn-link" (click)="flagOpen.set(true)">{{ 'flag.open' | transloco }}</button>
+          } @else {
+            <form novalidate (submit)="$event.preventDefault(); sendFlag()">
+              <fieldset>
+                <legend>{{ 'flag.title' | transloco }}</legend>
+                @for (r of reasons; track r) {
+                  <label class="choice">
+                    <input type="radio" name="reason" [value]="r" [ngModel]="reason()" (ngModelChange)="reason.set($event)" />
+                    {{ 'flag.reason.' + r | transloco }}
+                  </label>
+                }
+              </fieldset>
+              <div class="field">
+                <label for="flag-comment">
+                  {{ 'flag.comment' | transloco }} <span class="muted">({{ 'common.optional' | transloco }})</span>
+                </label>
+                <textarea id="flag-comment" rows="3" [maxlength]="commentMax" name="comment" [ngModel]="comment()"
+                  (ngModelChange)="comment.set($event)"></textarea>
+              </div>
+              <p class="small muted">{{ 'flag.hint' | transloco }}</p>
+              <app-turnstile [(token)]="captcha" />
+              <app-error [error]="flagError()" />
+              @if (flagTried() && (!reason() || needsCaptcha())) {
+                <p class="field-error" role="alert">
+                  {{ (!reason() ? 'flag.pickReason' : 'common.captcha') | transloco }}
+                </p>
+              }
+              <div class="row">
+                <button type="submit" class="btn btn-primary" [disabled]="flagSending()">{{ 'flag.send' | transloco }}</button>
+                <button type="button" class="btn" (click)="flagOpen.set(false)">{{ 'common.cancel' | transloco }}</button>
+              </div>
+            </form>
+          }
+        </section>
       } @else if (report.error()) {
         <app-error [error]="report.error()" />
       } @else {
@@ -62,6 +111,24 @@ import { ReferenceData, severityColor } from '../core/reference-data';
       margin: 0;
       font-weight: 500;
     }
+    .flag {
+      margin-top: 16px;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 12px;
+    }
+    legend {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .choice {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 4px 0;
+    }
   `,
 })
 export class ReportCardPage {
@@ -74,4 +141,43 @@ export class ReportCardPage {
     url: `${API}/reports/${encodeURIComponent(this.id())}`,
     headers: { 'Accept-Language': this.lang() },
   }));
+
+  // Flagging: signed-in users only (plan §9.12); moderators see the reason and comment.
+  protected readonly session = inject(Session);
+  private readonly api = inject(PublicApi);
+  private readonly turnstile = viewChild(Turnstile);
+  protected readonly reasons = FLAG_REASONS;
+  protected readonly commentMax = COMMENT_MAX;
+  protected readonly flagOpen = signal(false);
+  protected readonly reason = signal<FlagReason | null>(null);
+  protected readonly comment = signal('');
+  protected readonly captcha = signal<string | null>(null);
+  protected readonly flagTried = signal(false);
+  protected readonly flagSending = signal(false);
+  protected readonly flagError = signal<unknown>(null);
+  protected readonly flagged = signal(false);
+
+  protected needsCaptcha(): boolean {
+    return !!this.turnstile()?.enabled && !this.captcha();
+  }
+
+  protected sendFlag(): void {
+    this.flagTried.set(true);
+    const reason = this.reason();
+    if (!reason || this.needsCaptcha() || this.flagSending()) return;
+    this.flagSending.set(true);
+    this.flagError.set(null);
+    const comment = this.comment().trim();
+    this.api.flagReport(this.id(), comment ? { reason, comment } : { reason }, this.captcha()).subscribe({
+      next: () => {
+        this.flagSending.set(false);
+        this.flagged.set(true);
+      },
+      error: (e: unknown) => {
+        this.flagSending.set(false);
+        this.flagError.set(e);
+        this.turnstile()?.reset();
+      },
+    });
+  }
 }

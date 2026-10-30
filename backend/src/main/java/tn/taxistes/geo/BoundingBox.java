@@ -18,7 +18,9 @@ public record BoundingBox(double west, double south, double east, double north) 
 		try {
 			BoundingBox box = new BoundingBox(Double.parseDouble(parts[0].trim()), Double.parseDouble(parts[1].trim()),
 					Double.parseDouble(parts[2].trim()), Double.parseDouble(parts[3].trim()));
-			if (box.west < -180 || box.east > 180 || box.south < -90 || box.north > 90
+			if (!Double.isFinite(box.west) || !Double.isFinite(box.south) || !Double.isFinite(box.east)
+					|| !Double.isFinite(box.north)
+					|| box.west < -180 || box.east > 180 || box.south < -90 || box.north > 90
 					|| box.west >= box.east || box.south >= box.north) {
 				throw invalid(raw);
 			}

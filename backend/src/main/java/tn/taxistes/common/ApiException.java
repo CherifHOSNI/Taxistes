@@ -11,12 +11,28 @@ public class ApiException extends RuntimeException {
 	private final HttpStatus status;
 	private final String messageKey;
 	private final transient Object[] args;
+	private Integer retryAfterSeconds;
 
 	public ApiException(HttpStatus status, String messageKey, Object... args) {
 		super(messageKey);
 		this.status = status;
 		this.messageKey = messageKey;
 		this.args = args;
+	}
+
+	/** A temporary failure: the response carries {@code Retry-After}. */
+	public static ApiException unavailable(String messageKey, int retryAfterSeconds) {
+		ApiException e = new ApiException(HttpStatus.SERVICE_UNAVAILABLE, messageKey);
+		e.retryAfterSeconds = retryAfterSeconds;
+		return e;
+	}
+
+	public static ApiException forbidden(String messageKey, Object... args) {
+		return new ApiException(HttpStatus.FORBIDDEN, messageKey, args);
+	}
+
+	public static ApiException conflict(String messageKey, Object... args) {
+		return new ApiException(HttpStatus.CONFLICT, messageKey, args);
 	}
 
 	public static ApiException badRequest(String messageKey, Object... args) {
@@ -37,5 +53,9 @@ public class ApiException extends RuntimeException {
 
 	public Object[] args() {
 		return args;
+	}
+
+	public Integer retryAfterSeconds() {
+		return retryAfterSeconds;
 	}
 }

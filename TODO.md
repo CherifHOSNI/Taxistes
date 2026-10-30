@@ -15,8 +15,13 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       l'ancien compte restent reliables entre eux. Le mettre aussi à NULL lors de l'effacement.
 - [ ] **Durée de conservation à définir** pour les signalements `WITHDRAWN`, `REMOVED` et `HIDDEN` (conservés
       indéfiniment aujourd'hui), pour `anon_install_hash` et pour le texte libre.
-- [ ] **Attestation des appareils (§9.10)** : Play Integrity (Android), App Attest (iOS), Turnstile (web, avec
-      signalements web toujours `PENDING`). À exiger aussi sur `POST /auth/device/register`. Prévu en Phase 6.
+- [x] **Attestation des appareils (§9.10)** : fait en Phase 6 (paquet `attestation`) sur `POST /reports`,
+      `POST /auth/device/register` et `POST /reports/{id}/flag`. Reste avant la mise en ligne :
+  - créer le projet Google Cloud lié à Play Console, son compte de service (`TAXISTES_PLAY_SERVICE_ACCOUNT_JSON`),
+    et demander l'augmentation du quota (~10 000 appels/jour par défaut) ;
+  - renseigner `TAXISTES_APPLE_APP_ID` (`<team id>.tn.taxistes.app`) une fois l'équipe de signature créée ;
+  - créer le site Turnstile (`TAXISTES_TURNSTILE_SECRET`, `TURNSTILE_SITE_KEY` côté web) ;
+  - le profil `prod` refuse de démarrer sans `required=true` et sans ces trois vérificateurs.
 - [ ] **Juridique** :
   - relecture par un juriste de l'exposition publique des plaques (loi organique 2004-63, diffamation) ;
   - déclaration INPDP ;
@@ -40,16 +45,22 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [x] **Outbox hors ligne Android** (§9.10) : fait (`data/Outbox.kt`, WorkManager, jeton demandé à l'envoi).
       Reste : l'outbox n'est pas visible dans l'app (pas de liste « en attente d'envoi »).
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
-- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V6__drivers.sql`, file de modération.
-- [ ] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : la table `report_flag`
-      existe, pas d'endpoint (Phase 6).
-- [ ] **Comptes staff et modération** (Phase 6) : mot de passe + TOTP, file `/admin`.
+- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V7__drivers.sql` (V6 est pris par la
+      modération), file de modération.
+- [x] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : fait en Phase 6 (backend et
+      web). Trois comptes distincts masquent un signalement jusqu'à décision (`TAXISTES_MODERATION_AUTO_HIDE_FLAGS`),
+      sauf si un modérateur l'a déjà gardé. Reste : le bouton dans les apps Android et iOS (Android doit aussi
+      ajouter le chemin du flag à `Attestation.ATTESTED` dans `net/Interceptors.kt`).
+- [x] **Comptes staff et modération** : faits en Phase 6 (paquet `moderation`, web `/admin`). Reste :
+  - CRUD des types d'incident (`/admin/incident-types`) et file des profils de chauffeur (avec §9.13) ;
+  - pas de jeton de rafraîchissement staff (2 h, puis reconnexion) : à revoir si c'est gênant à l'usage ;
+  - le premier admin se crée avec `TAXISTES_BOOTSTRAP_ADMIN_EMAIL` ; son lien d'activation apparaît une fois dans les logs.
 
 ## 🟡 Dette technique et robustesse
 
-- [ ] **Compteur `taxi.report_count`** : il compte tous les signalements, y compris `PENDING`. Il est
-      décrémenté au retrait, mais pas quand un modérateur masque ou supprime. Le recalculer, ou le supprimer
-      puisqu'il ne sert qu'au tri.
+- [ ] **Compteur `taxi.report_count`** : il compte les signalements `PENDING` et `PUBLISHED`. Depuis la Phase 6,
+      les décisions de modération le tiennent à jour, mais les lignes antérieures n'ont jamais été recalculées.
+      Le recalculer une fois, ou le supprimer puisqu'il ne sert qu'au tri.
 - [ ] **Course possible sur le pseudonyme** : `AppUserRepository.allocatePseudonym` vérifie puis insère. Deux
       inscriptions simultanées tirant le même pseudonyme donnent un 500 (très rare). Rattraper la violation
       d'unicité et réessayer.
@@ -77,23 +88,28 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       succès. Le web contourne en utilisant `components.schemas` ; les clients natifs générés en souffriront.
 - [ ] **Tests e2e web absents de la CI** : `npm run e2e` (Playwright) ne tourne qu'en local, contre un
       backend lancé avec `TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP=1000`. Ajouter un job avec PostGIS + backend.
-- [ ] **Web, signalements toujours `PUBLISHED`** : §9.10 prévoit que les signalements web restent `PENDING`
-      (avec Turnstile) faute d'attestation. Aujourd'hui `X-Client-Platform: WEB` ne change rien côté serveur
-      (Phase 6).
+- [x] **Web, signalements toujours `PENDING`** (Phase 6) : seuls les signalements attestés par une app sont publiés
+      directement. Un signalement web (ou sans attestation hors production) attend un modérateur.
 - [ ] **Web, plusieurs onglets** : la rotation du jeton de rafraîchissement relit IndexedDB avant chaque
       renouvellement, mais deux onglets qui renouvellent exactement en même temps peuvent déclencher la
       détection de réutilisation. Le client retombe alors sur une signature de challenge (pas de perte de
       session), au prix d'une requête de plus. Un `BroadcastChannel` ou un verrou Web Locks réglerait ça.
+- [ ] **iOS, App Attest** : vérifié côté serveur depuis la Phase 6. Reste côté app :
+  - sur un 403 `attestation.unknownKey`, oublier la clé (`AppAttestor`) pour en attester une nouvelle. Aujourd'hui
+    l'app ne le fait que sur `DCError.invalidKey` : si la première écriture échoue avant vérification (400), l'app
+    se croit attestée et reste bloquée ;
+  - équipe de signature et entitlement `production` avant TestFlight.
+- [ ] **Clés App Attest jamais purgées** (`app_attest_key`) : ajouter une purge des clés inutilisées depuis longtemps.
+- [ ] **Turnstile est un tiers** : le widget charge un script Cloudflare sur les pages qui écrivent (CSP mise à jour).
+      Le dire sur la page « Confidentialité » et dans la note publique sur l'attestation.
 - [ ] **Champs de réponse tous optionnels dans le contrat** : les records Java ne déclarent pas `required`,
       donc les modèles Kotlin générés sont tous nullables (`code: String?`). Marquer les champs toujours
       présents (`@Schema(requiredMode = REQUIRED)` ou un `ContractCustomizer`).
 - [ ] **Android, tests instrumentés hors CI** : ils demandent un émulateur et un backend. Ajouter un job avec
       émulateur (`reactivecircus/android-emulator-runner`) et le backend en service.
-- [ ] **iOS, App Attest** : l'app envoie les en-têtes (`AppAttestor`), le serveur ne les vérifie pas encore
-      (Phase 6). Équipe de signature et entitlement `production` à prévoir avant TestFlight.
 - [ ] **iOS, tests UI et d'intégration hors CI** : ils demandent un backend (`TEST_RUNNER_TAXISTES_IT_BASE_URL`)
       et un runner macOS avec Xcode. Ajouter un job macOS.
-- [ ] **`HEAD /api/v1/areas/bundle` répond 401** alors que `GET` est public (constaté depuis l'app iOS) :
+- [x] **`HEAD /api/v1/areas/bundle` répond 401** (autorisé en Phase 4) alors que `GET` est public (constaté depuis l'app iOS) :
       autoriser `HEAD` dans `SecurityConfig`, ou l'ignorer.
 - [ ] **CI** :
   - passer `actions/checkout`, `actions/setup-java` et `actions/upload-artifact` en v5 (Node 20 déprécié) ;

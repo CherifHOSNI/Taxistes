@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import tn.taxistes.account.AccountDtos.AuthSession;
 import tn.taxistes.account.AccountDtos.ChallengeResponse;
@@ -22,6 +23,7 @@ import tn.taxistes.account.AccountDtos.RecoverRequest;
 import tn.taxistes.account.AccountDtos.RefreshRequest;
 import tn.taxistes.account.AccountDtos.RegisterRequest;
 import tn.taxistes.account.AccountDtos.TokenResponse;
+import tn.taxistes.attestation.AttestationService;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -32,9 +34,11 @@ import tn.taxistes.account.AccountDtos.TokenResponse;
 class AuthController {
 
 	private final AuthService auth;
+	private final AttestationService attestations;
 
-	AuthController(AuthService auth) {
+	AuthController(AuthService auth, AttestationService attestations) {
 		this.auth = auth;
+		this.attestations = attestations;
 	}
 
 	@PostMapping("/challenge")
@@ -46,10 +50,14 @@ class AuthController {
 	@PostMapping("/device/register")
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(summary = "Create an account for this device key",
-			description = "Returns tokens, a random pseudonym and the **recovery code, shown only this once**.")
+			description = "Returns tokens, a random pseudonym and the **recovery code, shown only this once**. "
+					+ "Attested like `POST /reports`.")
 	@ApiResponse(responseCode = "401", description = "Challenge expired/unknown or bad signature")
+	@ApiResponse(responseCode = "403", description = "Attestation missing or rejected (`attestation.*`)")
 	@ApiResponse(responseCode = "409", description = "This key is already registered")
-	AuthSession register(@Valid @RequestBody RegisterRequest body, Locale locale) {
+	@ApiResponse(responseCode = "503", description = "The attestation service is unreachable; retry after Retry-After")
+	AuthSession register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request, Locale locale) {
+		attestations.verify(request);
 		return auth.register(body, locale);
 	}
 

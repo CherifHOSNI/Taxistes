@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
 import tn.taxistes.common.TaxistesProperties;
@@ -52,7 +53,8 @@ public class ReportService {
 	private static final int MAX_INSTALL_ID_LENGTH = 64;
 
 	/** Per-request facts that are not part of the JSON body. */
-	public record Context(UUID reporterUserId, String installId, ClientPlatform platform, Locale locale) {
+	public record Context(UUID reporterUserId, String installId, ClientPlatform platform, Locale locale,
+			AttestationResult attestation) {
 	}
 
 	private final ReportRepository reports;
@@ -98,16 +100,27 @@ public class ReportService {
 		Taxi taxi = taxiService.resolve(plate, number, placement.governorate()).orElse(null);
 
 		String lang = SupportedLocales.contentLocale(ctx.locale());
-		ReportStatus status = props.reports().autoPublish() ? ReportStatus.PUBLISHED : ReportStatus.PENDING;
+		ReportStatus status = initialStatus(ctx);
 		Report report = new Report(ctx.reporterUserId(), installHash(ctx.installId()), taxi,
 				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), trim(req.description()), occurredAt,
-				stored, mode, placement, status, lang, ctx.platform());
+				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation());
 		reports.save(report);
 		if (taxi != null) {
 			taxiService.countReport(taxi);
 		}
 		return new ReportCreatedResponse(report.getId(), status, mode, AreaDto.of(placement.area(), lang),
 				AreaDto.of(placement.governorate(), lang), report.getCreatedAt());
+	}
+
+	/**
+	 * Only reports from a genuine app go straight to the map (plan §9.10). A CAPTCHA proves little and the
+	 * web has no attestation, so those always wait for a moderator. NONE happens only while attestation is
+	 * not required (development), where app clients keep the auto-publish behaviour.
+	 */
+	private ReportStatus initialStatus(Context ctx) {
+		boolean trusted = ctx.attestation().isApp()
+				|| (ctx.attestation() == AttestationResult.NONE && ctx.platform() != ClientPlatform.WEB);
+		return props.reports().autoPublish() && trusted ? ReportStatus.PUBLISHED : ReportStatus.PENDING;
 	}
 
 	/**

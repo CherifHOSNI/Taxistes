@@ -26,7 +26,8 @@ test('anonymous account: sign up, own report, withdraw, recover, sign out', asyn
   await page.getByRole('link', { name: 'My reports' }).click();
 
   const item = page.locator('app-my-reports li', { hasText: 'Smoking' });
-  await expect(item).toContainText('Published');
+  // web reports wait for a moderator (no device attestation on the web)
+  await expect(item).toContainText('Pending');
   await item.getByRole('button', { name: 'Withdraw' }).click();
   await item.getByRole('button', { name: 'Withdraw' }).click();
   await expect(item).toContainText('Withdrawn');

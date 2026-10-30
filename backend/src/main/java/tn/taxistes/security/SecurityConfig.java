@@ -20,7 +20,8 @@ import tn.taxistes.common.TaxistesProperties;
 
 /**
  * Stateless API. Everything a citizen needs to report and browse is public; account-bound
- * endpoints ({@code /me/**}) require one of our own ES256 JWTs, issued by the account module.
+ * endpoints ({@code /me/**}, flags) require one of our own ES256 JWTs, issued by the account module.
+ * Staff endpoints ({@code /api/v1/admin/**}) have their own chain, see {@code StaffSecurityConfig}.
  */
 @Configuration
 @EnableWebSecurity
@@ -57,7 +58,7 @@ class SecurityConfig {
 		cors.setAllowedOrigins(props.security().corsAllowedOrigins());
 		cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
 		cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language",
-				"X-Install-Id", "X-Client-Platform"));
+				"X-Install-Id", "X-Client-Platform", "X-Turnstile-Token"));
 		cors.setExposedHeaders(List.of("Location", "Retry-After"));
 		cors.setMaxAge(3600L);
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

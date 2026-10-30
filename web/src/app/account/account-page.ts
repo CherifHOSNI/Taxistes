@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
@@ -8,6 +8,7 @@ import { Device } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { Icon } from '../shared/icon';
+import { Turnstile } from '../shared/turnstile';
 import { AccountApi } from './account-api';
 import { MyReports } from './my-reports';
 import { RecoveryCodeDialog } from './recovery-code-dialog';
@@ -17,7 +18,7 @@ type RecoverMode = 'code' | 'email';
 
 @Component({
   selector: 'app-account-page',
-  imports: [DatePipe, FormsModule, TranslocoPipe, ErrorMessage, Icon, MyReports, RecoveryCodeDialog],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ErrorMessage, Icon, MyReports, RecoveryCodeDialog, Turnstile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-page.html',
   styleUrl: './account-page.css',
@@ -33,7 +34,10 @@ export class AccountPage {
   /** A recovery code to show once (after sign-up, recovery or regeneration). */
   protected readonly recoveryCode = signal<string | null>(null);
 
-  // Signed out: recovery form
+  // Signed out: sign-up (Turnstile when configured) and recovery form
+  protected readonly captcha = signal<string | null>(null);
+  protected readonly captchaMissing = signal(false);
+  private readonly turnstile = viewChild(Turnstile);
   protected readonly recoverOpen = signal(false);
   protected readonly recoverMode = signal<RecoverMode>('code');
   protected readonly codeInput = signal('');
@@ -60,8 +64,18 @@ export class AccountPage {
   }
 
   protected async createAccount(): Promise<void> {
+    const turnstile = this.turnstile();
+    if (turnstile?.enabled && !this.captcha()) {
+      this.captchaMissing.set(true);
+      return;
+    }
+    this.captchaMissing.set(false);
     await this.run(async () => {
-      this.recoveryCode.set(await this.session.register(this.lang()));
+      try {
+        this.recoveryCode.set(await this.session.register(this.lang(), this.captcha()));
+      } finally {
+        turnstile?.reset(); // a token is single use
+      }
     });
   }
 

@@ -19,9 +19,29 @@ export interface paths {
         put?: never;
         /**
          * Submit a report
-         * @description No account needed. If a bearer token is present the report is linked to that pseudonymous account so the user can see or withdraw it later.
+         * @description No account needed. If a bearer token is present the report is linked to that pseudonymous account so the user can see or withdraw it later. Attested with one of `X-Play-Integrity`, `X-App-Attest-Key` + `X-App-Attest[-Attestation]` or `X-Turnstile-Token`, each bound to the SHA-256 of the exact body. Only app-attested reports are published immediately; the others start as PENDING.
          */
         post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{id}/flag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Flag a published report for moderators
+         * @description Needs an account. Attested like `POST /reports`. Always 204, also when this account already flagged the report.
+         */
+        post: operations["flag"];
         delete?: never;
         options?: never;
         head?: never;
@@ -168,7 +188,7 @@ export interface paths {
         put?: never;
         /**
          * Create an account for this device key
-         * @description Returns tokens, a random pseudonym and the **recovery code, shown only this once**.
+         * @description Returns tokens, a random pseudonym and the **recovery code, shown only this once**. Attested like `POST /reports`.
          */
         post: operations["register"];
         delete?: never;
@@ -205,6 +225,169 @@ export interface paths {
         put?: never;
         /** Get a single-use nonce to sign (valid 2 minutes) */
         post: operations["challenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All staff accounts (ADMIN) */
+        get: operations["list"];
+        put?: never;
+        /**
+         * Create a staff account (ADMIN)
+         * @description Returns its single-use setup link token.
+         */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Wipe password and authenticator, issue a new setup link (ADMIN) */
+        post: operations["reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable a disabled staff account (ADMIN) */
+        post: operations["enable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable a staff account; its tokens stop working at once (ADMIN) */
+        post: operations["disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish, hide or remove a report, or dismiss its flags
+         * @description PUBLISH: PENDING or HIDDEN → PUBLISHED. HIDE: PENDING or PUBLISHED → HIDDEN. REMOVE: anything but WITHDRAWN → REMOVED (final). Open flags are upheld by HIDE and REMOVE, dismissed otherwise.
+         */
+        post: operations["act"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/setup/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a setup link: returns the authenticator secret
+         * @description Calling it again with the same link shows the same secret.
+         */
+        post: operations["startSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/setup/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose the password and confirm the authenticator with a first code */
+        post: operations["completeSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out everywhere: every token of this account stops working */
+        post: operations["logout_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with e-mail, password and a TOTP code */
+        post: operations["login_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -430,6 +613,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Queue sizes */
+        get: operations["stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports to review */
+        get: operations["queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything about one report, with its flags and moderation history */
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in staff account */
+        get: operations["me_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/reports/{id}": {
         parameters: {
             query?: never;
@@ -551,6 +802,12 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        FlagRequest: {
+            /** @enum {string} */
+            reason: "FALSE_INFORMATION" | "PERSONAL_DATA" | "OFFENSIVE" | "SPAM" | "OTHER";
+            /** @description Seen by moderators only */
+            comment?: string;
+        };
         EmailRequest: {
             /** Format: email */
             email: string;
@@ -652,6 +909,130 @@ export interface components {
             challenge?: string;
             /** Format: date-time */
             expiresAt?: string;
+        };
+        CreateStaffRequest: {
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            role: "MODERATOR" | "ADMIN";
+        };
+        StaffDto: {
+            /** Format: uuid */
+            id?: string;
+            email?: string;
+            /** @enum {string} */
+            role?: "MODERATOR" | "ADMIN";
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            lastLoginAt?: string;
+            disabled?: boolean;
+            /** @description Password and authenticator are set */
+            setUp?: boolean;
+        };
+        /** @description Hand the token to the person over a trusted channel: it opens /admin/setup once, until expiresAt. */
+        StaffSetupLink: {
+            staff?: components["schemas"]["StaffDto"];
+            setupToken?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        ModerationActionRequest: {
+            /** @enum {string} */
+            action: "PUBLISH" | "HIDE" | "REMOVE" | "DISMISS_FLAGS" | "AUTO_HIDE";
+            /**
+             * @description Status the moderator saw; 409 if it changed meanwhile
+             * @enum {string}
+             */
+            expectedStatus: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
+            note?: string;
+        };
+        ActionDto: {
+            /** @enum {string} */
+            action?: "PUBLISH" | "HIDE" | "REMOVE" | "DISMISS_FLAGS" | "AUTO_HIDE";
+            /** @enum {string} */
+            fromStatus?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
+            /** @enum {string} */
+            toStatus?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
+            note?: string;
+            /** @description null for automatic actions */
+            staffEmail?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        FlagDto: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            reason?: "FALSE_INFORMATION" | "PERSONAL_DATA" | "OFFENSIVE" | "SPAM" | "OTHER";
+            comment?: string;
+            /** @enum {string} */
+            status?: "OPEN" | "UPHELD" | "DISMISSED";
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        /** @description Everything moderators may see. Never shown to the public: free text, raw plate, exact point. */
+        ModerationReportDto: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
+            incidentType?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            platform?: "IOS" | "ANDROID" | "WEB";
+            /** @enum {string} */
+            attestation?: "PLAY_VERIFIED" | "APP_ATTEST_VERIFIED" | "CAPTCHA_ONLY" | "NONE";
+            language?: string;
+            description?: string;
+            rawPlate?: string;
+            rawTaxiNumber?: string;
+            /** @enum {string} */
+            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
+            /** @description As stored: exact for EXACT, snapped for APPROXIMATE */
+            point?: components["schemas"]["LatLon"];
+            area?: components["schemas"]["AreaDto"];
+            municipality?: components["schemas"]["AreaDto"];
+            delegation?: components["schemas"]["AreaDto"];
+            governorate?: components["schemas"]["AreaDto"];
+            /**
+             * Format: int64
+             * @description Other reports from the same account or install, any status
+             */
+            sameReporterReports?: number;
+            flags?: components["schemas"]["FlagDto"][];
+            history?: components["schemas"]["ActionDto"][];
+        };
+        SetupTokenRequest: {
+            token: string;
+        };
+        /** @description Secret to add to an authenticator app (manually or through the otpauth URI). */
+        TotpEnrolment: {
+            email?: string;
+            secret?: string;
+            otpauthUri?: string;
+        };
+        CompleteSetupRequest: {
+            token: string;
+            password: string;
+            code: string;
+        };
+        /** @description Staff bearer token. There is no refresh token: sign in again when it expires. */
+        StaffSession: {
+            accessToken?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            staff?: components["schemas"]["StaffDto"];
+        };
+        StaffLoginRequest: {
+            /** Format: email */
+            email: string;
+            password: string;
+            /** @description 6-digit code from the authenticator app */
+            code: string;
         };
         UpdateMeRequest: {
             locale?: string;
@@ -860,6 +1241,47 @@ export interface components {
             /** @description GeoJSON MultiPolygon coordinates ([lon, lat]); NULL for governorates and point-only quartiers */
             polygons?: number[][][][];
         };
+        ModerationStats: {
+            /** Format: int64 */
+            pending?: number;
+            /** Format: int64 */
+            flagged?: number;
+            /** Format: int64 */
+            hidden?: number;
+            /** Format: int64 */
+            publishedLast24h?: number;
+        };
+        QueueItem: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
+            incidentType?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            platform?: "IOS" | "ANDROID" | "WEB";
+            /** @enum {string} */
+            attestation?: "PLAY_VERIFIED" | "APP_ATTEST_VERIFIED" | "CAPTCHA_ONLY" | "NONE";
+            /** Format: int64 */
+            openFlags?: number;
+            /** @description First characters of the free text, if any */
+            excerpt?: string;
+            rawPlate?: string;
+            rawTaxiNumber?: string;
+            governorate?: components["schemas"]["AreaDto"];
+        };
+        QueuePage: {
+            items?: components["schemas"]["QueueItem"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+        };
         /** @description RFC 9457 problem detail. `code` is a stable key (e.g. `report.area.unknown`); `detail` is already translated into the Accept-Language language. */
         Problem: {
             type?: string;
@@ -951,8 +1373,68 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Attestation missing or rejected (`attestation.*`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Too many reports from this device or network */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The attestation service is unreachable; retry after Retry-After */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    flag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlagRequest"];
+            };
+        };
+        responses: {
+            /** @description Flag recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Attestation missing or rejected (`attestation.*`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown or not published */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1223,8 +1705,26 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Attestation missing or rejected (`attestation.*`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description This key is already registered */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The attestation service is unreachable; retry after Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1283,6 +1783,313 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChallengeResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDto"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStaffRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSetupLink"];
+                };
+            };
+            /** @description This e-mail already has an account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSetupLink"];
+                };
+            };
+            /** @description Unknown staff account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    enable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDto"];
+                };
+            };
+        };
+    };
+    disable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDto"];
+                };
+            };
+            /** @description An administrator cannot disable their own account */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    act: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerationActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationReportDto"];
+                };
+            };
+            /** @description Action not allowed from the current status */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown or withdrawn by its author */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The status changed since expectedStatus was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    startSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotpEnrolment"];
+                };
+            };
+            /** @description Unknown, used or expired link */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    completeSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteSetupRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSession"];
+                };
+            };
+            /** @description Unknown, used or expired link, or wrong code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    logout_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed out */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    login_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSession"];
+                };
+            };
+            /** @description Wrong credentials, or account locked, disabled or not set up */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1623,6 +2430,102 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationStats"];
+                };
+            };
+        };
+    };
+    queue: {
+        parameters: {
+            query?: {
+                queue?: "PENDING" | "FLAGGED" | "HIDDEN" | "ALL";
+                platform?: "IOS" | "ANDROID" | "WEB";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueuePage"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationReportDto"];
+                };
+            };
+            /** @description Unknown or withdrawn by its author */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    me_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDto"];
+                };
             };
         };
     };

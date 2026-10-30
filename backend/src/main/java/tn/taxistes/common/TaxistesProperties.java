@@ -7,7 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** All application-specific settings (bound from the {@code taxistes.*} prefix). */
 @ConfigurationProperties(prefix = "taxistes")
-public record TaxistesProperties(Security security, Reports reports, Auth auth) {
+public record TaxistesProperties(Security security, Reports reports, Auth auth, Attestation attestation, Staff staff,
+		Moderation moderation) {
 
 	public record Security(String pepper, boolean trustProxy, List<String> corsAllowedOrigins, Jwt jwt,
 			String emailKey) {
@@ -27,5 +28,45 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth) 
 
 	public record Auth(Duration accessTokenTtl, Duration refreshTokenTtl, Duration challengeTtl,
 			Duration emailCodeTtl, int maxPerHourPerIp, String mailFrom) {
+	}
+
+	/**
+	 * Device attestation on write endpoints (plan §9.10). A verifier without configuration ignores its
+	 * header; a configured one rejects a bad token. {@code required} also rejects requests carrying none.
+	 */
+	public record Attestation(boolean required, boolean testMode, Play play, Apple apple, Turnstile turnstile) {
+	}
+
+	/** Google Play Integrity: {@code serviceAccountJson} is the key file of the Cloud project linked in Play Console. */
+	public record Play(String packageName, String serviceAccountJson, Duration maxTokenAge, String apiUrl,
+			String tokenUrl) {
+
+		public boolean configured() {
+			return serviceAccountJson != null && !serviceAccountJson.isBlank();
+		}
+	}
+
+	/** Apple App Attest: {@code appId} is {@code <team id>.<bundle id>}; {@code rootCa} overrides Apple's root (tests). */
+	public record Apple(String appId, boolean allowDevelopment, String rootCa) {
+
+		public boolean configured() {
+			return appId != null && !appId.isBlank();
+		}
+	}
+
+	/** Cloudflare Turnstile, the only check available to web clients. */
+	public record Turnstile(String siteKey, String secret, String verifyUrl) {
+
+		public boolean configured() {
+			return secret != null && !secret.isBlank();
+		}
+	}
+
+	public record Staff(Duration tokenTtl, Duration setupTtl, int maxFailedLogins, Duration lockout,
+			String bootstrapAdminEmail) {
+	}
+
+	/** {@code autoHideFlags}: open flags from distinct accounts that hide a report until reviewed (0 = never). */
+	public record Moderation(int autoHideFlags) {
 	}
 }

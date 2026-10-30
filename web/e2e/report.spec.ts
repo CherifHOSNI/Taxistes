@@ -1,13 +1,13 @@
 import { Lang, dropPin, expect, openIn, test, uniquePlate } from './support';
 
-const TEXT: Record<Lang, { type: string; send: string; thanks: string; taxi: string }> = {
-  fr: { type: 'Refus de s', send: 'Envoyer le signalement', thanks: 'Merci pour votre signalement', taxi: 'signalement(s)' },
-  en: { type: 'Refused to stop', send: 'Send report', thanks: 'Thank you for your report', taxi: 'report(s)' },
-  'ar-TN': { type: 'ما حبش يوقف', send: 'إبعث البلاغ', thanks: 'يعيشك على البلاغ', taxi: 'بلاغ' },
+const TEXT: Record<Lang, { type: string; send: string; thanks: string; pending: string }> = {
+  fr: { type: 'Refus de s', send: 'Envoyer le signalement', thanks: 'Merci pour votre signalement', pending: 'après vérification' },
+  en: { type: 'Refused to stop', send: 'Send report', thanks: 'Thank you for your report', pending: 'once a moderator' },
+  'ar-TN': { type: 'ما حبش يوقف', send: 'إبعث البلاغ', thanks: 'يعيشك على البلاغ', pending: 'مودراتور' },
 };
 
 for (const lang of ['fr', 'en', 'ar-TN'] as const) {
-  test(`anonymous report with a pin, then taxi lookup (${lang})`, async ({ page }) => {
+  test(`anonymous report with a pin waits for moderation (${lang})`, async ({ page }) => {
     const t = TEXT[lang];
     const plate = uniquePlate();
     await openIn(page, lang, '/report');
@@ -32,11 +32,13 @@ for (const lang of ['fr', 'en', 'ar-TN'] as const) {
     for (const n of [body.location.point.lat, body.location.point.lon]) expect(Math.round(n * 1000) / 1000).toBe(n);
     expect(response.request().headers()['x-client-platform']).toBe('WEB');
     await expect(page.getByRole('heading', { name: t.thanks })).toBeVisible();
+    // web reports have no device attestation, so they always wait for a moderator (plan §9.10)
+    expect((await response.json()).status).toBe('PENDING');
+    await expect(page.getByText(t.pending)).toBeVisible();
 
-    // The taxi page finds the plate however it was typed.
+    // Not counted publicly until published.
     await page.goto(`/taxi?plate=${encodeURIComponent(plate.replace(/ /g, ''))}`);
-    await expect(page.locator('.taxi .total strong')).toHaveText('1');
-    await expect(page.locator('.taxi')).toContainText(t.type);
+    await expect(page.locator('.card.empty')).toBeVisible();
   });
 }
 

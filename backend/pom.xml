@@ -19,6 +19,7 @@
 		<jts.version>1.20.0</jts.version>
 		<springdoc.version>3.2.0</springdoc.version>
 		<bucket4j.version>8.21.0</bucket4j.version>
+		<bouncycastle.version>1.80</bouncycastle.version>
 	</properties>
 
 	<dependencies>
@@ -97,6 +98,12 @@
 			<version>${bucket4j.version}</version>
 		</dependency>
 
+		<!-- Device attestation: Apple App Attest objects are CBOR -->
+		<dependency>
+			<groupId>tools.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-cbor</artifactId>
+		</dependency>
+
 		<!-- Local dev: start infra/docker-compose.yml automatically -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -129,6 +136,13 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- builds fake App Attest certificate chains -->
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcpkix-jdk18on</artifactId>
+			<version>${bouncycastle.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

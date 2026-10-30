@@ -12,6 +12,7 @@ import { TranslocoService, provideTransloco } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { Session } from './account/session';
+import { staffInterceptor } from './admin/admin-api';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api-interceptor';
 import { APP_CONFIG, AppConfig } from './core/config';
@@ -24,7 +25,7 @@ export function appConfig(config: AppConfig): ApplicationConfig {
       provideBrowserGlobalErrorListeners(),
       { provide: APP_CONFIG, useValue: config },
       provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-      provideHttpClient(withInterceptors([apiInterceptor])),
+      provideHttpClient(withInterceptors([apiInterceptor, staffInterceptor])),
       provideTransloco({
         config: {
           availableLangs: [...LANGUAGES],

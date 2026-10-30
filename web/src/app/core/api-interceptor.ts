@@ -7,9 +7,14 @@ import { Session } from '../account/session';
 import { installId } from './install-id';
 import { LanguageService } from './language';
 
-/** Account-only routes; a report submission carries the token only when signed in. */
+const FLAG = new RegExp(`^${API}/reports/[^/]+/flag$`);
+
+/** Account-only routes (own reports, flags); a report submission carries the token only when signed in. */
 function wantsToken(req: HttpRequest<unknown>): boolean {
-  return req.url.startsWith(`${API}/me`) || (req.method === 'POST' && req.url === `${API}/reports`);
+  return (
+    req.url.startsWith(`${API}/me`) ||
+    (req.method === 'POST' && (req.url === `${API}/reports` || FLAG.test(req.url)))
+  );
 }
 
 /**
@@ -17,7 +22,8 @@ function wantsToken(req: HttpRequest<unknown>): boolean {
  * token where it belongs. `/auth/*` never gets one, so a stale token can't break signing in.
  */
 export const apiInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith(API)) return next(req);
+  // staff calls carry their own token (staffInterceptor), never the citizen's
+  if (!req.url.startsWith(API) || req.url.startsWith(`${API}/admin`)) return next(req);
   const session = inject(Session);
   const lang = inject(LanguageService).current();
 

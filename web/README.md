@@ -8,7 +8,7 @@ Three languages at runtime: `fr` (default), `en`, `ar-TN` (right-to-left).
 ```bash
 export PATH="/opt/homebrew/opt/node@24/bin:$PATH"   # Node 24 (Homebrew keg)
 npm ci
-npm start                     # http://localhost:4200, proxies /api to localhost:8080 (proxy.conf.json)
+npm start                     # http://localhost:4200, proxies /api to localhost:8080 (proxy.conf.mjs)
 ```
 
 The backend must be running (`cd ../backend && ./mvnw spring-boot:run`).

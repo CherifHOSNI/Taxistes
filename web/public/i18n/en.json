@@ -24,7 +24,8 @@
     "done": "Done",
     "copy": "Copy",
     "copied": "Copied",
-    "backToMap": "Back to the map"
+    "backToMap": "Back to the map",
+    "captcha": "Please complete the check above, which shows you are not a robot."
   },
   "errors": {
     "offline": "No connection. Check your network and try again.",
@@ -280,5 +281,120 @@
     "MUNICIPALITY": "Municipality",
     "SECTOR": "Imada",
     "NEIGHBOURHOOD": "Neighbourhood"
+  },
+  "flag": {
+    "open": "Report this content to moderators",
+    "title": "What is wrong with this report?",
+    "reason": {
+      "FALSE_INFORMATION": "It is false or misleading",
+      "PERSONAL_DATA": "It identifies a person (name, phone, photo…)",
+      "OFFENSIVE": "It is offensive",
+      "SPAM": "It is spam or a joke",
+      "OTHER": "Something else"
+    },
+    "comment": "Details for the moderators",
+    "hint": "Only moderators read this. Several flags hide the report until they review it.",
+    "pickReason": "Choose a reason.",
+    "send": "Send to moderators",
+    "done": "Thank you. Moderators will review this report.",
+    "needAccount": "To flag a report, you need an anonymous account.",
+    "toAccount": "Create one"
+  },
+  "admin": {
+    "title": "Moderation",
+    "nav": {
+      "queue": "Queue",
+      "staff": "Staff",
+      "logout": "Sign out"
+    },
+    "login": {
+      "title": "Staff sign-in",
+      "lead": "For moderators and administrators only.",
+      "email": "E-mail address",
+      "password": "Password",
+      "code": "6-digit code from your authenticator app",
+      "submit": "Sign in"
+    },
+    "setup": {
+      "title": "Activate your staff account",
+      "noToken": "This page must be opened from the setup link you were given.",
+      "for": "Account: {{email}}",
+      "authenticator": "Add the account to your authenticator app",
+      "authenticatorHint": "In your authenticator app (Aegis, FreeOTP, Google Authenticator…), add an account with this key, or open the link on your phone.",
+      "openApp": "Open in the authenticator app",
+      "password": "Choose a password",
+      "newPassword": "New password",
+      "passwordHint": "At least {{min}} characters. A short sentence is easy to remember.",
+      "confirm": "Confirm the password",
+      "firstCode": "Enter the code shown by the app",
+      "mismatch": "The two passwords differ.",
+      "codeMissing": "Enter the 6-digit code.",
+      "submit": "Activate and sign in"
+    },
+    "queue": {
+      "PENDING": "Pending",
+      "FLAGGED": "Flagged",
+      "HIDDEN": "Hidden",
+      "ALL": "All",
+      "platform": "Source",
+      "allPlatforms": "All sources",
+      "refresh": "Refresh",
+      "empty": "Nothing to review here.",
+      "flags": "{{n}} open flag(s)"
+    },
+    "attestation": {
+      "PLAY_VERIFIED": "Play Integrity verified",
+      "APP_ATTEST_VERIFIED": "App Attest verified",
+      "CAPTCHA_ONLY": "CAPTCHA only",
+      "NONE": "Not verified"
+    },
+    "report": {
+      "occurred": "Incident",
+      "created": "Received",
+      "source": "Source",
+      "sameReporter": "Other reports from the same author",
+      "taxi": "Plate / taxi number (as typed)",
+      "place": "Place",
+      "description": "Text from the reporter",
+      "noDescription": "No text.",
+      "decide": "Decision",
+      "note": "Note for the other moderators",
+      "removeFinal": "Remove is final. Hide keeps the report aside while you check it.",
+      "flags": "Flags",
+      "noFlags": "No flags.",
+      "history": "History",
+      "noHistory": "No decision yet.",
+      "automatic": "automatic"
+    },
+    "action": {
+      "PUBLISH": "Publish",
+      "HIDE": "Hide",
+      "REMOVE": "Remove",
+      "DISMISS_FLAGS": "Keep, dismiss the flags",
+      "AUTO_HIDE": "Hidden after flags"
+    },
+    "flagStatus": {
+      "OPEN": "Open",
+      "UPHELD": "Upheld",
+      "DISMISSED": "Dismissed"
+    },
+    "role": {
+      "MODERATOR": "Moderator",
+      "ADMIN": "Administrator"
+    },
+    "staff": {
+      "title": "Staff accounts",
+      "add": "Add a staff member",
+      "role": "Role",
+      "create": "Create",
+      "linkFor": "Setup link for {{email}}",
+      "linkHint": "Send it over a trusted channel. It works once, until {{date}}.",
+      "disabled": "Disabled",
+      "notSetUp": "Not activated",
+      "never": "Never signed in",
+      "reset": "New setup link",
+      "disable": "Disable",
+      "enable": "Enable"
+    }
   }
 }

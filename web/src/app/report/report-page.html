@@ -146,9 +146,12 @@
             {{ 'report.submit.anonymous' | transloco }}
           }
         </p>
+        <app-turnstile [(token)]="captcha" />
         <app-error [error]="error()" />
         @if (submitted() && !valid()) {
           <p class="field-error" role="alert">{{ 'report.submit.fix' | transloco }}</p>
+        } @else if (submitted() && needsCaptcha()) {
+          <p class="field-error" role="alert">{{ 'common.captcha' | transloco }}</p>
         }
         <button type="submit" class="btn btn-primary submit" [disabled]="sending()">
           {{ (sending() ? 'report.submit.sending' : 'report.submit.send') | transloco }}

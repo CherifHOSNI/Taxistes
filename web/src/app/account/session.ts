@@ -53,9 +53,9 @@ export class Session {
   }
 
   /** Creates an account for a fresh device key. Returns the recovery code, to show once. */
-  async register(locale: string): Promise<string> {
+  async register(locale: string, captcha?: string | null): Promise<string> {
     const key = await generateDeviceKey();
-    const session = await firstValueFrom(this.api.register(await this.keyProof(key), locale));
+    const session = await firstValueFrom(this.api.register(await this.keyProof(key), locale, captcha));
     await this.adopt(key, session);
     return session.recoveryCode ?? '';
   }

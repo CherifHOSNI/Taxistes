@@ -20,6 +20,10 @@
         <li>{{ 'account.why.key' | transloco }}</li>
         <li>{{ 'account.why.optional' | transloco }}</li>
       </ul>
+      <app-turnstile [(token)]="captcha" />
+      @if (captchaMissing() && !captcha()) {
+        <p class="field-error" role="alert">{{ 'common.captcha' | transloco }}</p>
+      }
       <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="createAccount()">
         <app-icon name="key" [size]="18" />{{ 'account.create' | transloco }}
       </button>

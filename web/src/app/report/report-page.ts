@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { Session } from '../account/session';
 import { ErrorMessage } from '../core/error-message';
 import { ReferenceData, severityColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
+import { Turnstile } from '../shared/turnstile';
 import { AreaPicker } from './area-picker';
 import { LatLon, LocationPicker } from './location-picker';
 
@@ -60,7 +61,7 @@ const DESCRIPTION_MAX = 1000;
 
 @Component({
   selector: 'app-report-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, AreaPicker, ErrorMessage, Icon, LocationPicker],
+  imports: [FormsModule, RouterLink, TranslocoPipe, AreaPicker, ErrorMessage, Icon, LocationPicker, Turnstile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './report-page.html',
   styleUrl: './report-page.css',
@@ -84,6 +85,8 @@ export class ReportPage {
   protected readonly sending = signal(false);
   protected readonly error = signal<unknown>(null);
   protected readonly created = signal<ReportCreated | null>(null);
+  protected readonly captcha = signal<string | null>(null);
+  private readonly turnstile = viewChild(Turnstile);
 
   protected readonly maxDate = toLocalInput(new Date());
   protected readonly descriptionMax = DESCRIPTION_MAX;
@@ -96,10 +99,12 @@ export class ReportPage {
     occurredAt: !this.occurredAt() || new Date(this.occurredAt()).getTime() > Date.now() + 5 * 60_000,
   }));
   protected readonly valid = computed(() => !Object.values(this.errors()).some(Boolean));
+  /** The Turnstile check, when the deployment has one, is the last step before sending. */
+  protected readonly needsCaptcha = computed(() => !!this.turnstile()?.enabled && !this.captcha());
 
   protected submit(): void {
     this.submitted.set(true);
-    if (!this.valid() || this.sending()) return;
+    if (!this.valid() || this.needsCaptcha() || this.sending()) return;
     this.sending.set(true);
     this.error.set(null);
     const request = toRequest({
@@ -112,7 +117,7 @@ export class ReportPage {
       area: this.area(),
       description: this.description(),
     });
-    this.api.createReport(request).subscribe({
+    this.api.createReport(request, this.captcha()).subscribe({
       next: (created) => {
         this.sending.set(false);
         this.created.set(created);
@@ -121,6 +126,7 @@ export class ReportPage {
       error: (e: unknown) => {
         this.sending.set(false);
         this.error.set(e);
+        this.turnstile()?.reset(); // a token is single use
       },
     });
   }
@@ -137,5 +143,6 @@ export class ReportPage {
     this.submitted.set(false);
     this.error.set(null);
     this.created.set(null);
+    this.captcha.set(null);
   }
 }

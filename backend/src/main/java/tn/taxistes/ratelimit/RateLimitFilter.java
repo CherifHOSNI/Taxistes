@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 import org.springframework.context.MessageSource;
 import org.springframework.core.Ordered;
@@ -29,7 +30,7 @@ import tn.taxistes.security.Hashing;
 
 /**
  * Hourly caps on the anonymous write endpoints: report submission (per network address and per
- * app install) and the auth endpoints (per network address). Buckets are in-memory and keyed by
+ * app install), flags, and the citizen and staff auth endpoints (per network address). Buckets are in-memory and keyed by
  * a daily-rotating HMAC, so no address is ever stored and the map is wiped every UTC midnight.
  * Swap the map for a Bucket4j distributed backend when scaling out.
  */
@@ -39,6 +40,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 	static final String REPORTS_PATH = "/api/v1/reports";
 	static final String AUTH_PREFIX = "/api/v1/auth/";
+	static final String STAFF_AUTH_PREFIX = "/api/v1/admin/auth/";
+	private static final Pattern FLAG_PATH = Pattern.compile("/api/v1/reports/[^/]+/flag");
 	static final String INSTALL_HEADER = "X-Install-Id";
 	private static final Duration WINDOW = Duration.ofHours(1);
 
@@ -60,7 +63,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			return true;
 		}
 		String path = request.getRequestURI();
-		return !(REPORTS_PATH.equals(path) || path.startsWith(AUTH_PREFIX));
+		return !(REPORTS_PATH.equals(path) || path.startsWith(AUTH_PREFIX) || path.startsWith(STAFF_AUTH_PREFIX)
+				|| FLAG_PATH.matcher(path).matches());
 	}
 
 	@Override
@@ -70,9 +74,19 @@ public class RateLimitFilter extends OncePerRequestFilter {
 		String ip = hashing.daily(clientIp(request));
 		boolean allowed;
 		String messageKey;
-		if (request.getRequestURI().startsWith(AUTH_PREFIX)) {
+		String path = request.getRequestURI();
+		if (path.startsWith(AUTH_PREFIX)) {
 			allowed = bucket("auth-ip:" + ip, props.auth().maxPerHourPerIp()).tryConsume(1);
 			messageKey = "ratelimit.auth.exceeded";
+		}
+		else if (path.startsWith(STAFF_AUTH_PREFIX)) {
+			// on top of the per-account lockout: slows down guessing across many addresses
+			allowed = bucket("staff-auth-ip:" + ip, props.auth().maxPerHourPerIp()).tryConsume(1);
+			messageKey = "ratelimit.auth.exceeded";
+		}
+		else if (FLAG_PATH.matcher(path).matches()) {
+			allowed = bucket("flag-ip:" + ip, props.reports().maxPerHourPerIp()).tryConsume(1);
+			messageKey = "ratelimit.exceeded";
 		}
 		else {
 			allowed = bucket("ip:" + ip, props.reports().maxPerHourPerIp()).tryConsume(1);

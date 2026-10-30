@@ -33,6 +33,9 @@ class GeoUtilsTest {
 		assertThatThrownBy(() -> BoundingBox.parse("10.4,36.7,10.0,36.95")).isInstanceOf(ApiException.class);
 		assertThatThrownBy(() -> BoundingBox.parse("1,2,3")).isInstanceOf(ApiException.class);
 		assertThatThrownBy(() -> BoundingBox.parse("a,b,c,d")).isInstanceOf(ApiException.class);
+		assertThatThrownBy(() -> BoundingBox.parse("NaN,NaN,NaN,NaN")).isInstanceOf(ApiException.class);
+		assertThatThrownBy(() -> BoundingBox.parse("10.0,NaN,10.4,36.95")).isInstanceOf(ApiException.class);
+		assertThatThrownBy(() -> BoundingBox.parse("-Infinity,36.7,Infinity,36.95")).isInstanceOf(ApiException.class);
 		assertThatThrownBy(() -> BoundingBox.parse(null)).isInstanceOf(ApiException.class);
 	}
 }

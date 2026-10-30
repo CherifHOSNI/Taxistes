@@ -17,6 +17,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.geo.AdminArea;
 import tn.taxistes.geo.Placement;
 import tn.taxistes.taxi.Taxi;
@@ -91,13 +92,17 @@ public class Report {
 	@Column(name = "client_platform", length = 8)
 	private ClientPlatform clientPlatform;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "attestation_result", length = 24)
+	private AttestationResult attestationResult;
+
 	protected Report() {
 	}
 
 	Report(UUID reporterUserId, String anonInstallHash, Taxi taxi, String rawTaxiNumber, String rawPlate,
 			String incidentTypeCode, String otherDescription, Instant occurredAt, Point location,
 			LocationMode locationMode, Placement placement, ReportStatus status, String language,
-			ClientPlatform clientPlatform) {
+			ClientPlatform clientPlatform, AttestationResult attestationResult) {
 		this.id = UUID.randomUUID();
 		this.reporterUserId = reporterUserId;
 		this.anonInstallHash = anonInstallHash;
@@ -117,6 +122,7 @@ public class Report {
 		this.status = status;
 		this.language = language;
 		this.clientPlatform = clientPlatform;
+		this.attestationResult = attestationResult;
 	}
 
 	public UUID getId() {
@@ -125,6 +131,18 @@ public class Report {
 
 	public UUID getReporterUserId() {
 		return reporterUserId;
+	}
+
+	public String getAnonInstallHash() {
+		return anonInstallHash;
+	}
+
+	public ClientPlatform getClientPlatform() {
+		return clientPlatform;
+	}
+
+	public AttestationResult getAttestationResult() {
+		return attestationResult;
 	}
 
 	public Taxi getTaxi() {
@@ -181,6 +199,16 @@ public class Report {
 
 	void withdraw() {
 		this.status = ReportStatus.WITHDRAWN;
+	}
+
+	/** A moderator decision; the moderation module checks which transitions are allowed. */
+	public void moderate(ReportStatus newStatus) {
+		this.status = newStatus;
+	}
+
+	/** Statuses counted in {@code taxi.report_count}. */
+	public static boolean isCounted(ReportStatus status) {
+		return status == ReportStatus.PENDING || status == ReportStatus.PUBLISHED;
 	}
 
 	public String getLanguage() {

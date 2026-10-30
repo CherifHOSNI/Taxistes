@@ -1,1 +1,1 @@
-{ "mapStyleUrl": "${MAP_STYLE_URL}" }
+{ "mapStyleUrl": "${MAP_STYLE_URL}", "turnstileSiteKey": "${TURNSTILE_SITE_KEY}" }

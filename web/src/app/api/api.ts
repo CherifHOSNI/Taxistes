@@ -26,6 +26,8 @@ export type OwnReport = Schemas['OwnReportDto'];
 export type OwnReportPage = Schemas['OwnReportPage'];
 export type Device = Schemas['DeviceDto'];
 export type DeviceList = Schemas['DeviceList'];
+export type FlagRequest = Schemas['FlagRequest'];
+export type FlagReason = FlagRequest['reason'];
 export type ReportStatus = NonNullable<OwnReport['status']>;
 export type LocationMode = NonNullable<OwnReport['locationMode']>;
 
@@ -57,6 +59,11 @@ export interface Problem {
 }
 
 export const API = '/api/v1';
+
+/** Header carrying a Turnstile token (`app-turnstile`), for the web writes that accept one. */
+export function captchaHeaders(token: string | null | undefined): Record<string, string> {
+  return token ? { 'X-Turnstile-Token': token } : {};
+}
 
 export interface MapQuery {
   bbox: [number, number, number, number];
@@ -99,8 +106,15 @@ export class PublicApi {
     return this.http.get<ReportCard>(`${API}/reports/${encodeURIComponent(id)}`);
   }
 
-  createReport(body: CreateReportRequest): Observable<ReportCreated> {
-    return this.http.post<ReportCreated>(`${API}/reports`, body);
+  createReport(body: CreateReportRequest, captcha?: string | null): Observable<ReportCreated> {
+    return this.http.post<ReportCreated>(`${API}/reports`, body, { headers: captchaHeaders(captcha) });
+  }
+
+  /** Needs an account; always 204, also when this account already flagged the report. */
+  flagReport(id: string, body: FlagRequest, captcha?: string | null): Observable<void> {
+    return this.http.post<void>(`${API}/reports/${encodeURIComponent(id)}/flag`, body, {
+      headers: captchaHeaders(captcha),
+    });
   }
 
   lookupTaxi(criteria: { plate?: string; number?: string; governorate?: string }): Observable<LookupResponse> {

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import {
   API,
   AuthSession,
+  captchaHeaders,
   ChallengeResponse,
   DeviceList,
   KeyProof,
@@ -25,8 +26,12 @@ export class AccountApi {
     return this.http.post<ChallengeResponse>(`${API}/auth/challenge`, null);
   }
 
-  register(key: KeyProof, locale: string): Observable<AuthSession> {
-    return this.http.post<AuthSession>(`${API}/auth/device/register`, { key, platform: 'WEB', locale });
+  register(key: KeyProof, locale: string, captcha?: string | null): Observable<AuthSession> {
+    return this.http.post<AuthSession>(
+      `${API}/auth/device/register`,
+      { key, platform: 'WEB', locale },
+      { headers: captchaHeaders(captcha) },
+    );
   }
 
   login(deviceId: string, challenge: string, signature: string): Observable<TokenResponse> {

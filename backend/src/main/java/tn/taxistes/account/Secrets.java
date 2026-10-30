@@ -12,7 +12,7 @@ import java.util.Locale;
  * Random secrets handed to clients (challenges, refresh tokens, recovery codes). All carry at
  * least 100 bits of entropy, so a fast hash is enough to store them.
  */
-final class Secrets {
+public final class Secrets {
 
 	/** Crockford base32: no I, L, O or U, so a code copied by hand survives. */
 	private static final char[] CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ".toCharArray();
@@ -25,7 +25,7 @@ final class Secrets {
 	}
 
 	/** 256-bit url-safe token. */
-	static String token() {
+	public static String token() {
 		byte[] bytes = new byte[32];
 		RANDOM.nextBytes(bytes);
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -68,7 +68,7 @@ final class Secrets {
 		return String.format("%08d", RANDOM.nextInt(100_000_000));
 	}
 
-	static String sha256(String value) {
+	public static String sha256(String value) {
 		try {
 			byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
 			return HexFormat.of().formatHex(digest);

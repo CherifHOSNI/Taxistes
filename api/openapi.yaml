@@ -21,9 +21,14 @@ tags:
   description: Aggregated history per vehicle (public summary)
 - name: My reports
   description: Reports filed while signed in (author only)
+- name: Staff
+  description: "Moderator and administrator accounts: password + authenticator app\
+    \ (TOTP). Separate from citizen accounts; staff tokens only work under /api/v1/admin."
 - name: Areas
   description: "Gazetteer: governorates, délégations, municipalités and quartiers\
     \ (public)"
+- name: Moderation
+  description: Review queue for staff (MODERATOR or ADMIN)
 - name: Auth
   description: "Anonymous device accounts. The device keeps an EC P-256 private key\
     \ (Secure Enclave, Android Keystore or a non-extractable WebCrypto key) and proves\
@@ -84,8 +89,11 @@ paths:
       tags:
       - Reports
       summary: Submit a report
-      description: No account needed. If a bearer token is present the report is linked
-        to that pseudonymous account so the user can see or withdraw it later.
+      description: "No account needed. If a bearer token is present the report is\
+        \ linked to that pseudonymous account so the user can see or withdraw it later.\
+        \ Attested with one of `X-Play-Integrity`, `X-App-Attest-Key` + `X-App-Attest[-Attestation]`\
+        \ or `X-Turnstile-Token`, each bound to the SHA-256 of the exact body. Only\
+        \ app-attested reports are published immediately; the others start as PENDING."
       operationId: create
       parameters:
       - name: X-Install-Id
@@ -119,8 +127,56 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "403":
+          description: Attestation missing or rejected (`attestation.*`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "429":
           description: Too many reports from this device or network
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: The attestation service is unreachable; retry after Retry-After
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/reports/{id}/flag:
+    post:
+      tags:
+      - Reports
+      summary: Flag a published report for moderators
+      description: "Needs an account. Attested like `POST /reports`. Always 204, also\
+        \ when this account already flagged the report."
+      operationId: flag
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlagRequest"
+        required: true
+      responses:
+        "204":
+          description: Flag recorded
+        "403":
+          description: Attestation missing or rejected (`attestation.*`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown or not published
           content:
             application/problem+json:
               schema:
@@ -305,7 +361,7 @@ paths:
       - Auth
       summary: Create an account for this device key
       description: "Returns tokens, a random pseudonym and the **recovery code, shown\
-        \ only this once**."
+        \ only this once**. Attested like `POST /reports`."
       operationId: register
       requestBody:
         content:
@@ -320,8 +376,20 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "403":
+          description: Attestation missing or rejected (`attestation.*`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "409":
           description: This key is already registered
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: The attestation service is unreachable; retry after Retry-After
           content:
             application/problem+json:
               schema:
@@ -370,6 +438,251 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChallengeResponse"
+  /api/v1/admin/staff:
+    get:
+      tags:
+      - Staff
+      summary: All staff accounts (ADMIN)
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffDto"
+    post:
+      tags:
+      - Staff
+      summary: Create a staff account (ADMIN)
+      description: Returns its single-use setup link token.
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStaffRequest"
+        required: true
+      responses:
+        "409":
+          description: This e-mail already has an account
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSetupLink"
+  /api/v1/admin/staff/{id}/reset:
+    post:
+      tags:
+      - Staff
+      summary: "Wipe password and authenticator, issue a new setup link (ADMIN)"
+      operationId: reset
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: Unknown staff account
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSetupLink"
+  /api/v1/admin/staff/{id}/enable:
+    post:
+      tags:
+      - Staff
+      summary: Enable a disabled staff account (ADMIN)
+      operationId: enable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDto"
+  /api/v1/admin/staff/{id}/disable:
+    post:
+      tags:
+      - Staff
+      summary: Disable a staff account; its tokens stop working at once (ADMIN)
+      operationId: disable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: An administrator cannot disable their own account
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDto"
+  /api/v1/admin/reports/{id}/actions:
+    post:
+      tags:
+      - Moderation
+      summary: "Publish, hide or remove a report, or dismiss its flags"
+      description: "PUBLISH: PENDING or HIDDEN → PUBLISHED. HIDE: PENDING or PUBLISHED\
+        \ → HIDDEN. REMOVE: anything but WITHDRAWN → REMOVED (final). Open flags are\
+        \ upheld by HIDE and REMOVE, dismissed otherwise."
+      operationId: act
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModerationActionRequest"
+        required: true
+      responses:
+        "400":
+          description: Action not allowed from the current status
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Unknown or withdrawn by its author
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: The status changed since expectedStatus was read
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationReportDto"
+  /api/v1/admin/auth/setup/start:
+    post:
+      tags:
+      - Staff
+      summary: "Open a setup link: returns the authenticator secret"
+      description: Calling it again with the same link shows the same secret.
+      operationId: startSetup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetupTokenRequest"
+        required: true
+      responses:
+        "400":
+          description: "Unknown, used or expired link"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TotpEnrolment"
+  /api/v1/admin/auth/setup/complete:
+    post:
+      tags:
+      - Staff
+      summary: Choose the password and confirm the authenticator with a first code
+      operationId: completeSetup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteSetupRequest"
+        required: true
+      responses:
+        "400":
+          description: "Unknown, used or expired link, or wrong code"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSession"
+  /api/v1/admin/auth/logout:
+    post:
+      tags:
+      - Staff
+      summary: "Sign out everywhere: every token of this account stops working"
+      operationId: logout_1
+      responses:
+        "204":
+          description: Signed out
+  /api/v1/admin/auth/login:
+    post:
+      tags:
+      - Staff
+      summary: "Sign in with e-mail, password and a TOTP code"
+      operationId: login_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffLoginRequest"
+        required: true
+      responses:
+        "401":
+          description: "Wrong credentials, or account locked, disabled or not set\
+            \ up"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSession"
   /api/v1/me:
     get:
       tags:
@@ -741,6 +1054,106 @@ paths:
                 $ref: "#/components/schemas/AreaBundle"
         "304":
           description: Unchanged since the ETag sent in If-None-Match
+  /api/v1/admin/stats:
+    get:
+      tags:
+      - Moderation
+      summary: Queue sizes
+      operationId: stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationStats"
+  /api/v1/admin/reports:
+    get:
+      tags:
+      - Moderation
+      summary: Reports to review
+      operationId: queue
+      parameters:
+      - name: queue
+        in: query
+        required: false
+        schema:
+          type: string
+          default: PENDING
+          enum:
+          - PENDING
+          - FLAGGED
+          - HIDDEN
+          - ALL
+      - name: platform
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueuePage"
+  /api/v1/admin/reports/{id}:
+    get:
+      tags:
+      - Moderation
+      summary: "Everything about one report, with its flags and moderation history"
+      operationId: detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: Unknown or withdrawn by its author
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationReportDto"
+  /api/v1/admin/me:
+    get:
+      tags:
+      - Staff
+      summary: The signed-in staff account
+      operationId: me_1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDto"
   /api/v1/me/reports/{id}:
     delete:
       tags:
@@ -912,6 +1325,24 @@ components:
         createdAt:
           type: string
           format: date-time
+    FlagRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          enum:
+          - FALSE_INFORMATION
+          - PERSONAL_DATA
+          - OFFENSIVE
+          - SPAM
+          - OTHER
+        comment:
+          type: string
+          description: Seen by moderators only
+          maxLength: 500
+          minLength: 0
+      required:
+      - reason
     EmailRequest:
       type: object
       properties:
@@ -1121,6 +1552,291 @@ components:
         expiresAt:
           type: string
           format: date-time
+    CreateStaffRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        role:
+          type: string
+          enum:
+          - MODERATOR
+          - ADMIN
+      required:
+      - email
+      - role
+    StaffDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - MODERATOR
+          - ADMIN
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: string
+          format: date-time
+        disabled:
+          type: boolean
+        setUp:
+          type: boolean
+          description: Password and authenticator are set
+    StaffSetupLink:
+      type: object
+      description: "Hand the token to the person over a trusted channel: it opens\
+        \ /admin/setup once, until expiresAt."
+      properties:
+        staff:
+          $ref: "#/components/schemas/StaffDto"
+        setupToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    ModerationActionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - PUBLISH
+          - HIDE
+          - REMOVE
+          - DISMISS_FLAGS
+          - AUTO_HIDE
+        expectedStatus:
+          type: string
+          description: Status the moderator saw; 409 if it changed meanwhile
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        note:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - action
+      - expectedStatus
+    ActionDto:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - PUBLISH
+          - HIDE
+          - REMOVE
+          - DISMISS_FLAGS
+          - AUTO_HIDE
+        fromStatus:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        toStatus:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        note:
+          type: string
+        staffEmail:
+          type: string
+          description: null for automatic actions
+        createdAt:
+          type: string
+          format: date-time
+    FlagDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          enum:
+          - FALSE_INFORMATION
+          - PERSONAL_DATA
+          - OFFENSIVE
+          - SPAM
+          - OTHER
+        comment:
+          type: string
+        status:
+          type: string
+          enum:
+          - OPEN
+          - UPHELD
+          - DISMISSED
+        createdAt:
+          type: string
+          format: date-time
+    ModerationReportDto:
+      type: object
+      description: "Everything moderators may see. Never shown to the public: free\
+        \ text, raw plate, exact point."
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        incidentType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+        attestation:
+          type: string
+          enum:
+          - PLAY_VERIFIED
+          - APP_ATTEST_VERIFIED
+          - CAPTCHA_ONLY
+          - NONE
+        language:
+          type: string
+        description:
+          type: string
+        rawPlate:
+          type: string
+        rawTaxiNumber:
+          type: string
+        locationMode:
+          type: string
+          enum:
+          - EXACT
+          - APPROXIMATE
+          - AREA
+        point:
+          $ref: "#/components/schemas/LatLon"
+          description: "As stored: exact for EXACT, snapped for APPROXIMATE"
+        area:
+          $ref: "#/components/schemas/AreaDto"
+        municipality:
+          $ref: "#/components/schemas/AreaDto"
+        delegation:
+          $ref: "#/components/schemas/AreaDto"
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        sameReporterReports:
+          type: integer
+          format: int64
+          description: "Other reports from the same account or install, any status"
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/FlagDto"
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActionDto"
+    SetupTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 64
+          minLength: 0
+      required:
+      - token
+    TotpEnrolment:
+      type: object
+      description: Secret to add to an authenticator app (manually or through the
+        otpauth URI).
+      properties:
+        email:
+          type: string
+        secret:
+          type: string
+        otpauthUri:
+          type: string
+    CompleteSetupRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 64
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 12
+        code:
+          type: string
+          maxLength: 10
+          minLength: 0
+      required:
+      - code
+      - password
+      - token
+    StaffSession:
+      type: object
+      description: "Staff bearer token. There is no refresh token: sign in again when\
+        \ it expires."
+      properties:
+        accessToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        staff:
+          $ref: "#/components/schemas/StaffDto"
+    StaffLoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 0
+        code:
+          type: string
+          description: 6-digit code from the authenticator app
+          maxLength: 10
+          minLength: 0
+      required:
+      - code
+      - email
+      - password
     UpdateMeRequest:
       type: object
       properties:
@@ -1520,6 +2236,84 @@ components:
                 items:
                   type: number
                   format: double
+    ModerationStats:
+      type: object
+      properties:
+        pending:
+          type: integer
+          format: int64
+        flagged:
+          type: integer
+          format: int64
+        hidden:
+          type: integer
+          format: int64
+        publishedLast24h:
+          type: integer
+          format: int64
+    QueueItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        incidentType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+        attestation:
+          type: string
+          enum:
+          - PLAY_VERIFIED
+          - APP_ATTEST_VERIFIED
+          - CAPTCHA_ONLY
+          - NONE
+        openFlags:
+          type: integer
+          format: int64
+        excerpt:
+          type: string
+          description: "First characters of the free text, if any"
+        rawPlate:
+          type: string
+        rawTaxiNumber:
+          type: string
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+    QueuePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueItem"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
     Problem:
       type: object
       description: RFC 9457 problem detail. `code` is a stable key (e.g. `report.area.unknown`);
