@@ -85,6 +85,10 @@ public class Report {
 	@Column(length = 16)
 	private ReportStatus status;
 
+	/** Retention counts from here: WITHDRAWN and REMOVED reports are deleted some time after the decision. */
+	@Column(name = "status_changed_at")
+	private Instant statusChangedAt;
+
 	@Column(length = 8)
 	private String language;
 
@@ -120,6 +124,7 @@ public class Report {
 		this.delegation = placement.delegation();
 		this.municipality = placement.municipality();
 		this.status = status;
+		this.statusChangedAt = this.createdAt;
 		this.language = language;
 		this.clientPlatform = clientPlatform;
 		this.attestationResult = attestationResult;
@@ -198,12 +203,17 @@ public class Report {
 	}
 
 	void withdraw() {
-		this.status = ReportStatus.WITHDRAWN;
+		changeStatus(ReportStatus.WITHDRAWN);
 	}
 
 	/** A moderator decision; the moderation module checks which transitions are allowed. */
 	public void moderate(ReportStatus newStatus) {
+		changeStatus(newStatus);
+	}
+
+	private void changeStatus(ReportStatus newStatus) {
 		this.status = newStatus;
+		this.statusChangedAt = Instant.now();
 	}
 
 	/** Statuses counted in {@code taxi.report_count}. */

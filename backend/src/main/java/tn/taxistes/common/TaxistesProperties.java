@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /** All application-specific settings (bound from the {@code taxistes.*} prefix). */
 @ConfigurationProperties(prefix = "taxistes")
 public record TaxistesProperties(Security security, Reports reports, Auth auth, Attestation attestation, Staff staff,
-		Moderation moderation) {
+		Moderation moderation, Taxis taxis, Retention retention) {
 
 	public record Security(String pepper, boolean trustProxy, List<String> corsAllowedOrigins, Jwt jwt,
 			String emailKey) {
@@ -68,5 +68,19 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 
 	/** {@code autoHideFlags}: open flags from distinct accounts that hide a report until reviewed (0 = never). */
 	public record Moderation(int autoHideFlags) {
+	}
+
+	/**
+	 * Visibility threshold of a taxi's information (plan §9.12): published reports, and distinct reporting
+	 * devices among them. Below it a lookup answers exactly as for a taxi nobody reported.
+	 */
+	public record Taxis(int minReports, int minDistinctDevices) {
+	}
+
+	/**
+	 * {@code closedReports}: how long WITHDRAWN and REMOVED reports are kept after that decision.
+	 * {@code reportIdentifiers}: age after which a report loses its install hash and free text (counts stay).
+	 */
+	public record Retention(Duration closedReports, Duration reportIdentifiers) {
 	}
 }

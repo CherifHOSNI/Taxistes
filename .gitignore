@@ -42,3 +42,7 @@ out/
 
 ### Gazetteer build inputs (downloaded) ###
 infra/gazetteer/.work/
+
+### Base map build (downloaded inputs and output) ###
+infra/tiles/.work/
+infra/tiles/dist/

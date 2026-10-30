@@ -121,3 +121,13 @@ taxistes:
     bootstrap-admin-email: ${TAXISTES_BOOTSTRAP_ADMIN_EMAIL:}
   moderation:
     auto-hide-flags: ${TAXISTES_MODERATION_AUTO_HIDE_FLAGS:3}
+  taxis:
+    # A taxi's information is public only from this many published reports, sent from at least
+    # min-distinct-devices accounts or app installs (plan §9.12).
+    min-reports: ${TAXISTES_TAXIS_MIN_REPORTS:3}
+    min-distinct-devices: ${TAXISTES_TAXIS_MIN_DISTINCT_DEVICES:2}
+  retention:
+    # WITHDRAWN and REMOVED reports are deleted this long after the decision.
+    closed-reports: ${TAXISTES_RETENTION_CLOSED_REPORTS:30d}
+    # After this, reports lose their install hash and free text; type, date, area and taxi stay.
+    report-identifiers: ${TAXISTES_RETENTION_REPORT_IDENTIFIERS:365d}

@@ -159,7 +159,7 @@ class AccountApiIT {
 				.andExpect(jsonPath("$.items[0].status").value("WITHDRAWN"));
 		mvc.perform(get("/api/v1/reports/{id}", reportId)).andExpect(status().isNotFound());
 		mvc.perform(get("/api/v1/taxis/lookup").param("plate", "55TU1234"))
-				.andExpect(jsonPath("$.matches[0].totalReports").value(0));
+				.andExpect(jsonPath("$.matches", hasSize(0)));
 	}
 
 	@Test

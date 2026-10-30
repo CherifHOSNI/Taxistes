@@ -81,13 +81,13 @@ public class TaxiService {
 						.toList();
 			}
 		}
-		return matches.stream().map(t -> summary(t, lang)).toList();
+		// a taxi below the visibility threshold is left out entirely, as if it had never been reported
+		return matches.stream().flatMap(t -> summary(t, lang).stream()).toList();
 	}
 
-	private TaxiSummaryDto summary(Taxi taxi, String lang) {
-		TaxiStatsRepository.Stats s = stats.statsFor(taxi.getId());
-		return new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(), taxi.getTaxiNumber(),
-				AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.byIncidentType(), s.firstReportedAt(),
-				s.lastReportedAt());
+	private Optional<TaxiSummaryDto> summary(Taxi taxi, String lang) {
+		return stats.statsFor(taxi.getId()).map(s -> new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(),
+				taxi.getTaxiNumber(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.byIncidentType(),
+				s.firstReportedAt(), s.lastReportedAt()));
 	}
 }

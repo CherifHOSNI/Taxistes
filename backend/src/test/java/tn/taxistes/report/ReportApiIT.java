@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -271,39 +272,39 @@ class ReportApiIT {
 
 	@Test
 	void plateInArabicScriptAggregatesOntoSameTaxiAsLatin() throws Exception {
-		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"METER_OFF_OVERCHARGE\",\"plate\":\"777 تونس 8888\",\"location\":" + approx(TUNIS_POINT) + "}"))
-				.andExpect(status().isCreated());
-		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"777 TU 8888\",\"taxiNumber\":\"12\"}"))
-				.andExpect(status().isCreated());
+		String phone = "plate-" + UUID.randomUUID();
+		postFrom(phone, "{\"incidentType\":\"METER_OFF_OVERCHARGE\",\"plate\":\"777 تونس 8888\",\"location\":" + approx(TUNIS_POINT) + "}");
+		postFrom(phone, "{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"777 TU 8888\",\"taxiNumber\":\"12\"}");
+		postFrom(null, "{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"777TU8888\"}");
 
+		// three reports, but only one device: answered exactly like a taxi nobody reported (plan §9.12)
+		mvc.perform(get("/api/v1/taxis/lookup").param("plate", "777tu8888"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.matches", hasSize(0)));
+
+		postFrom("plate-" + UUID.randomUUID(), "{\"incidentType\":\"VERBAL_ABUSE\",\"plate\":\"777 TU 8888\"}");
 		mvc.perform(get("/api/v1/taxis/lookup").param("plate", "777tu8888").header("Accept-Language", "fr"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.matches", hasSize(1)))
 				.andExpect(jsonPath("$.matches[0].plate").value("777TU8888"))
 				.andExpect(jsonPath("$.matches[0].taxiNumber").value("12"))
 				.andExpect(jsonPath("$.matches[0].governorate.name").value("Tunis"))
-				.andExpect(jsonPath("$.matches[0].totalReports").value(2))
+				.andExpect(jsonPath("$.matches[0].totalReports").value(4))
 				.andExpect(jsonPath("$.matches[0].byIncidentType.METER_OFF_OVERCHARGE").value(1))
-				.andExpect(jsonPath("$.matches[0].byIncidentType.VERBAL_ABUSE").value(1))
+				.andExpect(jsonPath("$.matches[0].byIncidentType.VERBAL_ABUSE").value(3))
 				.andExpect(jsonPath("$.matches[0].firstReportedAt").exists());
 	}
 
 	@Test
 	void taxiNumberIsOnlyAnIdentityWithinAGovernorate() throws Exception {
 		// no location, no governorate → raw number kept on the report but no taxi aggregate
-		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\"}"))
-				.andExpect(status().isCreated());
+		postFromTwoDevices("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\"}");
 		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.matches", hasSize(0)));
 
 		// with a Sfax location the number is scoped to TN-61
-		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + approx(SFAX_POINT) + "}"))
-				.andExpect(status().isCreated());
+		postFromTwoDevices("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + approx(SFAX_POINT) + "}");
 		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099"))
 				.andExpect(jsonPath("$.matches", hasSize(1)))
 				.andExpect(jsonPath("$.matches[0].governorate.code").value("TN-61"));
@@ -311,15 +312,33 @@ class ReportApiIT {
 				.andExpect(jsonPath("$.matches", hasSize(0)));
 
 		// an AREA report scopes the number too, through the governorate of the picked area
-		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + area("TN-12-51") + "}"))
-				.andExpect(status().isCreated());
+		postFromTwoDevices("{\"incidentType\":\"SMOKING\",\"taxiNumber\":\"9099\",\"location\":" + area("TN-12-51") + "}");
 		mvc.perform(get("/api/v1/taxis/lookup").param("number", "9099").param("governorate", "TN-12"))
 				.andExpect(jsonPath("$.matches", hasSize(1)));
 
 		mvc.perform(get("/api/v1/taxis/lookup"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("taxi.lookup.criteria"));
+	}
+
+	/** Three published reports from two installs: just enough for the taxi to become visible. */
+	private void postFromTwoDevices(String json) throws Exception {
+		String a = "pair-a-" + UUID.randomUUID();
+		postFrom(a, json);
+		postFrom("pair-b-" + UUID.randomUUID(), json);
+		postFrom(a, json);
+	}
+
+	private void postFrom(String installId, String json) throws Exception {
+		var request = post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+				.header("X-Client-Platform", "android")
+				.content(json);
+		if (installId != null) {
+			request.header("X-Install-Id", installId);
+		}
+		mvc.perform(request)
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("PUBLISHED"));
 	}
 
 	@Test
