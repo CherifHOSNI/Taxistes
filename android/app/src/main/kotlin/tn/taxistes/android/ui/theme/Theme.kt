@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
 object Tokens {
     val Taxi = Color(0xFFFFC727)
     val Ink = Color(0xFF1B1F2A)
-    /** 4.5:1 on [Background] and on the navigation bar too (WCAG AA), like the web `--muted`. */
-    val Muted = Color(0xFF646B78)
+    /** About 7:1 on [Background], like the web `--muted` and iOS `secondary` (the iOS audit wants more than 4.5:1). */
+    val Muted = Color(0xFF4B5563)
     val Background = Color(0xFFF5F6F8)
     val Border = Color(0xFFE5E7EB)
     val Success = Color(0xFF16A34A)

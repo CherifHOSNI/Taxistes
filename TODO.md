@@ -94,10 +94,11 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       (`PersonalDataBackfill`). Les prénoms sont seulement surlignés pour les modérateurs. Reste :
   - faire relire et compléter `moderation/first-names.txt` (prénoms tunisiens, graphies arabizi et arabes) ;
   - le comptage `maskedData` n'est pas affiché pour un signalement envoyé plus tard par l'outbox (Android, iOS).
-- [ ] **Phase 8, accessibilité** (2026-10-30) : audits automatiques sur les trois clients (`docs/accessibility.md`),
-      palette assombrie (`muted` `#646B78`, `good` `#0369A1`). Web (axe) et Android (ATF strict) passent. Reste :
-  - **iOS : `AccessibilityAuditUITests` échoue encore** (carte, formulaire du compte, bouton retour système) : voir
-    le tableau « Known gaps » de `docs/accessibility.md` ;
+- [x] **Phase 8, accessibilité** (2026-10-30) : audits automatiques sur les trois clients (`docs/accessibility.md`),
+      palette assombrie (`muted` `#4B5563`, `good` `#0369A1`). Web (axe), Android (ATF strict) et iOS passent. Reste :
+  - iOS : l'audit passe depuis la partie 2, avec des exceptions vérifiées sur capture (`docs/accessibility.md`).
+    Le gris secondaire est passé à `#4B5563` sur les trois clients (décision du 2026-10-30) ;
+  - iOS : le message « Choisissez un type d'incident » s'affiche avant que l'utilisateur ait essayé de continuer ;
   - le mode sombre n'est audité nulle part ;
   - les vérifications manuelles (TalkBack, VoiceOver, clavier) n'ont pas encore été faites ;
   - les audits web, Android et iOS ne tournent pas en CI (même cause que les autres tests e2e).

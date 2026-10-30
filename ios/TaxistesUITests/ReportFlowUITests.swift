@@ -24,6 +24,9 @@ final class ReportFlowUITests: XCTestCase {
     func testAnonymousReportWithAnUnknownPlace() throws {
         for language in ["fr", "en", "ar"] {
             let app = launch(language: language)
+            // the app opens on the home ranking since Phase 7: the map is the second tab
+            app.tabBars.buttons.element(boundBy: 1).tap()
+            XCTAssertTrue(app.buttons["map.report"].waitForExistence(timeout: 10))
             app.buttons["map.report"].tap()
 
             // Step 1: a plate.
@@ -63,7 +66,7 @@ final class ReportFlowUITests: XCTestCase {
     @MainActor
     func testAnonymousAccountShowsTheRecoveryCodeOnce() throws {
         let app = launch(language: "fr")
-        app.tabBars.buttons.element(boundBy: 2).tap()
+        app.tabBars.buttons.element(boundBy: 3).tap() // profile: home, map, search, profile
         let create = app.buttons["account.create"]
         XCTAssertTrue(create.waitForExistence(timeout: 5))
         create.tap()

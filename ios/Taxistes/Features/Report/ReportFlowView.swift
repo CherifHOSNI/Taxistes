@@ -184,7 +184,8 @@ struct PlateField: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            TextField("123", text: $series)
+            // the system placeholder grey is about 2:1 on white: use the secondary text colour
+            TextField("", text: $series, prompt: Text("123").foregroundStyle(Theme.secondary))
                 .multilineTextAlignment(.center)
                 .onChange(of: series) { _, value in series = Plate.digitsOnly(value, max: 3) }
                 .accessibilityIdentifier("plate.series")
@@ -195,7 +196,7 @@ struct PlateField: View {
                 .frame(maxHeight: .infinity)
                 .background(Color.black, in: .rect(cornerRadius: 6))
                 .accessibilityLabel("TU")
-            TextField("4567", text: $number)
+            TextField("", text: $number, prompt: Text("4567").foregroundStyle(Theme.secondary))
                 .multilineTextAlignment(.center)
                 .onChange(of: number) { _, value in number = Plate.digitsOnly(value, max: 4) }
                 .accessibilityIdentifier("plate.number")

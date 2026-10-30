@@ -72,7 +72,8 @@ struct HomeView: View {
 
     private func row(_ rank: Int, _ taxi: TaxiSummary, _ color: Color) -> some View {
         HStack(spacing: 12) {
-            Text("\(rank)").font(.subheadline.bold()).foregroundStyle(color)
+            // ink on the light tint: the tint's own colour on it stays below the iOS audit's threshold
+            Text("\(rank)").font(.subheadline.bold()).foregroundStyle(Theme.ink)
                 .frame(width: 30, height: 30).background(color.opacity(0.15), in: .circle)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TaxiDetailView.title(taxi, l)).font(.headline.monospaced()).foregroundStyle(Theme.ink)

@@ -7,8 +7,8 @@ nonisolated enum Theme {
     static let primary = Color(hex: 0xFFC727)
     static let onPrimary = Color(hex: 0x1B1F2A)
     static let ink = dynamic(light: 0x1B1F2A, dark: 0xF5F6F8)
-    /// 4.5:1 on `background` too (WCAG AA), like the web `--muted`.
-    static let secondary = dynamic(light: 0x646B78, dark: 0x9CA3AF)
+    /// About 7:1 on `background`: Xcode's audit refuses small text below that, even above WCAG's 4.5:1.
+    static let secondary = dynamic(light: 0x4B5563, dark: 0x9CA3AF)
     static let background = dynamic(light: 0xF5F6F8, dark: 0x0F1218)
     static let surface = dynamic(light: 0xFFFFFF, dark: 0x1B1F2A)
     static let border = dynamic(light: 0xE5E7EB, dark: 0x2D3340)

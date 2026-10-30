@@ -3,7 +3,7 @@
   --taxi: #ffc727;
   --taxi-strong: #f2b400;
   --ink: #1b1f2a;
-  --muted: #646b78; /* 4.5:1 on --bg too (WCAG AA) */
+  --muted: #4b5563; /* 7:1 on --bg, enough for the iOS audit too */
   --bg: #f5f6f8;
   --surface: #ffffff;
   --border: #e5e7eb;

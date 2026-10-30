@@ -20,11 +20,13 @@ Automated tools find about a third of the problems. They are not a substitute fo
 
 ## Palette
 
-The shared colours were darkened in Phase 8 because they failed 4.5:1:
+The shared colours were darkened in Phase 8 because they failed 4.5:1. The secondary grey was first set to
+`#646B78` (5.3:1, enough for WCAG AA), then darkened again because Xcode's audit refuses small text at that
+ratio (user decision, 2026-10-30):
 
 | Token | Before | After | Contrast now |
 |---|---|---|---|
-| muted / secondary text | `#6B7280` (4.47:1 on the page background) | `#646B78` | 4.96:1 on `#F5F6F8`, 5.36:1 on white |
+| muted / secondary text | `#6B7280` (4.47:1 on the page background) | `#4B5563` | 6.99:1 on `#F5F6F8`, 7.56:1 on white |
 | good (praise) | `#0284C7` (4.1:1) | `#0369A1` | 5.9:1 both ways with white |
 
 Green, orange and red stay as they are for icons, bars and large shapes (3:1 is enough there). Text on a
@@ -43,18 +45,27 @@ colour, with the orange in its icon only.
 - [ ] Keyboard only on the web: focus visible everywhere, no trap in the map or the dialogs.
 - [ ] Dark mode on Android and iOS: the audits run in light mode only.
 
+## iOS audit: what it ignores, and why
+
+`AccessibilityAuditUITests` passes since Phase 8 (part 2). Each exception below was checked on a screenshot:
+
+| Ignored | Why |
+|---|---|
+| Contrast on the map tab | Measured wrong over the MapLibre view: ink on white fails there, and the grey measured in the pixels was 5.3:1. The floating controls have opaque backgrounds. |
+| Text with no element on map screens | The street names drawn in the tiles. |
+| "Text clipped" and "Dynamic Type partially unsupported" on the profile `List` | At the largest size (AX5) every row wraps and nothing is cut. |
+| The Cancel/Back button | System navigation bar button (iOS 26 glass). |
+| Text cut by the bottom of the report flow's scrolling area | Hidden under the floating "Continue" bar until scrolled. |
+| The system date and time picker | Dark text on light grey, readable; reported in Arabic only. |
+| "Text clipped" on the plate fields | "4567" fits with room to spare. |
+
+Found and fixed thanks to the audit: severity badges, hit areas of the segmented choices and of "use my
+position", fixed heights and font sizes, the segmented choice overflowing at large sizes (it now stacks), plate
+placeholders in the system's 2:1 grey, rank numbers and the profile section header.
+
 ## Known gaps
 
-The iOS audit (`AccessibilityAuditUITests`) **still fails** after Phase 8. What it reports, and what is known
-about each item:
-
-| Screen | Report | Status |
-|---|---|---|
-| Map tab | Contrast failed on the search pill, the "recent reports" header and its count, the report button | Not understood yet: the colours pass on paper (5.4:1 and more). Probably measured against the map behind the floating controls; to check on a screenshot. |
-| Map tab, place step | "Potentially inaccessible text", no element | Most likely the street names drawn in the map tiles. |
-| Account tab | Text clipped, Dynamic Type partially unsupported, on the `Form` texts and section headers | Not checked by hand yet. The texts use text styles (`.subheadline`, `.title3`), so it may be a `Form` false positive; to check at the largest size. |
-| Report flow | Contrast and Dynamic Type on the toolbar's Cancel/Back button | System navigation bar button (iOS 26 glass). |
-| Report, type step | Contrast on the last type card | The card is under the floating "Continue" bar. |
-| Report, taxi step; Search tab | Text clipped on the "A problem" choice and on the plate number field | To check at the largest size. |
-
-Also not covered: dark mode, on every client.
+- Dark mode is not covered by any automated check.
+- The manual checks above have not been done yet.
+- iOS shows the "choose an incident type" error before the user has tried to continue (seen on the
+  screenshots); not an accessibility rule, but confusing, especially read aloud.

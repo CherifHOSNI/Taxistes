@@ -135,21 +135,25 @@ extension View {
     }
 }
 
-/// Segmented choice with the app's look (fixed width options, yellow selection).
+/// Segmented choice with the app's look (fixed width options, yellow selection). At the accessibility text
+/// sizes the options stack, so a long label wraps instead of spilling out of the bar.
 struct ChoiceBar<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var selection: Value
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 4) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
             ForEach(options, id: \.0) { value, label in
                 Button {
                     selection = value
                 } label: {
                     Text(label)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(2)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(selection == value ? Theme.onPrimary : Theme.ink)
                         .background(selection == value ? Theme.primary : .clear, in: .rect(cornerRadius: 8))
