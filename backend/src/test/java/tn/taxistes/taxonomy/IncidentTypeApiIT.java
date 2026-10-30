@@ -1,6 +1,9 @@
 package tn.taxistes.taxonomy;
 
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -24,11 +27,31 @@ class IncidentTypeApiIT {
 	void listsSeededTypesInEnglishByDefault() throws Exception {
 		mvc.perform(get("/api/v1/incident-types"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(8)))
+				.andExpect(jsonPath("$", hasSize(9)))
 				.andExpect(jsonPath("$[0].code").value("REFUSED_TO_STOP"))
 				.andExpect(jsonPath("$[0].label").value("Refused to stop"))
 				.andExpect(jsonPath("$[0].severity").value(2))
+				.andExpect(jsonPath("$[0].polarity").value("NEGATIVE"))
+				.andExpect(jsonPath("$[*].code", hasItem("ACCIDENT")))
 				.andExpect(jsonPath("$[-1].code").value("OTHER"));
+	}
+
+	@Test
+	void positiveTypesAreListedOnlyWhenAskedFor() throws Exception {
+		mvc.perform(get("/api/v1/incident-types").param("polarity", "POSITIVE").header("Accept-Language", "fr"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(5)))
+				.andExpect(jsonPath("$[0].code").value("GOOD_DRIVING"))
+				.andExpect(jsonPath("$[0].label").value("Bonne conduite"))
+				.andExpect(jsonPath("$[1].label").value("Tarif conforme"))
+				.andExpect(jsonPath("$[*].polarity", everyItem(is("POSITIVE"))));
+
+		mvc.perform(get("/api/v1/incident-types").param("polarity", "all"))
+				.andExpect(jsonPath("$", hasSize(14)));
+
+		mvc.perform(get("/api/v1/incident-types").param("polarity", "neutral"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("taxonomy.polarity.unknown"));
 	}
 
 	@Test

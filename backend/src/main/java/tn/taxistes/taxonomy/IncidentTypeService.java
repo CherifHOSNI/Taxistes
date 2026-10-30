@@ -27,25 +27,27 @@ public class IncidentTypeService {
 
 	/** Active types in display order, labelled in {@code locale} with English as fallback. */
 	@Transactional(readOnly = true)
-	public List<IncidentTypeDto> listActive(Locale locale) {
+	public List<IncidentTypeDto> listActive(Locale locale, Polarity polarity) {
 		String lang = SupportedLocales.contentLocale(locale);
 		Map<String, IncidentTypeTranslation> wanted = new HashMap<>();
 		Map<String, IncidentTypeTranslation> english = new HashMap<>();
 		for (IncidentTypeTranslation t : translations.findByIdLocaleIn(List.of(lang, "en"))) {
 			(t.getId().locale().equals(lang) ? wanted : english).put(t.getId().typeCode(), t);
 		}
-		return types.findByActiveTrueOrderBySortOrder().stream().map(type -> {
+		return types.findByActiveTrueOrderBySortOrder().stream()
+				.filter(type -> polarity == null || type.getPolarity() == polarity)
+				.map(type -> {
 			IncidentTypeTranslation t = wanted.getOrDefault(type.getCode(), english.get(type.getCode()));
 			String label = t == null ? type.getCode() : t.getLabel();
 			String description = t == null ? null : t.getDescription();
-			return new IncidentTypeDto(type.getCode(), type.getSeverity(), label, description);
+			return new IncidentTypeDto(type.getCode(), type.getSeverity(), type.getPolarity(), label, description);
 		}).toList();
 	}
 
+	/** The polarity of an active type; a 400 for an unknown or retired one. */
 	@Transactional(readOnly = true)
-	public void requireActive(String code) {
-		if (!types.existsByCodeAndActiveTrue(code)) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "report.type.unknown", code);
-		}
+	public Polarity requireActive(String code) {
+		return types.findByCodeAndActiveTrue(code).map(IncidentType::getPolarity)
+				.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "report.type.unknown", code));
 	}
 }

@@ -14,85 +14,84 @@
   inset: 0;
 }
 
-.map-overlay {
-  position: absolute;
-  inset-block-start: 16px;
-  inset-inline-start: 16px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(360px, calc(100% - 32px));
-  max-height: calc(100% - 32px);
-  overflow-y: auto;
-}
-
 .overlay-card {
   background: var(--surface);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow);
-  padding: 16px;
 }
 
-.intro h1 {
-  font-size: 1.25rem;
-}
-
-.plate-search {
-  display: flex;
-  gap: 8px;
-  margin-block-end: 12px;
-}
-
-.report-cta {
-  width: 100%;
-}
-
-.filters {
+/* One compact row of controls; the map keeps the rest of the screen. */
+.toolbar {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 8px;
+  max-width: calc(100% - 72px); /* leaves the zoom buttons free */
+}
+
+.toolbar .segmented span {
+  padding: 6px 10px;
 }
 
 .period select {
-  min-height: 40px;
+  min-height: 38px;
   width: auto;
 }
 
-.type-filters {
+.status {
   width: 100%;
   margin: 0;
-  padding: 8px 0 0;
+  padding-inline: 4px;
+  color: var(--muted);
+}
+
+.type-filters {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 120px;
+  inset-inline-start: 12px;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 140px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px 16px 16px;
   border: none;
-  border-block-start: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  margin-block-end: 4px;
 }
 
 .type-option {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 32px;
   cursor: pointer;
-}
-
-.status {
-  width: 100%;
-  margin: 0;
-  color: var(--muted);
 }
 
 .legend {
   position: absolute;
   inset-block-end: 24px;
-  inset-inline-start: 16px;
+  inset-inline-start: 12px;
   z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 6px 10px;
 }
 
 .legend-item {
@@ -101,20 +100,64 @@
   gap: 4px;
 }
 
+.sheet-legend {
+  display: none;
+  margin: 0;
+}
+
 @media (max-width: 760px) {
-  .map-overlay {
-    inset-inline: 12px;
-    inset-block-start: 12px;
-    width: auto;
+  .toolbar {
+    inset-block-start: 8px;
+    inset-inline: 8px;
+    max-width: none;
+    gap: 6px;
+    padding: 6px;
   }
 
-  .intro p,
-  .plate-search {
+  .toolbar .segmented {
+    flex-wrap: nowrap;
+    flex: none;
+  }
+
+  .toolbar .segmented span {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+
+  .period {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .period select {
+    width: 100%;
+    min-height: 36px;
+    font-size: 0.85rem;
+  }
+
+  .types-label {
     display: none;
   }
 
+  /* only what needs action: a truncated result or a loading error */
+  .status:not(.notice) {
+    display: none;
+  }
+
+  /* Types open as a sheet over the bottom of the map, above the tab bar. */
+  .type-filters {
+    inset-inline: 0;
+    inset-block: auto 0;
+    width: auto;
+    max-height: 55%;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+
   .legend {
-    inset-block-end: 12px;
-    inset-inline-start: 12px;
+    display: none;
+  }
+
+  .sheet-legend {
+    display: block;
   }
 }

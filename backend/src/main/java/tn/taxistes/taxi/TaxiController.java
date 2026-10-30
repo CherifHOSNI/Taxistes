@@ -39,4 +39,15 @@ class TaxiController {
 			Locale locale) {
 		return new LookupResponse(service.lookup(plate, number, governorate, locale));
 	}
+
+	@GetMapping("/ranking")
+	@Operation(summary = "Best and worst taxis",
+			description = "Among the taxis above the visibility threshold: `best` has the highest share of "
+					+ "positive reports, `worst` the highest share of problems, both weighted by the number of "
+					+ "reports (lower bound of the Wilson interval). A taxi is never in both lists.")
+	TaxiService.Ranking ranking(
+			@Parameter(description = "Taxis per list, 1 to 10") @RequestParam(defaultValue = "3") int limit,
+			Locale locale) {
+		return service.ranking(Math.clamp(limit, 1, TaxiService.MAX_RANKING), locale);
+	}
 }

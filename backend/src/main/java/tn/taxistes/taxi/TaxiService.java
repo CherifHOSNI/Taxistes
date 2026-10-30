@@ -1,8 +1,15 @@
 package tn.taxistes.taxi;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.ToLongFunction;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -10,18 +17,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
+import tn.taxistes.common.TaxistesProperties;
 import tn.taxistes.geo.AdminArea;
 import tn.taxistes.geo.AreaDto;
 
 @Service
 public class TaxiService {
 
+	/** Longest list {@link #ranking} can return. */
+	static final int MAX_RANKING = 10;
+
 	private final TaxiRepository taxis;
 	private final TaxiStatsRepository stats;
+	private final Duration rankingCache;
+	private volatile RankedIds ranked;
 
-	public TaxiService(TaxiRepository taxis, TaxiStatsRepository stats) {
+	public TaxiService(TaxiRepository taxis, TaxiStatsRepository stats, TaxistesProperties properties) {
 		this.taxis = taxis;
 		this.stats = stats;
+		this.rankingCache = properties.taxis().rankingCache();
 	}
 
 	/**
@@ -85,9 +99,66 @@ public class TaxiService {
 		return matches.stream().flatMap(t -> summary(t, lang).stream()).toList();
 	}
 
+	/**
+	 * The best and the worst taxis among those above the visibility threshold; a taxi is never in both.
+	 * Taxis are ordered by the share of their reports that are positive (or negative): the lower bound of
+	 * the 95 % Wilson interval, so a taxi needs several concordant reports to outrank one with a single
+	 * report. The order is computed over every report, so it is kept for {@code taxistes.taxis.ranking-cache}.
+	 */
+	@Transactional(readOnly = true)
+	public Ranking ranking(int limit, Locale locale) {
+		String lang = SupportedLocales.contentLocale(locale);
+		RankedIds ranked = rankedIds();
+		List<UUID> best = ranked.best().stream().limit(limit).toList();
+		List<UUID> worst = ranked.worst().stream().filter(id -> !best.contains(id)).limit(limit).toList();
+		return new Ranking(summaries(best, lang), summaries(worst, lang));
+	}
+
+	private record RankedIds(List<UUID> best, List<UUID> worst, Instant computedAt) {
+	}
+
+	private RankedIds rankedIds() {
+		RankedIds cached = ranked;
+		if (cached != null && cached.computedAt().plus(rankingCache).isAfter(Instant.now())) {
+			return cached;
+		}
+		List<TaxiStatsRepository.Score> scores = stats.visibleScores();
+		RankedIds fresh = new RankedIds(top(scores, s -> s.positive()), top(scores, s -> s.total() - s.positive()),
+				Instant.now());
+		ranked = fresh;
+		return fresh;
+	}
+
+	private static List<UUID> top(List<TaxiStatsRepository.Score> scores,
+			ToLongFunction<TaxiStatsRepository.Score> wanted) {
+		return scores.stream()
+				.filter(s -> wanted.applyAsLong(s) > 0)
+				.sorted(Comparator.comparingDouble((TaxiStatsRepository.Score s) -> -wilsonLowerBound(wanted.applyAsLong(s), s.total()))
+						.thenComparing(s -> -s.total())
+						.thenComparing(TaxiStatsRepository.Score::taxiId))
+				.limit(MAX_RANKING)
+				.map(TaxiStatsRepository.Score::taxiId)
+				.toList();
+	}
+
+	/** Lower bound of the 95 % Wilson score interval for {@code k} successes out of {@code n}. */
+	static double wilsonLowerBound(long k, long n) {
+		double z = 1.96;
+		double p = (double) k / n;
+		return (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4.0 * n * n))) / (1 + z * z / n);
+	}
+
+	public record Ranking(List<TaxiSummaryDto> best, List<TaxiSummaryDto> worst) {
+	}
+
+	private List<TaxiSummaryDto> summaries(List<UUID> ids, String lang) {
+		Map<UUID, Taxi> byId = taxis.findAllById(ids).stream().collect(Collectors.toMap(Taxi::getId, t -> t));
+		return ids.stream().map(byId::get).flatMap(t -> summary(t, lang).stream()).toList();
+	}
+
 	private Optional<TaxiSummaryDto> summary(Taxi taxi, String lang) {
 		return stats.statsFor(taxi.getId()).map(s -> new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(),
-				taxi.getTaxiNumber(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.byIncidentType(),
-				s.firstReportedAt(), s.lastReportedAt()));
+				taxi.getTaxiNumber(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.positive(),
+				s.total() - s.positive(), s.byIncidentType(), s.firstReportedAt(), s.lastReportedAt()));
 	}
 }

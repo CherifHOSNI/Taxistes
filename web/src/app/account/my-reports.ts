@@ -39,7 +39,10 @@ const PAGE_SIZE = 20;
             @if (r.description) {
               <p class="description small">{{ r.description }}</p>
             }
-            @if (r.status !== 'WITHDRAWN' && r.status !== 'REMOVED') {
+            @if (r.status !== 'WITHDRAWN' && r.status !== 'REMOVED' && !r.withdrawable) {
+              <p class="muted small">{{ 'account.reports.withdrawClosed' | transloco }}</p>
+            }
+            @if (r.withdrawable) {
               @if (confirming() === r.id) {
                 <div class="row">
                   <span class="small">{{ 'account.reports.withdrawConfirm' | transloco }}</span>
@@ -116,7 +119,7 @@ export class MyReports {
     this.api.withdraw(report.id!).subscribe({
       next: () => {
         this.confirming.set(null);
-        this.items.update((list) => list.map((r) => (r.id === report.id ? { ...r, status: 'WITHDRAWN' } : r)));
+        this.items.update((list) => list.map((r) => (r.id === report.id ? { ...r, status: 'WITHDRAWN', withdrawable: false } : r)));
       },
       error: (e: unknown) => this.error.set(e),
     });

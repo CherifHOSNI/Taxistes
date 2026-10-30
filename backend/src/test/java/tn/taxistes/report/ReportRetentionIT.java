@@ -68,7 +68,7 @@ class ReportRetentionIT {
 	}
 
 	@Test
-	void taxisLeftWithoutReportsAreDeleted() throws Exception {
+	void taxisAreKeptWhenTheirLastReportIsDeleted() throws Exception {
 		UUID report = create("4" + (100 + (int) (Math.random() * 800)) + " TU 9" + (100 + (int) (Math.random() * 800)));
 		UUID taxi = (UUID) row(report).get("taxi_id");
 		jdbc.sql("UPDATE report SET status = 'WITHDRAWN', status_changed_at = now() - interval '31 days' WHERE id = :id")
@@ -76,8 +76,9 @@ class ReportRetentionIT {
 
 		job.purge();
 
+		assertThat(exists(report)).isFalse();
 		assertThat(jdbc.sql("SELECT count(*) FROM taxi WHERE id = :id").param("id", taxi).query(Long.class).single())
-				.isZero();
+				.isOne();
 	}
 
 	@Test

@@ -23,7 +23,8 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	public record Jwt(String jwk) {
 	}
 
-	public record Reports(boolean autoPublish, int maxPerHourPerIp, int maxPerHourPerInstall) {
+	/** {@code withdrawWindow}: how long after sending its author can still take a report back. */
+	public record Reports(boolean autoPublish, int maxPerHourPerIp, int maxPerHourPerInstall, Duration withdrawWindow) {
 	}
 
 	public record Auth(Duration accessTokenTtl, Duration refreshTokenTtl, Duration challengeTtl,
@@ -73,8 +74,9 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	/**
 	 * Visibility threshold of a taxi's information (plan §9.12): published reports, and distinct reporting
 	 * devices among them. Below it a lookup answers exactly as for a taxi nobody reported.
+	 * {@code rankingCache}: how long the order of the best / worst ranking is reused.
 	 */
-	public record Taxis(int minReports, int minDistinctDevices) {
+	public record Taxis(int minReports, int minDistinctDevices, Duration rankingCache) {
 	}
 
 	/**

@@ -5,16 +5,17 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 
 ## 🔴 À traiter avant toute mise en ligne publique
 
-- [ ] **Seuil d'affichage des taxis (§9.12) non implémenté.** `GET /taxis/lookup` montre aujourd'hui les compteurs
-      dès le premier signalement. Le seuil prévu est d'au moins 3 signalements publiés venant d'au moins 2 appareils
-      distincts, appliqué en SQL dans `TaxiStatsRepository`. En dessous, la réponse doit être identique à « aucun
-      signalement ». `AccountApiIT.signedInReportsCanBeListedAndWithdrawn` vérifie `totalReports = 0` : ce test devra
-      changer en même temps.
+- [x] **Seuil d'affichage des taxis (§9.12)** : fait en Phase 7 (3 signalements publiés, 2 appareils, en SQL ;
+      sous le seuil le taxi n'est pas renvoyé du tout). Le classement de l'accueil applique le même seuil.
 - [ ] **Effacement de compte incomplet côté vie privée.** `DELETE /me` met `reporter_user_id` à NULL, mais
       `anon_install_hash` reste sur les signalements. Si l'app envoyait aussi `X-Install-Id`, les signalements de
       l'ancien compte restent reliables entre eux. Le mettre aussi à NULL lors de l'effacement.
-- [ ] **Durée de conservation à définir** pour les signalements `WITHDRAWN`, `REMOVED` et `HIDDEN` (conservés
-      indéfiniment aujourd'hui), pour `anon_install_hash` et pour le texte libre.
+- [x] **Durées de conservation** (Phase 7, `ReportRetentionJob`, chaque nuit) : `WITHDRAWN` et `REMOVED` effacés
+      30 jours après la décision ; après 12 mois, `anon_install_hash` et texte libre effacés. Les taxis ne sont
+      jamais supprimés. `HIDDEN` reste conservé (décision réversible). Effet de bord : un vieux signalement anonyme ne
+      compte plus comme appareil distinct pour le seuil §9.12.
+- [ ] **Classement public des « plus signalés »** (accueil) : nommer publiquement les pires plaques augmente le
+      risque de diffamation. À faire valider par le juriste avec le reste (ci-dessous), avant la mise en ligne.
 - [x] **Attestation des appareils (§9.10)** : fait en Phase 6 (paquet `attestation`) sur `POST /reports`,
       `POST /auth/device/register` et `POST /reports/{id}/flag`. Reste avant la mise en ligne :
   - créer le projet Google Cloud lié à Play Console, son compte de service (`TAXISTES_PLAY_SERVICE_ACCOUNT_JSON`),
@@ -28,9 +29,10 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - formulaire de droit de réponse et de contestation (§9.13) ;
   - note publique sur ce que l'attestation Play Integrity révèle à Google.
 - [ ] **Licence** : l'OpenAPI annonce `AGPL-3.0-or-later`, mais le dépôt n'a pas de fichier `LICENSE`.
-- [ ] **Tuiles de carte auto-hébergées (§4)** : le web charge aujourd'hui le style OpenFreeMap, donc chaque
-      visiteur envoie son IP à un tiers. Construire l'extrait PMTiles de la Tunisie (Phase 7) et pointer
-      `MAP_STYLE_URL` / `MAP_ORIGINS` dessus. La page « Confidentialité » le dit explicitement en attendant.
+- [ ] **Tuiles de carte auto-hébergées (§4)** : `infra/tiles/build.sh` construit l'extrait PMTiles et les styles
+      (Phase 7), et le web sait les lire (`pmtiles://`, `{lang}` dans `MAP_STYLE_URL`). Reste : les servir en
+      production (`/tiles/` dans nginx), mettre à jour la page « Confidentialité », et pointer les apps natives
+      sur les styles auto-hébergés.
 - [ ] **Secrets de production** : `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK` et `TAXISTES_EMAIL_KEY` doivent être
       définis, sinon l'app retombe sur des valeurs de dev (avec seulement un WARN dans les logs).
 
@@ -45,8 +47,15 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [x] **Outbox hors ligne Android** (§9.10) : fait (`data/Outbox.kt`, WorkManager, jeton demandé à l'envoi).
       Reste : l'outbox n'est pas visible dans l'app (pas de liste « en attente d'envoi »).
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
-- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V7__drivers.sql` (V6 est pris par la
-      modération), file de modération.
+- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V9__drivers.sql` (V6 modération,
+      V7 rétention, V8 signalements positifs), file de modération.
+- [ ] **Apps natives à aligner sur la Phase 7** (fait côté backend et web seulement) :
+  - mode « saluer un bon taxi » (types `polarity=POSITIVE`, plaque ou numéro + lieu obligatoires) ;
+  - accueil sur le classement (`GET /taxis/ranking`) ;
+  - bouton « retirer » masqué quand `withdrawable = false` (le serveur répond 409 après 30 jours) ;
+  - libellés des types positifs dans la fiche taxi : les apps ne chargent que les types `NEGATIVE` (défaut de
+    `/incident-types`), il faut passer `polarity=ALL` ;
+  - clic sur un point de la carte → fiche du signalement.
 - [x] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : fait en Phase 6 (backend et
       web). Trois comptes distincts masquent un signalement jusqu'à décision (`TAXISTES_MODERATION_AUTO_HIDE_FLAGS`),
       sauf si un modérateur l'a déjà gardé. Reste : le bouton dans les apps Android et iOS (Android doit aussi
@@ -57,6 +66,15 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - le premier admin se crée avec `TAXISTES_BOOTSTRAP_ADMIN_EMAIL` ; son lien d'activation apparaît une fois dans les logs.
 
 ## 🟡 Dette technique et robustesse
+
+- [ ] **Carte avec beaucoup de données** : `GET /reports` renvoie au plus 500 points (les plus récents). Avec le jeu
+      de démonstration (100 000), la vue Tunisie entière ne montre donc qu'un échantillon et les nombres des
+      groupes sont faux. Regrouper côté serveur (par case de grille selon le zoom), ou passer en densité au-dessous
+      d'un zoom donné.
+- [ ] **Classement : premier calcul lent** (~2 s sur 100 000 signalements, puis 5 min de cache). Le recalculer en
+      tâche de fond plutôt qu'à la première requête.
+- [ ] **Tests e2e sensibles au délai** avec la base de démonstration : sur une machine chargée, une réponse dépasse
+      parfois les 5 s d'attente de Playwright (`rtl.spec.ts`). Rejouer sur une base plus petite ou allonger l'attente.
 
 - [ ] **Compteur `taxi.report_count`** : il compte les signalements `PENDING` et `PUBLISHED`. Depuis la Phase 6,
       les décisions de modération le tiennent à jour, mais les lignes antérieures n'ont jamais été recalculées.

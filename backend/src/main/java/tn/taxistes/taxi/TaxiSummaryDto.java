@@ -14,6 +14,8 @@ public record TaxiSummaryDto(
 		@Schema(example = "42") String taxiNumber,
 		AreaDto governorate,
 		long totalReports,
+		@Schema(description = "Reports praising the taxi (positive types)") long positiveReports,
+		@Schema(description = "Reports of a problem (negative types)") long negativeReports,
 		@Schema(description = "Report count per incident type code") Map<String, Long> byIncidentType,
 		Instant firstReportedAt,
 		Instant lastReportedAt) {

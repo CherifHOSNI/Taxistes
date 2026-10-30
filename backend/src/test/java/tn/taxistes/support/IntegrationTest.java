@@ -16,7 +16,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 // the whole suite shares one client address
-@SpringBootTest(properties = { "taxistes.reports.max-per-hour-per-ip=1000", "taxistes.auth.max-per-hour-per-ip=1000" })
+@SpringBootTest(properties = { "taxistes.reports.max-per-hour-per-ip=1000", "taxistes.auth.max-per-hour-per-ip=1000",
+		"taxistes.taxis.ranking-cache=0s" })
 @AutoConfigureMockMvc
 @EnabledIf(value = "tn.taxistes.support.DockerAvailable#isAvailable",
 		disabledReason = "Docker is not available — integration tests need a PostGIS container")

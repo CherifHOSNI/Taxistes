@@ -1,6 +1,7 @@
 package tn.taxistes.taxonomy;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -8,5 +9,5 @@ public interface IncidentTypeRepository extends JpaRepository<IncidentType, Stri
 
 	List<IncidentType> findByActiveTrueOrderBySortOrder();
 
-	boolean existsByCodeAndActiveTrue(String code);
+	Optional<IncidentType> findByCodeAndActiveTrue(String code);
 }

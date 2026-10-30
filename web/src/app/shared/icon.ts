@@ -16,6 +16,9 @@ const PATHS = {
   layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5',
   pin: 'M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   key: 'M14 10a4 4 0 1 0-3.5 4L13 16.5V19h2.5v2H18v-2.5l-4.5-4.5',
+  home: 'M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10',
+  thumb: 'M7 10v11H3V10h4Zm0 0 4-7a2.5 2.5 0 0 1 2.5 3L13 10h5.5a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7',
+  sliders: 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4',
 } as const;
 
 export type IconName = keyof typeof PATHS;

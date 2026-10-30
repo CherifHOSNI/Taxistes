@@ -8,10 +8,14 @@
 
   <nav class="main-nav" [attr.aria-label]="'nav.label' | transloco">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <app-icon name="home" /><span>{{ 'nav.home' | transloco }}</span>
+    </a>
+    <a routerLink="/map" routerLinkActive="active">
       <app-icon name="map" /><span>{{ 'nav.map' | transloco }}</span>
     </a>
     <a routerLink="/taxi" routerLinkActive="active">
-      <app-icon name="search" /><span>{{ 'nav.taxi' | transloco }}</span>
+      <app-icon name="search" /><span class="label-long">{{ 'nav.taxi' | transloco }}</span>
+      <span class="label-short">{{ 'nav.taxiShort' | transloco }}</span>
     </a>
     <a routerLink="/report" routerLinkActive="active" class="nav-cta">
       <app-icon name="report" /><span>{{ 'nav.report' | transloco }}</span>

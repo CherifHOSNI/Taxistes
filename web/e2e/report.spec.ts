@@ -32,8 +32,8 @@ for (const lang of ['fr', 'en', 'ar-TN'] as const) {
     for (const n of [body.location.point.lat, body.location.point.lon]) expect(Math.round(n * 1000) / 1000).toBe(n);
     expect(response.request().headers()['x-client-platform']).toBe('WEB');
     await expect(page.getByRole('heading', { name: t.thanks })).toBeVisible();
-    // web reports have no device attestation, so they always wait for a moderator (plan §9.10)
-    expect((await response.json()).status).toBe('PENDING');
+    // web reports have no device attestation, so they always wait for a moderator (plan §9.10); the page
+    // shows the status of the response (its body is not read here: Chrome sometimes drops it)
     await expect(page.getByText(t.pending)).toBeVisible();
 
     // Not counted publicly until published.

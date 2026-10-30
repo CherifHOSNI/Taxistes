@@ -11,7 +11,9 @@
     "account": "Account",
     "myAccount": "My account",
     "language": "Language",
-    "about": "Privacy & about"
+    "about": "Privacy & about",
+    "home": "Home",
+    "taxiShort": "Taxis"
   },
   "footer": {
     "tagline": "Anonymous reports, no ads, no trackers.",
@@ -25,7 +27,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "backToMap": "Back to the map",
-    "captcha": "Please complete the check above, which shows you are not a robot."
+    "captcha": "Please complete the check above, which shows you are not a robot.",
+    "close": "Close"
   },
   "errors": {
     "offline": "No connection. Check your network and try again.",
@@ -78,18 +81,23 @@
       "title": "Not enough reports",
       "body": "No published reports for this taxi, or not enough yet to show."
     },
-    "disclaimer": "These figures summarise passenger reports. They don't prove wrongdoing and don't identify anyone."
+    "disclaimer": "These figures summarise passenger reports. They don't prove wrongdoing and don't identify anyone.",
+    "positive": "{{count}} positive report(s)",
+    "negative": "{{count}} problem(s)"
   },
   "report": {
     "title": "Report an incident",
     "lead": "No account needed. Only the incident type is required.",
     "type": {
       "title": "What happened?",
-      "required": "Choose an incident type."
+      "required": "Choose an incident type.",
+      "titlePositive": "What was good?"
     },
     "taxi": {
       "title": "Which taxi?",
-      "hint": "Optional. The plate or number groups reports about the same vehicle."
+      "hint": "Optional. The plate or number groups reports about the same vehicle.",
+      "hintPositive": "Required: the plate, or the number and the place.",
+      "required": "Give the taxi’s plate or number."
     },
     "when": "Date and time",
     "whenInvalid": "Enter a date that isn't in the future.",
@@ -129,7 +137,8 @@
       "linked": "This report will be linked to your pseudonym so you can find or withdraw it. It stays anonymous to everyone else.",
       "fix": "Fix the fields in red.",
       "send": "Send report",
-      "sending": "Sending…"
+      "sending": "Sending…",
+      "sendPositive": "Send my review"
     },
     "done": {
       "title": "Thank you for your report",
@@ -140,7 +149,17 @@
       "toMap": "See the map",
       "another": "New report",
       "myReports": "My reports",
-      "area": "Placed in: {{name}}"
+      "area": "Placed in: {{name}}",
+      "titlePositive": "Thanks for the feedback",
+      "publishedPositive": "It already counts in this taxi’s summary and in the ranking.",
+      "toHome": "See the ranking"
+    },
+    "titlePositive": "Praise a good taxi",
+    "leadPositive": "A decent driver deserves credit. No account needed.",
+    "kind": {
+      "label": "Kind of report",
+      "NEGATIVE": "A problem",
+      "POSITIVE": "A good taxi"
     }
   },
   "card": {
@@ -196,7 +215,8 @@
       "empty": "You haven't sent any report with this account yet.",
       "withdraw": "Withdraw",
       "withdrawConfirm": "Remove it from the map and the statistics?",
-      "more": "Show more"
+      "more": "Show more",
+      "withdrawClosed": "Sent more than 30 days ago: it can no longer be withdrawn."
     },
     "recovery": {
       "title": "Account recovery",
@@ -396,5 +416,23 @@
       "disable": "Disable",
       "enable": "Enable"
     }
+  },
+  "home": {
+    "title": "Taxis, as their passengers see them",
+    "lead": "Look up a plate, report a problem or praise a good driver. Everything is anonymous.",
+    "reportProblem": "Report a problem",
+    "praise": "Praise a good taxi",
+    "toMap": "See the map",
+    "best": {
+      "title": "Best rated",
+      "hint": "The highest share of positive reports."
+    },
+    "worst": {
+      "title": "Most reported",
+      "hint": "The highest share of reported problems."
+    },
+    "empty": "Not enough reports yet for a ranking.",
+    "share": "{{share}}% positive reports",
+    "method": "Ranked among taxis reported at least 3 times by at least 2 people, weighted by the number of reports."
   }
 }

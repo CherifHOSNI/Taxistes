@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -319,6 +321,63 @@ class ReportApiIT {
 		mvc.perform(get("/api/v1/taxis/lookup"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("taxi.lookup.criteria"));
+	}
+
+	@Test
+	void praiseNeedsATaxiAndStaysOffTheIncidentMap() throws Exception {
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"GOOD_DRIVING\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.positive.taxiRequired"));
+		// a number alone is not a taxi identity
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"incidentType\":\"FAIR_FARE\",\"taxiNumber\":\"77\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("report.positive.taxiRequired"));
+
+		// Kairouan: no other test reports there
+		String kairouan = "{\"lat\": 35.6781, \"lon\": 10.0963}";
+		postFrom("praise-" + UUID.randomUUID(),
+				"{\"incidentType\":\"COURTEOUS\",\"plate\":\"201 TU 3030\",\"location\":" + exact(kairouan) + "}");
+		mvc.perform(get("/api/v1/reports").param("bbox", "10.09,35.67,10.10,35.69"))
+				.andExpect(jsonPath("$.features", hasSize(0)));
+		mvc.perform(get("/api/v1/reports").param("bbox", "10.09,35.67,10.10,35.69").param("types", "COURTEOUS"))
+				.andExpect(jsonPath("$.features", hasSize(1)));
+	}
+
+	@Test
+	void rankingListsTheBestAndWorstVisibleTaxis() throws Exception {
+		String good = "3" + (10 + (int) (Math.random() * 89)) + " TU 1" + (100 + (int) (Math.random() * 899));
+		String bad = "3" + (10 + (int) (Math.random() * 89)) + " TU 2" + (100 + (int) (Math.random() * 899));
+		String mixed = "3" + (10 + (int) (Math.random() * 89)) + " TU 3" + (100 + (int) (Math.random() * 899));
+		for (int i = 0; i < 10; i++) {
+			postFrom("rank-" + UUID.randomUUID(), "{\"incidentType\":\"GOOD_DRIVING\",\"plate\":\"" + good + "\"}");
+			postFrom("rank-" + UUID.randomUUID(), "{\"incidentType\":\"HARASSMENT\",\"plate\":\"" + bad + "\"}");
+		}
+		for (int i = 0; i < 5; i++) {
+			postFrom("rank-" + UUID.randomUUID(), "{\"incidentType\":\"FAIR_FARE\",\"plate\":\"" + mixed + "\"}");
+		}
+		postFrom("rank-" + UUID.randomUUID(), "{\"incidentType\":\"SMOKING\",\"plate\":\"" + mixed + "\"}");
+
+		String goodPlate = good.replace(" ", "");
+		String badPlate = bad.replace(" ", "");
+		String mixedPlate = mixed.replace(" ", "");
+		mvc.perform(get("/api/v1/taxis/ranking").param("limit", "10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.best[*].plate", hasItem(goodPlate)))
+				.andExpect(jsonPath("$.best[*].plate", hasItem(mixedPlate)))
+				.andExpect(jsonPath("$.worst[*].plate", hasItem(badPlate)))
+				.andExpect(jsonPath("$.worst[*].plate", not(hasItem(mixedPlate))))
+				.andExpect(jsonPath("$.best[*].plate", not(hasItem(badPlate))));
+
+		mvc.perform(get("/api/v1/taxis/lookup").param("plate", mixed))
+				.andExpect(jsonPath("$.matches[0].totalReports").value(6))
+				.andExpect(jsonPath("$.matches[0].positiveReports").value(5))
+				.andExpect(jsonPath("$.matches[0].negativeReports").value(1));
+
+		mvc.perform(get("/api/v1/taxis/ranking"))
+				.andExpect(jsonPath("$.best.length()", lessThanOrEqualTo(3)))
+				.andExpect(jsonPath("$.worst.length()", lessThanOrEqualTo(3)));
 	}
 
 	/** Three published reports from two installs: just enough for the taxi to become visible. */

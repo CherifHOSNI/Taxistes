@@ -8,6 +8,7 @@
   --surface: #ffffff;
   --border: #e5e7eb;
   --success: #16a34a;
+  --good: #0284c7;
   --warning: #d97706;
   --danger: #dc2626;
   --radius-card: 12px;
@@ -245,9 +246,19 @@ main {
     flex-direction: column;
     justify-content: center;
     gap: 2px;
-    padding-inline: 4px;
-    font-size: 0.72rem;
+    padding-inline: 2px;
+    font-size: 0.7rem;
     text-align: center;
+  }
+
+  .main-nav .label-long {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .main-nav .label-short {
+    display: none;
   }
 }
 
@@ -338,6 +349,27 @@ main {
   background: var(--ink);
   border-color: var(--ink);
   color: #fff;
+}
+
+.btn-good {
+  background: var(--good);
+  border-color: var(--good);
+  color: #fff;
+}
+
+.btn-good:hover {
+  background: color-mix(in srgb, var(--good) 85%, black);
+}
+
+/* A Tunisian plate, as drawn on the taxi page, the ranking and the cards */
+.plate {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
 }
 
 .btn-danger {

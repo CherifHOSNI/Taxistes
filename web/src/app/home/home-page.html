@@ -1,0 +1,74 @@
+<div class="page home">
+  <section class="hero">
+    <h1>{{ 'home.title' | transloco }}</h1>
+    <p class="lead">{{ 'home.lead' | transloco }}</p>
+    <form class="plate-search" role="search" (submit)="$event.preventDefault(); searchPlate()">
+      <label class="visually-hidden" for="home-plate">{{ 'taxi.plate' | transloco }}</label>
+      <input id="home-plate" type="search" class="ltr-input" autocomplete="off"
+        [placeholder]="'taxi.platePlaceholder' | transloco" name="plate" [ngModel]="plate()"
+        (ngModelChange)="plate.set($event)" />
+      <button class="btn btn-dark" type="submit">
+        <app-icon name="search" [size]="18" /><span class="hide-small">{{ 'taxi.search' | transloco }}</span>
+      </button>
+    </form>
+    <div class="ctas">
+      <a class="btn btn-primary" routerLink="/report"><app-icon name="report" [size]="18" />{{ 'home.reportProblem' | transloco }}</a>
+      <a class="btn btn-good" routerLink="/report" [queryParams]="{ kind: 'positive' }">
+        <app-icon name="thumb" [size]="18" />{{ 'home.praise' | transloco }}
+      </a>
+      <a class="btn" routerLink="/map"><app-icon name="map" [size]="18" />{{ 'home.toMap' | transloco }}</a>
+    </div>
+  </section>
+
+  <app-error [error]="ranking.error()" />
+
+  <div class="rankings" aria-live="polite">
+    @for (list of ['best', 'worst']; track list) {
+      <section class="card ranking" [class]="list">
+        <h2>
+          <app-icon [name]="list === 'best' ? 'thumb' : 'report'" [size]="20" />
+          {{ 'home.' + list + '.title' | transloco }}
+        </h2>
+        <p class="muted small">{{ 'home.' + list + '.hint' | transloco }}</p>
+        @if (ranking.isLoading() && !ranking.hasValue()) {
+          <p class="muted">{{ 'common.loading' | transloco }}</p>
+        } @else {
+          @let taxis = list === 'best' ? ranking.value()?.best : ranking.value()?.worst;
+          @if (!taxis?.length) {
+            <p class="muted">{{ 'home.empty' | transloco }}</p>
+          }
+          <ol>
+            @for (taxi of taxis; track taxi.id; let i = $index) {
+              <li>
+                <a class="taxi-row" routerLink="/taxi" [queryParams]="lookupParams(taxi)">
+                  <span class="rank">{{ i + 1 }}</span>
+                  <span class="who">
+                    @if (taxi.plate) {
+                      <span class="plate ltr-input">{{ plateOf(taxi) }}</span>
+                    } @else {
+                      <span class="plate">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>
+                    }
+                    @if (taxi.governorate?.name) {
+                      <span class="muted small">{{ taxi.governorate!.name }}</span>
+                    }
+                  </span>
+                  <span class="score">
+                    <span class="meter" [attr.aria-label]="'home.share' | transloco: { share: positiveShare(taxi) }">
+                      <span [style.width.%]="positiveShare(taxi)"></span>
+                    </span>
+                    <span class="small">
+                      <span class="good">+{{ taxi.positiveReports }}</span> ·
+                      <span class="bad">−{{ taxi.negativeReports }}</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    }
+  </div>
+
+  <p class="alert small">{{ 'home.method' | transloco }} {{ 'taxi.disclaimer' | transloco }}</p>
+</div>

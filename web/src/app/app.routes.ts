@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./map/map-page').then((m) => m.MapPage) },
+  { path: '', loadComponent: () => import('./home/home-page').then((m) => m.HomePage) },
+  { path: 'map', loadComponent: () => import('./map/map-page').then((m) => m.MapPage) },
   { path: 'report', loadComponent: () => import('./report/report-page').then((m) => m.ReportPage) },
   { path: 'reports/:id', loadComponent: () => import('./report/report-card-page').then((m) => m.ReportCardPage) },
   { path: 'taxi', loadComponent: () => import('./taxi/taxi-page').then((m) => m.TaxiPage) },

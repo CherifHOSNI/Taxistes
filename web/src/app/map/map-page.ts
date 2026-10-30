@@ -10,16 +10,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 
 import { MapQuery, PublicApi, ReportFeatureCollection } from '../api/api';
 import { APP_CONFIG } from '../core/config';
 import { LanguageService } from '../core/language';
-import { ReferenceData, SEVERITY_COLORS, severityColor } from '../core/reference-data';
+import { ReferenceData, SEVERITY_COLORS, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
 import { createMap, sinceFor, Period, PERIODS, viewBox } from './map-support';
 
@@ -30,7 +29,7 @@ const MAX_POINTS = 500; // server default limit of GET /reports
 
 @Component({
   selector: 'app-map-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, Icon],
+  imports: [TranslocoPipe, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './map-page.html',
   styleUrl: './map-page.css',
@@ -39,12 +38,14 @@ export class MapPage {
   private readonly api = inject(PublicApi);
   private readonly config = inject(APP_CONFIG);
   private readonly router = inject(Router);
-  private readonly transloco = inject(TranslocoService);
+  private readonly route = inject(ActivatedRoute);
   private readonly lang = inject(LanguageService).current;
   protected readonly ref = inject(ReferenceData);
 
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private map?: MapLibreMap;
+  /** Set once the sources and layers exist; the style may report itself unloaded again while glyphs load. */
+  private ready = false;
   private readonly reload$ = new Subject<void>();
   private request?: Subscription;
 
@@ -54,7 +55,6 @@ export class MapPage {
   protected readonly filtersOpen = signal(false);
   protected readonly count = signal<number | null>(null);
   protected readonly loadError = signal(false);
-  protected readonly plate = signal('');
 
   protected readonly periods = PERIODS;
   protected readonly severityColors = SEVERITY_COLORS;
@@ -95,14 +95,15 @@ export class MapPage {
     this.selectedTypes.set(new Set());
   }
 
-  protected searchPlate(): void {
-    const plate = this.plate().trim();
-    if (plate) void this.router.navigate(['/taxi'], { queryParams: { plate } });
-  }
-
   private async initMap(): Promise<void> {
-    const map = await createMap(this.container().nativeElement, this.config);
+    const map = await createMap(this.container().nativeElement, this.config, this.lang());
     this.map = map;
+    // `/map?lat=36.8&lon=10.18&zoom=15` opens on a place (shared links, end-to-end tests)
+    const params = this.route.snapshot.queryParamMap;
+    const [lat, lon] = [Number(params.get('lat')), Number(params.get('lon'))];
+    if (params.has('lat') && params.has('lon') && Number.isFinite(lat) && Number.isFinite(lon)) {
+      map.jumpTo({ center: [lon, lat], zoom: Number(params.get('zoom')) || 15 });
+    }
     map.on('load', () => {
       map.addSource('reports', {
         type: 'geojson',
@@ -147,7 +148,7 @@ export class MapPage {
         filter: ['has', 'point_count'],
         layout: {
           'text-field': ['get', 'point_count_abbreviated'],
-          'text-font': ['Noto Sans Bold'],
+          'text-font': ['Noto Sans Bold'], // both base maps (OpenFreeMap, our Protomaps build) ship it
           'text-size': 13,
           'text-allow-overlap': true,
         },
@@ -174,13 +175,14 @@ export class MapPage {
         map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
       }
       map.on('moveend', () => this.reload$.next());
+      this.ready = true;
       this.reload$.next();
     });
   }
 
   private load(): void {
     const map = this.map;
-    if (!map?.isStyleLoaded() || !map.getSource('reports')) return;
+    if (!map || !this.ready) return;
     const types = [...this.selectedTypes()];
     const query: MapQuery = { bbox: viewBox(map), since: sinceFor(this.period()), types };
     const heat = this.mode() === 'heatmap';
@@ -222,7 +224,7 @@ export class MapPage {
   private applySeverityColors(): void {
     const types = this.ref.incidentTypes.value();
     if (!this.map?.getLayer('report') || !types.length) return;
-    const pairs = types.flatMap((t) => [t.code!, severityColor(t.severity)]);
+    const pairs = types.flatMap((t) => [t.code!, typeColor(t)]);
     const match = ['match', ['get', 'incidentType'], ...pairs, '#f59e0b'] as unknown as ExpressionSpecification;
     this.map.setPaintProperty('report', 'circle-color', match);
   }
@@ -235,34 +237,10 @@ export class MapPage {
     this.map.easeTo({ center: pointOf(feature), zoom });
   }
 
-  private async openReport(e: MapLayerMouseEvent): Promise<void> {
-    const feature = e.features?.[0];
-    if (!feature || !this.map) return;
-    const { Popup } = await import('maplibre-gl');
-    const p = feature.properties as Record<string, string>;
-
-    // Built with DOM nodes, never innerHTML: labels come from the network.
-    const root = document.createElement('div');
-    root.className = 'report-popup';
-    const title = document.createElement('strong');
-    title.textContent = this.ref.typeLabel(p['incidentType']);
-    const meta = document.createElement('div');
-    meta.className = 'muted small';
-    const date = new Date(p['occurredAt']).toLocaleDateString(this.lang(), { dateStyle: 'medium' });
-    meta.textContent = [date, this.ref.governorateName(p['governorate'])].filter(Boolean).join(' · ');
-    const link = document.createElement('a');
-    link.href = `/reports/${encodeURIComponent(p['id'])}`;
-    link.textContent = this.transloco.translate('map.openReport');
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      void this.router.navigate(['/reports', p['id']]);
-    });
-    root.append(title, meta, link);
-
-    new Popup({ closeButton: true, maxWidth: '260px' })
-      .setLngLat(pointOf(feature))
-      .setDOMContent(root)
-      .addTo(this.map);
+  /** A tap on a point opens that report. */
+  private openReport(e: MapLayerMouseEvent): void {
+    const id = e.features?.[0]?.properties?.['id'];
+    if (id) void this.router.navigate(['/reports', id]);
   }
 }
 

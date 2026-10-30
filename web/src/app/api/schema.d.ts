@@ -419,6 +419,26 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/taxis/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Best and worst taxis
+         * @description Among the taxis above the visibility threshold: `best` has the highest share of positive reports, `worst` the highest share of problems, both weighted by the number of reports (lower bound of the Wilson interval). A taxi is never in both lists.
+         */
+        get: operations["ranking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/taxis/lookup": {
         parameters: {
             query?: never;
@@ -1039,8 +1059,9 @@ export interface components {
             /** @description true: draw a new random pseudonym */
             regeneratePseudonym?: boolean;
         };
-        LookupResponse: {
-            matches?: components["schemas"]["TaxiSummaryDto"][];
+        Ranking: {
+            best?: components["schemas"]["TaxiSummaryDto"][];
+            worst?: components["schemas"]["TaxiSummaryDto"][];
         };
         /** @description Published-report summary for one taxi. Never contains driver or reporter data. */
         TaxiSummaryDto: {
@@ -1053,6 +1074,16 @@ export interface components {
             governorate?: components["schemas"]["AreaDto"];
             /** Format: int64 */
             totalReports?: number;
+            /**
+             * Format: int64
+             * @description Reports praising the taxi (positive types)
+             */
+            positiveReports?: number;
+            /**
+             * Format: int64
+             * @description Reports of a problem (negative types)
+             */
+            negativeReports?: number;
             /** @description Report count per incident type code */
             byIncidentType?: {
                 [key: string]: number;
@@ -1061,6 +1092,9 @@ export interface components {
             firstReportedAt?: string;
             /** Format: date-time */
             lastReportedAt?: string;
+        };
+        LookupResponse: {
+            matches?: components["schemas"]["TaxiSummaryDto"][];
         };
         /** @description Published reports counted per area, AREA reports included */
         AreaStat: {
@@ -1152,6 +1186,8 @@ export interface components {
             location?: components["schemas"]["LatLon"];
             /** @enum {string} */
             locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
+            /** @description The author can still withdraw it: pending or published, and sent less than 30 days ago */
+            withdrawable?: boolean;
         };
         OwnReportPage: {
             items?: components["schemas"]["OwnReportDto"][];
@@ -1185,10 +1221,15 @@ export interface components {
             code?: string;
             /**
              * Format: int32
-             * @description 1 (minor) to 5 (severe)
+             * @description 1 (minor) to 5 (severe); always 1 for positive types
              * @example 2
              */
             severity?: number;
+            /**
+             * @description NEGATIVE: a problem. POSITIVE: praise for a good taxi
+             * @enum {string}
+             */
+            polarity?: "NEGATIVE" | "POSITIVE";
             /** @example Refused to stop */
             label?: string;
             /** @example The taxi was free but did not stop for you. */
@@ -2159,6 +2200,29 @@ export interface operations {
             };
         };
     };
+    ranking: {
+        parameters: {
+            query?: {
+                /** @description Taxis per list, 1 to 10 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ranking"];
+                };
+            };
+        };
+    };
     lookup: {
         parameters: {
             query?: {
@@ -2323,7 +2387,10 @@ export interface operations {
     };
     incidentTypes: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description NEGATIVE (default, the problems), POSITIVE (praise) or ALL */
+                polarity?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

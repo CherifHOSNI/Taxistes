@@ -7,8 +7,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { PublicApi, TaxiSummary } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
-import { ReferenceData, severityColor } from '../core/reference-data';
+import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
+import { formatPlate } from '../shared/plate';
 
 type Criteria = 'plate' | 'number';
 
@@ -76,6 +77,10 @@ export class TaxiPage {
     void this.router.navigate([], { queryParams });
   }
 
+  protected plateOf(plate: string | undefined): string {
+    return formatPlate(plate, this.lang());
+  }
+
   protected typeRows(taxi: TaxiSummary): { code: string; label: string; count: number; color: string; share: number }[] {
     const total = taxi.totalReports || 1;
     return Object.entries(taxi.byIncidentType ?? {})
@@ -83,7 +88,7 @@ export class TaxiPage {
         code,
         label: this.ref.typeLabel(code),
         count,
-        color: severityColor(this.ref.type(code)?.severity),
+        color: typeColor(this.ref.type(code)),
         share: Math.round((count / total) * 100),
       }))
       .sort((a, b) => b.count - a.count);

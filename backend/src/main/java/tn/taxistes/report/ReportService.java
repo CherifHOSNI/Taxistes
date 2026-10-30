@@ -44,6 +44,7 @@ import tn.taxistes.taxi.PlateNormalizer;
 import tn.taxistes.taxi.Taxi;
 import tn.taxistes.taxi.TaxiService;
 import tn.taxistes.taxonomy.IncidentTypeService;
+import tn.taxistes.taxonomy.Polarity;
 
 @Service
 public class ReportService {
@@ -78,7 +79,7 @@ public class ReportService {
 
 	@Transactional
 	public ReportCreatedResponse create(CreateReportRequest req, Context ctx) {
-		incidentTypes.requireActive(req.incidentType());
+		Polarity polarity = incidentTypes.requireActive(req.incidentType());
 		if (IncidentTypeService.OTHER.equals(req.incidentType()) && isBlank(req.description())) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "report.otherDescription.required");
 		}
@@ -98,6 +99,10 @@ public class ReportService {
 		Optional<String> plate = PlateNormalizer.normalizePlate(req.plate());
 		Optional<String> number = PlateNormalizer.normalizeNumber(req.taxiNumber());
 		Taxi taxi = taxiService.resolve(plate, number, placement.governorate()).orElse(null);
+		if (polarity == Polarity.POSITIVE && taxi == null) {
+			// praise only makes sense for a taxi it can be counted on: a plate, or a number with a place
+			throw new ApiException(HttpStatus.BAD_REQUEST, "report.positive.taxiRequired");
+		}
 
 		String lang = SupportedLocales.contentLocale(ctx.locale());
 		ReportStatus status = initialStatus(ctx);
@@ -198,7 +203,7 @@ public class ReportService {
 				r.getStatus(), r.getOccurredAt(), r.getCreatedAt(), r.getRawTaxiNumber(), r.getRawPlate(),
 				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().area(), lang),
 				r.getLocation() == null ? null : new LatLon(r.getLocation().getY(), r.getLocation().getX()),
-				r.getLocationMode())).toList();
+				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r))).toList();
 		return new OwnReportPage(items, page, size, result.getTotalElements());
 	}
 
@@ -207,14 +212,26 @@ public class ReportService {
 	public void withdraw(UUID userId, UUID reportId) {
 		Report report = reports.findByIdAndReporterUserId(reportId, userId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "report.notFound"));
+		if (report.getStatus() != ReportStatus.WITHDRAWN && !withdrawalOpen(report)) {
+			throw new ApiException(HttpStatus.CONFLICT, "report.withdraw.expired",
+					props.reports().withdrawWindow().toDays());
+		}
 		withdraw(report);
 	}
 
-	/** Used when an account is erased with "withdraw my reports". */
+	/** A report can be taken back only during the first days after it was sent (taxistes.reports.withdraw-window). */
+	private boolean withdrawalOpen(Report report) {
+		return report.getCreatedAt().isAfter(Instant.now().minus(props.reports().withdrawWindow()));
+	}
+
+	/**
+	 * Used when an account is erased with "withdraw my reports". Reports past the withdrawal window stay
+	 * published; the erasure still unlinks them from the account.
+	 */
 	@Transactional
 	public void withdrawAll(UUID userId) {
 		reports.findByReporterUserIdAndStatusIn(userId, List.of(ReportStatus.PENDING, ReportStatus.PUBLISHED))
-				.forEach(this::withdraw);
+				.stream().filter(this::withdrawalOpen).forEach(this::withdraw);
 	}
 
 	private void withdraw(Report report) {

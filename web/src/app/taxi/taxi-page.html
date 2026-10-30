@@ -58,7 +58,7 @@
           <header class="taxi-head">
             <div>
               @if (taxi.plate) {
-                <span class="plate ltr-input">{{ taxi.plate }}</span>
+                <span class="plate ltr-input">{{ plateOf(taxi.plate) }}</span>
               }
               @if (taxi.taxiNumber) {
                 <span class="chip">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>
@@ -72,6 +72,11 @@
               <span class="muted small">{{ 'taxi.reports' | transloco: { count: taxi.totalReports } }}</span>
             </div>
           </header>
+
+          <p class="balance">
+            <span class="good"><app-icon name="thumb" [size]="16" />{{ 'taxi.positive' | transloco: { count: taxi.positiveReports } }}</span>
+            <span class="bad"><app-icon name="report" [size]="16" />{{ 'taxi.negative' | transloco: { count: taxi.negativeReports } }}</span>
+          </p>
 
           <ul class="bars">
             @for (row of typeRows(taxi); track row.code) {

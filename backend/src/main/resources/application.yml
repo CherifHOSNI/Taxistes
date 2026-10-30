@@ -88,6 +88,8 @@ taxistes:
     auto-publish: ${TAXISTES_REPORTS_AUTO_PUBLISH:true}
     max-per-hour-per-ip: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP:20}
     max-per-hour-per-install: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_INSTALL:10}
+    # Its author can withdraw a report only this long after sending it; after that it stays.
+    withdraw-window: ${TAXISTES_REPORTS_WITHDRAW_WINDOW:30d}
   attestation:
     # Production: true, so writes without a Play Integrity / App Attest / Turnstile token get a 403.
     required: ${TAXISTES_ATTESTATION_REQUIRED:false}
@@ -126,6 +128,8 @@ taxistes:
     # min-distinct-devices accounts or app installs (plan §9.12).
     min-reports: ${TAXISTES_TAXIS_MIN_REPORTS:3}
     min-distinct-devices: ${TAXISTES_TAXIS_MIN_DISTINCT_DEVICES:2}
+    # The ranking is computed over every report; its order is reused this long.
+    ranking-cache: ${TAXISTES_TAXIS_RANKING_CACHE:5m}
   retention:
     # WITHDRAWN and REMOVED reports are deleted this long after the decision.
     closed-reports: ${TAXISTES_RETENTION_CLOSED_REPORTS:30d}

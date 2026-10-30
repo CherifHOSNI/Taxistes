@@ -11,7 +11,9 @@
     "account": "Compte",
     "myAccount": "Mon compte",
     "language": "Langue",
-    "about": "Confidentialité et à propos"
+    "about": "Confidentialité et à propos",
+    "home": "Accueil",
+    "taxiShort": "Taxis"
   },
   "footer": {
     "tagline": "Signalements anonymes, sans pub ni traceur.",
@@ -25,7 +27,8 @@
     "copy": "Copier",
     "copied": "Copié",
     "backToMap": "Retour à la carte",
-    "captcha": "Complétez la vérification ci-dessus, qui montre que vous n'êtes pas un robot."
+    "captcha": "Complétez la vérification ci-dessus, qui montre que vous n'êtes pas un robot.",
+    "close": "Fermer"
   },
   "errors": {
     "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
@@ -78,18 +81,23 @@
       "title": "Pas assez de signalements",
       "body": "Aucun signalement publié pour ce taxi, ou pas encore assez pour l'afficher."
     },
-    "disclaimer": "Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne."
+    "disclaimer": "Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne.",
+    "positive": "{{count}} retour(s) positif(s)",
+    "negative": "{{count}} problème(s)"
   },
   "report": {
     "title": "Signaler un incident",
     "lead": "Pas besoin de compte. Seul le type d'incident est obligatoire.",
     "type": {
       "title": "Que s'est-il passé ?",
-      "required": "Choisissez un type d'incident."
+      "required": "Choisissez un type d'incident.",
+      "titlePositive": "Qu’est-ce qui était bien ?"
     },
     "taxi": {
       "title": "Quel taxi ?",
-      "hint": "Facultatif. La plaque ou le numéro permettent de regrouper les signalements d'un même véhicule."
+      "hint": "Facultatif. La plaque ou le numéro permettent de regrouper les signalements d'un même véhicule.",
+      "hintPositive": "Obligatoire : la plaque, ou le numéro avec le lieu.",
+      "required": "Indiquez la plaque ou le numéro du taxi."
     },
     "when": "Date et heure",
     "whenInvalid": "Indiquez une date qui n'est pas dans le futur.",
@@ -129,7 +137,8 @@
       "linked": "Ce signalement sera lié à votre pseudonyme, pour que vous puissiez le retrouver ou le retirer. Il reste anonyme pour les autres.",
       "fix": "Corrigez les champs en rouge.",
       "send": "Envoyer le signalement",
-      "sending": "Envoi…"
+      "sending": "Envoi…",
+      "sendPositive": "Envoyer mon avis"
     },
     "done": {
       "title": "Merci pour votre signalement",
@@ -140,7 +149,17 @@
       "toMap": "Voir la carte",
       "another": "Nouveau signalement",
       "myReports": "Mes signalements",
-      "area": "Placé dans : {{name}}"
+      "area": "Placé dans : {{name}}",
+      "titlePositive": "Merci pour ce retour",
+      "publishedPositive": "Il compte déjà dans la fiche et le classement de ce taxi.",
+      "toHome": "Voir le classement"
+    },
+    "titlePositive": "Saluer un bon taxi",
+    "leadPositive": "Un chauffeur correct mérite d’être reconnu. Pas besoin de compte.",
+    "kind": {
+      "label": "Type de retour",
+      "NEGATIVE": "Un problème",
+      "POSITIVE": "Un bon taxi"
     }
   },
   "card": {
@@ -196,7 +215,8 @@
       "empty": "Vous n'avez encore envoyé aucun signalement avec ce compte.",
       "withdraw": "Retirer",
       "withdrawConfirm": "Le retirer de la carte et des statistiques ?",
-      "more": "Afficher plus"
+      "more": "Afficher plus",
+      "withdrawClosed": "Envoyé il y a plus de 30 jours : ne peut plus être retiré."
     },
     "recovery": {
       "title": "Récupération du compte",
@@ -396,5 +416,23 @@
       "disable": "Désactiver",
       "enable": "Réactiver"
     }
+  },
+  "home": {
+    "title": "Les taxis, vus par leurs passagers",
+    "lead": "Cherchez une plaque, signalez un problème ou saluez un bon chauffeur. Tout est anonyme.",
+    "reportProblem": "Signaler un problème",
+    "praise": "Saluer un bon taxi",
+    "toMap": "Voir la carte",
+    "best": {
+      "title": "Les mieux notés",
+      "hint": "La plus forte part de retours positifs."
+    },
+    "worst": {
+      "title": "Les plus signalés",
+      "hint": "La plus forte part de problèmes signalés."
+    },
+    "empty": "Pas encore assez de signalements pour établir un classement.",
+    "share": "{{share}} % de retours positifs",
+    "method": "Classement parmi les taxis signalés au moins 3 fois par au moins 2 personnes, pondéré par le nombre de signalements."
   }
 }

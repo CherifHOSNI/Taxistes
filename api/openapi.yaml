@@ -739,6 +739,32 @@ paths:
                 $ref: "#/components/schemas/MeResponse"
       security:
       - bearer: []
+  /api/v1/taxis/ranking:
+    get:
+      tags:
+      - Taxis
+      summary: Best and worst taxis
+      description: "Among the taxis above the visibility threshold: `best` has the\
+        \ highest share of positive reports, `worst` the highest share of problems,\
+        \ both weighted by the number of reports (lower bound of the Wilson interval).\
+        \ A taxi is never in both lists."
+      operationId: ranking
+      parameters:
+      - name: limit
+        in: query
+        description: "Taxis per list, 1 to 10"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 3
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ranking"
   /api/v1/taxis/lookup:
     get:
       tags:
@@ -948,6 +974,14 @@ paths:
       summary: List active incident types
       description: "Labels follow `Accept-Language` (en, fr, ar-TN)."
       operationId: incidentTypes
+      parameters:
+      - name: polarity
+        in: query
+        description: "NEGATIVE (default, the problems), POSITIVE (praise) or ALL"
+        required: false
+        schema:
+          type: string
+          default: NEGATIVE
       responses:
         "200":
           description: OK
@@ -1848,10 +1882,14 @@ components:
         regeneratePseudonym:
           type: boolean
           description: "true: draw a new random pseudonym"
-    LookupResponse:
+    Ranking:
       type: object
       properties:
-        matches:
+        best:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxiSummaryDto"
+        worst:
           type: array
           items:
             $ref: "#/components/schemas/TaxiSummaryDto"
@@ -1874,6 +1912,14 @@ components:
         totalReports:
           type: integer
           format: int64
+        positiveReports:
+          type: integer
+          format: int64
+          description: Reports praising the taxi (positive types)
+        negativeReports:
+          type: integer
+          format: int64
+          description: Reports of a problem (negative types)
         byIncidentType:
           type: object
           additionalProperties:
@@ -1886,6 +1932,13 @@ components:
         lastReportedAt:
           type: string
           format: date-time
+    LookupResponse:
+      type: object
+      properties:
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxiSummaryDto"
     AreaStat:
       type: object
       description: "Published reports counted per area, AREA reports included"
@@ -2061,6 +2114,10 @@ components:
           - EXACT
           - APPROXIMATE
           - AREA
+        withdrawable:
+          type: boolean
+          description: "The author can still withdraw it: pending or published, and\
+            \ sent less than 30 days ago"
     OwnReportPage:
       type: object
       properties:
@@ -2115,8 +2172,14 @@ components:
         severity:
           type: integer
           format: int32
-          description: 1 (minor) to 5 (severe)
+          description: 1 (minor) to 5 (severe); always 1 for positive types
           example: 2
+        polarity:
+          type: string
+          description: "NEGATIVE: a problem. POSITIVE: praise for a good taxi"
+          enum:
+          - NEGATIVE
+          - POSITIVE
         label:
           type: string
           example: Refused to stop

@@ -55,7 +55,8 @@ public final class ReportDtos {
 	public record OwnReportDto(UUID id, String incidentType, ReportStatus status, Instant occurredAt,
 			Instant createdAt, String taxiNumber, String plate, String description, AreaDto governorate,
 			@Schema(description = "The picked area, or the finest area containing the point") AreaDto area,
-			LatLon location, LocationMode locationMode) {
+			LatLon location, LocationMode locationMode,
+			@Schema(description = "The author can still withdraw it: pending or published, and sent less than 30 days ago") boolean withdrawable) {
 	}
 
 	public record OwnReportPage(List<OwnReportDto> items, int page, int size, long totalItems) {

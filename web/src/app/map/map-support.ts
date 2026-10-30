@@ -14,14 +14,38 @@ const PAN_LIMITS: [[number, number], [number, number]] = [
   [18, 41],
 ];
 
+/** Style file of our base map per UI language (`infra/tiles/styles.mjs`). */
+const STYLE_LANGUAGE: Record<string, string> = { fr: 'fr', en: 'en', 'ar-TN': 'ar' };
+
+/** `mapStyleUrl` may contain `{lang}`, replaced by the style language of the UI language. */
+export function styleUrlFor(template: string, lang: string): string {
+  return template.replace('{lang}', STYLE_LANGUAGE[lang] ?? 'fr');
+}
+
+let setUp: Promise<void> | undefined;
+
+/** Once per page: the worker URL, the pmtiles:// protocol of the self-hosted tiles and Arabic shaping. */
+function setUpMapLibre(maplibre: typeof import('maplibre-gl')): Promise<void> {
+  setUp ??= (async () => {
+    // MapLibre looks for its worker next to its own module, which bundling breaks: serve it as an asset.
+    maplibre.setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
+    const { Protocol } = await import('pmtiles');
+    maplibre.addProtocol('pmtiles', new Protocol().tile);
+    // Arabic labels need contextual shaping and right-to-left layout; loaded only when a label needs it.
+    maplibre.setRTLTextPlugin(new URL('maplibre/mapbox-gl-rtl-text.js', document.baseURI).href, true)
+      .catch(() => undefined); // labels stay readable left to right without it
+  })();
+  return setUp;
+}
+
 /** MapLibre is loaded on demand so the first paint of other pages doesn't pay for it. */
-export async function createMap(container: HTMLElement, config: AppConfig): Promise<MapLibreMap> {
-  const { Map, NavigationControl, AttributionControl, setWorkerUrl } = await import('maplibre-gl');
-  // MapLibre looks for its worker next to its own module, which bundling breaks: serve it as an asset.
-  setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
+export async function createMap(container: HTMLElement, config: AppConfig, lang: string): Promise<MapLibreMap> {
+  const maplibre = await import('maplibre-gl');
+  await setUpMapLibre(maplibre);
+  const { Map, NavigationControl, AttributionControl } = maplibre;
   const map = new Map({
     container,
-    style: config.mapStyleUrl,
+    style: styleUrlFor(config.mapStyleUrl, lang),
     bounds: TUNISIA_BOUNDS,
     fitBoundsOptions: { padding: 24 },
     maxBounds: PAN_LIMITS,
@@ -30,7 +54,9 @@ export async function createMap(container: HTMLElement, config: AppConfig): Prom
     pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
-  map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+  // on a phone the top of the map belongs to the filters: zoom buttons go to the bottom
+  const narrow = window.matchMedia('(max-width: 760px)').matches;
+  map.addControl(new NavigationControl({ showCompass: false }), narrow ? 'bottom-right' : 'top-right');
   map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
   return map;
 }

@@ -2,8 +2,10 @@
   @if (created(); as done) {
     <section class="card done" aria-live="polite">
       <div class="done-mark"><app-icon name="check" [size]="28" /></div>
-      <h1>{{ 'report.done.title' | transloco }}</h1>
-      @if (done.status === 'PUBLISHED') {
+      <h1>{{ (kind() === 'POSITIVE' ? 'report.done.titlePositive' : 'report.done.title') | transloco }}</h1>
+      @if (kind() === 'POSITIVE') {
+        <p>{{ (done.status === 'PUBLISHED' ? 'report.done.publishedPositive' : 'report.done.pending') | transloco }}</p>
+      } @else if (done.status === 'PUBLISHED') {
         <p>{{ 'report.done.published' | transloco }}</p>
       } @else {
         <p>{{ 'report.done.pending' | transloco }}</p>
@@ -17,7 +19,9 @@
         <p class="muted">{{ 'report.done.anonymous' | transloco }}</p>
       }
       <div class="row">
-        <a class="btn btn-dark" routerLink="/">{{ 'report.done.toMap' | transloco }}</a>
+        <a class="btn btn-dark" [routerLink]="kind() === 'POSITIVE' ? '/' : '/map'">
+          {{ (kind() === 'POSITIVE' ? 'report.done.toHome' : 'report.done.toMap') | transloco }}
+        </a>
         <button type="button" class="btn" (click)="reset()">{{ 'report.done.another' | transloco }}</button>
         @if (session.signedIn()) {
           <a class="btn" routerLink="/account">{{ 'report.done.myReports' | transloco }}</a>
@@ -25,13 +29,20 @@
       </div>
     </section>
   } @else {
-    <h1>{{ 'report.title' | transloco }}</h1>
-    <p class="lead">{{ 'report.lead' | transloco }}</p>
+    <h1>{{ (kind() === 'POSITIVE' ? 'report.titlePositive' : 'report.title') | transloco }}</h1>
+    <p class="lead">{{ (kind() === 'POSITIVE' ? 'report.leadPositive' : 'report.lead') | transloco }}</p>
+
+    <div class="segmented kind-switch" role="radiogroup" [attr.aria-label]="'report.kind.label' | transloco">
+      <label><input type="radio" name="kind" [checked]="kind() === 'NEGATIVE'" (change)="setKind('NEGATIVE')" />
+        <span>{{ 'report.kind.NEGATIVE' | transloco }}</span></label>
+      <label class="good"><input type="radio" name="kind" [checked]="kind() === 'POSITIVE'" (change)="setKind('POSITIVE')" />
+        <span>{{ 'report.kind.POSITIVE' | transloco }}</span></label>
+    </div>
 
     <form novalidate (submit)="$event.preventDefault(); submit()">
       <!-- 1. What happened -->
       <fieldset class="card">
-        <legend><h2>{{ 'report.type.title' | transloco }}</h2></legend>
+        <legend><h2>{{ (kind() === 'POSITIVE' ? 'report.type.titlePositive' : 'report.type.title') | transloco }}</h2></legend>
         @if (ref.incidentTypes.isLoading() && !ref.incidentTypes.value().length) {
           <p class="muted">{{ 'common.loading' | transloco }}</p>
         }
@@ -39,12 +50,12 @@
           <app-error [error]="ref.incidentTypes.error()" />
         }
         <div class="type-grid" role="radiogroup" [attr.aria-invalid]="submitted() && errors().type">
-          @for (t of ref.incidentTypes.value(); track t.code) {
+          @for (t of types(); track t.code) {
             <label class="type-card" [class.selected]="incidentType() === t.code">
               <input type="radio" name="incidentType" [value]="t.code" [checked]="incidentType() === t.code"
                 (change)="incidentType.set(t.code!)" required />
               <span class="type-head">
-                <span class="dot" [style.background]="severityColor(t.severity)"></span>
+                <span class="dot" [style.background]="typeColor(t)"></span>
                 <strong>{{ t.label }}</strong>
               </span>
               @if (t.description) {
@@ -61,7 +72,7 @@
       <!-- 2. Which taxi -->
       <fieldset class="card">
         <legend><h2>{{ 'report.taxi.title' | transloco }}</h2></legend>
-        <p class="muted small">{{ 'report.taxi.hint' | transloco }}</p>
+        <p class="muted small">{{ (kind() === 'POSITIVE' ? 'report.taxi.hintPositive' : 'report.taxi.hint') | transloco }}</p>
         <div class="two-cols">
           <div class="field">
             <label for="plate">{{ 'taxi.plate' | transloco }}</label>
@@ -76,6 +87,9 @@
               (ngModelChange)="taxiNumber.set($event)" />
           </div>
         </div>
+        @if (submitted() && errors().taxi) {
+          <p class="field-error">{{ 'report.taxi.required' | transloco }}</p>
+        }
       </fieldset>
 
       <!-- 3. When and where -->
@@ -154,7 +168,7 @@
           <p class="field-error" role="alert">{{ 'common.captcha' | transloco }}</p>
         }
         <button type="submit" class="btn btn-primary submit" [disabled]="sending()">
-          {{ (sending() ? 'report.submit.sending' : 'report.submit.send') | transloco }}
+          {{ (sending() ? 'report.submit.sending' : kind() === 'POSITIVE' ? 'report.submit.sendPositive' : 'report.submit.send') | transloco }}
         </button>
       </section>
     </form>

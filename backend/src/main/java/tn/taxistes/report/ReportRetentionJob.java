@@ -17,9 +17,9 @@ import tn.taxistes.common.TaxistesProperties;
  * <ul>
  * <li>WITHDRAWN and REMOVED reports are deleted, with their flags and moderation log;</li>
  * <li>older reports lose their install hash and free text: type, date, area and taxi stay, so the counts
- * don't change, but an old anonymous report no longer counts as a distinct device (plan §9.12);</li>
- * <li>taxis left without any report are deleted, so a plate is not kept once nothing refers to it.</li>
+ * don't change, but an old anonymous report no longer counts as a distinct device (plan §9.12).</li>
  * </ul>
+ * Taxis are never deleted, even when none of their reports is left.
  */
 @Component
 class ReportRetentionJob {
@@ -50,9 +50,6 @@ class ReportRetentionJob {
 				""")
 				.param("before", Timestamp.from(now.minus(retention.reportIdentifiers())))
 				.update();
-		int taxis = jdbc.sql("DELETE FROM taxi t WHERE NOT EXISTS (SELECT 1 FROM report r WHERE r.taxi_id = t.id)")
-				.update();
-		log.info("Retention: {} closed reports deleted, {} reports scrubbed, {} unreferenced taxis deleted", closed,
-				scrubbed, taxis);
+		log.info("Retention: {} closed reports deleted, {} reports scrubbed", closed, scrubbed);
 	}
 }

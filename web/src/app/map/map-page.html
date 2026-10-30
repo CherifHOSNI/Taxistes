@@ -1,73 +1,61 @@
 <section class="map-layout">
+  <h1 class="visually-hidden">{{ 'map.title' | transloco }}</h1>
   <div #map class="map" role="region" [attr.aria-label]="'map.label' | transloco"></div>
 
-  <div class="map-overlay">
-    <div class="overlay-card intro">
-      <h1>{{ 'map.title' | transloco }}</h1>
-      <p class="muted">{{ 'map.subtitle' | transloco }}</p>
-      <form class="plate-search" role="search" (submit)="$event.preventDefault(); searchPlate()">
-        <label class="visually-hidden" for="plate-search">{{ 'taxi.plate' | transloco }}</label>
-        <input id="plate-search" type="search" class="ltr-input" autocomplete="off"
-          [placeholder]="'taxi.platePlaceholder' | transloco" [ngModel]="plate()" (ngModelChange)="plate.set($event)"
-          name="plate" />
-        <button class="btn btn-dark" type="submit" [attr.aria-label]="'taxi.search' | transloco">
-          <app-icon name="search" />
-        </button>
-      </form>
-      <a class="btn btn-primary report-cta" routerLink="/report">
-        <app-icon name="report" />{{ 'map.reportCta' | transloco }}
-      </a>
+  <div class="toolbar overlay-card">
+    <div class="segmented" role="radiogroup" [attr.aria-label]="'map.mode' | transloco">
+      <label><input type="radio" name="mode" [checked]="mode() === 'points'" (change)="mode.set('points')" /><span>{{ 'map.points' | transloco }}</span></label>
+      <label><input type="radio" name="mode" [checked]="mode() === 'heatmap'" (change)="mode.set('heatmap')" /><span>{{ 'map.heatmap' | transloco }}</span></label>
     </div>
 
-    <div class="overlay-card filters">
-      <div class="segmented" role="radiogroup" [attr.aria-label]="'map.mode' | transloco">
-        <label><input type="radio" name="mode" [checked]="mode() === 'points'" (change)="mode.set('points')" /><span>{{ 'map.points' | transloco }}</span></label>
-        <label><input type="radio" name="mode" [checked]="mode() === 'heatmap'" (change)="mode.set('heatmap')" /><span>{{ 'map.heatmap' | transloco }}</span></label>
-      </div>
-
-      <label class="period">
-        <span class="visually-hidden">{{ 'map.period' | transloco }}</span>
-        <select (change)="period.set($any($event.target).value)">
-          @for (p of periods; track p) {
-            <option [value]="p" [selected]="p === period()">{{ 'map.periods.' + p | transloco }}</option>
-          }
-        </select>
-      </label>
-
-      <button type="button" class="btn btn-small" [attr.aria-expanded]="filtersOpen()" aria-controls="type-filters"
-        (click)="filtersOpen.set(!filtersOpen())">
-        <app-icon name="layers" [size]="18" />
-        {{ 'map.types' | transloco }}
-        @if (selectedTypes().size) {
-          <span class="chip">{{ selectedTypes().size }}</span>
+    <label class="period">
+      <span class="visually-hidden">{{ 'map.period' | transloco }}</span>
+      <select (change)="period.set($any($event.target).value)">
+        @for (p of periods; track p) {
+          <option [value]="p" [selected]="p === period()">{{ 'map.periods.' + p | transloco }}</option>
         }
-      </button>
+      </select>
+    </label>
 
-      @if (filtersOpen()) {
-        <fieldset id="type-filters" class="type-filters">
-          <legend class="visually-hidden">{{ 'map.types' | transloco }}</legend>
-          @for (t of ref.incidentTypes.value(); track t.code) {
-            <label class="type-option">
-              <input type="checkbox" [checked]="selectedTypes().has(t.code!)" (change)="toggleType(t.code!)" />
-              <span class="dot" [style.background]="severityColors[(t.severity ?? 3) - 1]"></span>
-              {{ t.label }}
-            </label>
-          }
-          @if (selectedTypes().size) {
-            <button type="button" class="btn-link small" (click)="clearTypes()">{{ 'map.allTypes' | transloco }}</button>
-          }
-        </fieldset>
+    <button type="button" class="btn btn-small types-btn" [attr.aria-expanded]="filtersOpen()" aria-controls="type-filters"
+      (click)="filtersOpen.set(!filtersOpen())" [attr.aria-label]="'map.types' | transloco">
+      <app-icon name="sliders" [size]="18" />
+      <span class="types-label">{{ 'map.types' | transloco }}</span>
+      @if (selectedTypes().size) {
+        <span class="chip">{{ selectedTypes().size }}</span>
       }
+    </button>
 
-      <p class="status small" aria-live="polite">
-        @if (loadError()) {
-          <span class="field-error">{{ 'errors.mapLoad' | transloco }}</span>
-        } @else if (count() !== null) {
-          {{ (truncated() ? 'map.countTruncated' : 'map.count') | transloco: { count: count() } }}
-        }
-      </p>
-    </div>
+    <p class="status small" aria-live="polite" [class.notice]="loadError() || truncated()">
+      @if (loadError()) {
+        <span class="field-error">{{ 'errors.mapLoad' | transloco }}</span>
+      } @else if (count() !== null) {
+        {{ (truncated() ? 'map.countTruncated' : 'map.count') | transloco: { count: count() } }}
+      }
+    </p>
   </div>
+
+  @if (filtersOpen()) {
+    <fieldset id="type-filters" class="type-filters overlay-card">
+      <legend class="sheet-head">
+        <strong>{{ 'map.types' | transloco }}</strong>
+        <button type="button" class="btn-link small" (click)="filtersOpen.set(false)" [attr.aria-label]="'common.close' | transloco">
+          <app-icon name="close" [size]="20" />
+        </button>
+      </legend>
+      @for (t of ref.negativeTypes(); track t.code) {
+        <label class="type-option">
+          <input type="checkbox" [checked]="selectedTypes().has(t.code!)" (change)="toggleType(t.code!)" />
+          <span class="dot" [style.background]="severityColors[(t.severity ?? 3) - 1]"></span>
+          {{ t.label }}
+        </label>
+      }
+      @if (selectedTypes().size) {
+        <button type="button" class="btn-link small" (click)="clearTypes()">{{ 'map.allTypes' | transloco }}</button>
+      }
+      <p class="sheet-legend muted small">{{ 'map.severity' | transloco }} : 1 → 5</p>
+    </fieldset>
+  }
 
   <div class="legend overlay-card small" [attr.aria-label]="'map.legend' | transloco">
     <span class="muted">{{ 'map.severity' | transloco }}</span>

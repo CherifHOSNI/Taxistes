@@ -119,6 +119,10 @@ class ReportQueryRepository {
 		if (types != null && !types.isEmpty()) {
 			sql.append(" AND r.incident_type_code IN (:types)");
 		}
+		else {
+			// the map shows problems; praise for good taxis only appears when asked for by type
+			sql.append(" AND r.incident_type_code IN (SELECT code FROM incident_type WHERE polarity = 'NEGATIVE')");
+		}
 	}
 
 	private static JdbcClient.StatementSpec bind(JdbcClient.StatementSpec spec, BoundingBox box, Instant since,

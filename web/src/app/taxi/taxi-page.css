@@ -29,16 +29,6 @@
   gap: 8px;
 }
 
-.plate {
-  display: inline-block;
-  padding: 4px 12px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 1.1rem;
-  letter-spacing: 0.05em;
-}
-
 .total {
   text-align: end;
 }
@@ -94,4 +84,26 @@
     margin-block-start: 0;
     width: 100%;
   }
+}
+
+.balance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: -4px 0 16px;
+  font-weight: 600;
+}
+
+.balance span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.balance .good {
+  color: var(--good);
+}
+
+.balance .bad {
+  color: var(--danger);
 }

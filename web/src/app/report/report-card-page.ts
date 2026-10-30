@@ -22,7 +22,7 @@ const COMMENT_MAX = 500;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page page-narrow">
-      <a routerLink="/" class="small">← {{ 'common.backToMap' | transloco }}</a>
+      <a routerLink="/map" class="small">← {{ 'common.backToMap' | transloco }}</a>
       @if (report.hasValue()) {
         @let r = report.value()!;
         <article class="card">

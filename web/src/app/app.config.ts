@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
+  ErrorHandler,
   inject,
   isDevMode,
   provideAppInitializer,
@@ -16,6 +17,7 @@ import { staffInterceptor } from './admin/admin-api';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api-interceptor';
 import { APP_CONFIG, AppConfig } from './core/config';
+import { AppErrorHandler } from './core/error-handler';
 import { LANGUAGES, LanguageService } from './core/language';
 import { TranslocoHttpLoader } from './core/transloco-loader';
 
@@ -23,6 +25,7 @@ export function appConfig(config: AppConfig): ApplicationConfig {
   return {
     providers: [
       provideBrowserGlobalErrorListeners(),
+      { provide: ErrorHandler, useClass: AppErrorHandler },
       { provide: APP_CONFIG, useValue: config },
       provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
       provideHttpClient(withInterceptors([apiInterceptor, staffInterceptor])),

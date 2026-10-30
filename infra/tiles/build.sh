@@ -45,6 +45,8 @@ mkdir -p "$OUT/fonts" "$OUT/sprites"
 for font in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
 	cp -R "$ASSETS/fonts/$font" "$OUT/fonts/"
 done
+# the app's own layers ask for "Noto Sans Bold", the name OpenFreeMap uses: alias the medium weight
+cp -R "$ASSETS/fonts/Noto Sans Medium" "$OUT/fonts/Noto Sans Bold"
 cp "$ASSETS/fonts/OFL.txt" "$OUT/fonts/"
 cp "$ASSETS"/sprites/v4/light{.json,.png,@2x.json,@2x.png} "$OUT/sprites/"
 

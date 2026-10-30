@@ -1,6 +1,7 @@
 package tn.taxistes.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -22,6 +23,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -67,6 +69,9 @@ class AccountApiIT {
 
 	@Autowired
 	MockMvc mvc;
+
+	@Autowired
+	JdbcClient jdbc;
 
 	@BeforeEach
 	void clearMail() {
@@ -142,7 +147,8 @@ class AccountApiIT {
 				.andExpect(jsonPath("$.totalItems").value(1))
 				.andExpect(jsonPath("$.items[0].id").value(reportId))
 				.andExpect(jsonPath("$.items[0].plate").value("55 تونس 1234"))
-				.andExpect(jsonPath("$.items[0].status").value("PUBLISHED"));
+				.andExpect(jsonPath("$.items[0].status").value("PUBLISHED"))
+				.andExpect(jsonPath("$.items[0].withdrawable").value(true));
 
 		// someone else cannot see or withdraw it
 		Session other = register(new TestDeviceKey());
@@ -160,6 +166,27 @@ class AccountApiIT {
 		mvc.perform(get("/api/v1/reports/{id}", reportId)).andExpect(status().isNotFound());
 		mvc.perform(get("/api/v1/taxis/lookup").param("plate", "55TU1234"))
 				.andExpect(jsonPath("$.matches", hasSize(0)));
+	}
+
+	@Test
+	void reportsCannotBeWithdrawnAfterThirtyDays() throws Exception {
+		Session s = register(new TestDeviceKey());
+		String created = mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.header("Authorization", bearer(s))
+						.content("{\"incidentType\":\"SMOKING\"}"))
+				.andExpect(status().isCreated())
+				.andReturn().getResponse().getContentAsString();
+		String reportId = JsonPath.read(created, "$.id");
+		jdbc.sql("UPDATE report SET created_at = now() - interval '31 days' WHERE id = :id::uuid")
+				.param("id", reportId).update();
+
+		mvc.perform(get("/api/v1/me/reports").header("Authorization", bearer(s)))
+				.andExpect(jsonPath("$.items[0].withdrawable").value(false));
+		mvc.perform(delete("/api/v1/me/reports/{id}", reportId).header("Authorization", bearer(s))
+						.header("Accept-Language", "fr"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("report.withdraw.expired"))
+				.andExpect(jsonPath("$.detail").value(containsString("30 jours")));
 	}
 
 	@Test

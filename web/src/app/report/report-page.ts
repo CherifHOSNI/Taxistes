@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { AreaItem, CreateReportRequest, LocationMode, PublicApi, ReportCreated } from '../api/api';
+import { AreaItem, CreateReportRequest, LocationMode, Polarity, PublicApi, ReportCreated } from '../api/api';
 import { Session } from '../account/session';
 import { ErrorMessage } from '../core/error-message';
-import { ReferenceData, severityColor } from '../core/reference-data';
+import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
 import { Turnstile } from '../shared/turnstile';
 import { AreaPicker } from './area-picker';
@@ -71,6 +71,13 @@ export class ReportPage {
   protected readonly ref = inject(ReferenceData);
   protected readonly session = inject(Session);
 
+  /** NEGATIVE: report a problem. POSITIVE: praise a good taxi (`/report?kind=positive`). */
+  protected readonly kind = signal<Polarity>(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('kind') === 'positive' ? 'POSITIVE' : 'NEGATIVE',
+  );
+  protected readonly types = computed(() =>
+    this.kind() === 'POSITIVE' ? this.ref.positiveTypes() : this.ref.negativeTypes(),
+  );
   protected readonly incidentType = signal('');
   protected readonly plate = signal('');
   protected readonly taxiNumber = signal('');
@@ -90,13 +97,15 @@ export class ReportPage {
 
   protected readonly maxDate = toLocalInput(new Date());
   protected readonly descriptionMax = DESCRIPTION_MAX;
-  protected readonly severityColor = severityColor;
+  protected readonly typeColor = typeColor;
 
   protected readonly needsDescription = computed(() => this.incidentType() === 'OTHER');
   protected readonly errors = computed(() => ({
     type: !this.incidentType(),
     description: this.needsDescription() && !this.description().trim(),
     occurredAt: !this.occurredAt() || new Date(this.occurredAt()).getTime() > Date.now() + 5 * 60_000,
+    // praise counts only for an identified taxi (the server also wants a place with a number alone)
+    taxi: this.kind() === 'POSITIVE' && !this.plate().trim() && !this.taxiNumber().trim(),
   }));
   protected readonly valid = computed(() => !Object.values(this.errors()).some(Boolean));
   /** The Turnstile check, when the deployment has one, is the last step before sending. */
@@ -129,6 +138,12 @@ export class ReportPage {
         this.turnstile()?.reset(); // a token is single use
       },
     });
+  }
+
+  protected setKind(kind: Polarity): void {
+    this.kind.set(kind);
+    this.incidentType.set('');
+    this.submitted.set(false);
   }
 
   protected reset(): void {

@@ -14,6 +14,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 
 import { APP_CONFIG } from '../core/config';
+import { LanguageService } from '../core/language';
 import { Icon } from '../shared/icon';
 import { createMap } from '../map/map-support';
 
@@ -65,6 +66,7 @@ export class LocationPicker {
   readonly point = model<LatLon | null>(null);
 
   private readonly config = inject(APP_CONFIG);
+  private readonly lang = inject(LanguageService).current;
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private map?: MapLibreMap;
   private marker?: Marker;
@@ -102,7 +104,7 @@ export class LocationPicker {
 
   private async init(): Promise<void> {
     const { Marker } = await import('maplibre-gl');
-    this.map = await createMap(this.container().nativeElement, this.config);
+    this.map = await createMap(this.container().nativeElement, this.config, this.lang());
     this.marker = new Marker({ color: '#1b1f2a', draggable: true });
     this.marker.on('dragend', () => {
       const { lat, lng } = this.marker!.getLngLat();
