@@ -59,7 +59,7 @@ export class AccountApi {
     return this.http.get<MeResponse>(`${API}/me`);
   }
 
-  updateMe(patch: { locale?: string; regeneratePseudonym?: boolean }): Observable<MeResponse> {
+  updateMe(patch: { locale?: string; regeneratePseudonym?: boolean; pseudonym?: string }): Observable<MeResponse> {
     return this.http.patch<MeResponse>(`${API}/me`, patch);
   }
 

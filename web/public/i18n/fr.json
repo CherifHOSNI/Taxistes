@@ -28,7 +28,8 @@
     "copied": "Copié",
     "backToMap": "Retour à la carte",
     "captcha": "Complétez la vérification ci-dessus, qui montre que vous n'êtes pas un robot.",
-    "close": "Fermer"
+    "close": "Fermer",
+    "save": "Enregistrer"
   },
   "errors": {
     "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
@@ -136,7 +137,7 @@
     },
     "submit": {
       "anonymous": "Envoyé anonymement. Créez un compte si vous voulez pouvoir le retrouver ou le retirer.",
-      "linked": "Ce signalement sera lié à votre pseudonyme, pour que vous puissiez le retrouver ou le retirer. Il reste anonyme pour les autres.",
+      "linked": "Ce signalement sera publié sous votre pseudonyme, visible de tous, et vous pourrez le retrouver ou le retirer. Jamais votre vrai nom ni votre téléphone.",
       "fix": "Corrigez les champs en rouge.",
       "send": "Envoyer le signalement",
       "sending": "Envoi…",
@@ -170,9 +171,11 @@
     "where": "Lieu",
     "unknownPlace": "Non précisé",
     "precision": "Précision",
-    "privacy": "Le texte libre, l'identité de la personne qui signale et la position exacte ne sont jamais publiés.",
+    "privacy": "Seul le pseudonyme de l'auteur est affiché, s'il a un compte. Le texte libre, sa vraie identité et la position exacte ne sont jamais publiés.",
     "reliability": "Fiabilité",
-    "positive": "Avis positif"
+    "positive": "Avis positif",
+    "author": "Publié par",
+    "anonymous": "Anonyme"
   },
   "status": {
     "PENDING": "En attente",
@@ -213,7 +216,7 @@
     },
     "signedInAs": "Votre pseudonyme",
     "since": "Compte créé le {{date}}",
-    "newPseudonym": "Tirer un nouveau pseudonyme",
+    "newPseudonym": "Tirer au sort",
     "reports": {
       "title": "Mes signalements",
       "empty": "Vous n'avez encore envoyé aucun signalement avec ce compte.",
@@ -279,6 +282,12 @@
       "remove": "Retirer la pièce d’identité",
       "declared": "{{type}} déclarée le {{date}}.",
       "saved": "Pièce d’identité déclarée."
+    },
+    "pseudonym": {
+      "label": "Votre pseudonyme",
+      "hint": "3 à 24 lettres, chiffres ou _ (pas d'espace). Tout le monde le voit : ni vrai nom, ni numéro de téléphone, ni insulte.",
+      "edit": "Choisir mon pseudonyme",
+      "customNote": "Vous avez choisi ce pseudonyme. En tirer un nouveau le remplace par un pseudonyme généré."
     }
   },
   "about": {

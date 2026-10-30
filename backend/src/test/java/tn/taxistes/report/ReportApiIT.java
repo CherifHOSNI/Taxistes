@@ -74,6 +74,7 @@ class ReportApiIT {
 		String id = idOf(created);
 		mvc.perform(get("/api/v1/reports/{id}", id).header("Accept-Language", "fr"))
 				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.author").doesNotExist()) // sent without an account
 				.andExpect(jsonPath("$.incidentType").value("REFUSED_TO_STOP"))
 				.andExpect(jsonPath("$.governorate.name").value("Tunis"))
 				// snapped to the 0.001° grid, never the exact pin

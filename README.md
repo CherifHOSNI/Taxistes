@@ -46,7 +46,7 @@ curl -s 'localhost:8080/api/v1/reports/heatmap?bbox=10.0,36.7,10.4,36.95&zoom=12
 curl -s 'localhost:8080/api/v1/taxis/lookup?plate=123TU4567' | jq
 ```
 
-Accounts are optional and anonymous (device key pair + random pseudonym). A client:
+Accounts are optional and anonymous (device key pair + a random pseudonym with a Tunisian flavour, e.g. "Jasmin_Tranquille_42", which the user may replace with one of their own; pseudonyms are public, hold no spaces and pass an insult filter, `backend/src/main/resources/moderation/insults.txt`). A client:
 
 1. `POST /api/v1/auth/challenge` → a single-use nonce (2 min).
 2. Signs the UTF-8 string `taxistes-auth-v1:<challenge>` with its P-256 key (ECDSA/SHA-256; raw `r||s` or

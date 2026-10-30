@@ -70,7 +70,7 @@ public final class AccountDtos {
 	public record AuthSession(
 			UUID userId,
 			UUID deviceId,
-			@Schema(example = "Calm Dolphin 42") String pseudonym,
+			@Schema(example = "Relaxed_Jasmine_42") String pseudonym,
 			@Schema(example = "7K3QP-M2X9A-0RZ4T-H8WVN") String recoveryCode,
 			String tokenType,
 			String accessToken,
@@ -95,7 +95,9 @@ public final class AccountDtos {
 			boolean emailRecoveryAvailable) {
 	}
 
-	public record MeResponse(UUID id, String pseudonym, String locale, Instant createdAt, RecoveryStatus recovery,
+	public record MeResponse(UUID id, String pseudonym,
+			@Schema(description = "true when the user chose the pseudonym, false when it was generated") boolean customPseudonym,
+			String locale, Instant createdAt, RecoveryStatus recovery,
 			@Schema(description = "The declared identity document, if any (never its number)") IdentityDocumentStatus identityDocument) {
 	}
 
@@ -114,7 +116,11 @@ public final class AccountDtos {
 
 	public record UpdateMeRequest(
 			@Pattern(regexp = "en|fr|ar-TN") String locale,
-			@Schema(description = "true: draw a new random pseudonym") Boolean regeneratePseudonym) {
+			@Schema(description = "true: draw a new random pseudonym (and forget the chosen one)") Boolean regeneratePseudonym,
+			@Size(max = 64) @Schema(description = "A public pseudonym of my choice: 3 to 24 letters, digits or _ . - ' "
+					+ "(spaces become _), at most 4 digits, no insult. Blank: back to the generated one.",
+					example = "Yasmine_de_Bizerte")
+			String pseudonym) {
 	}
 
 	public record DeviceDto(UUID id, ClientPlatform platform, Instant createdAt,

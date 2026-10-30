@@ -28,7 +28,8 @@
     "copied": "Copied",
     "backToMap": "Back to the map",
     "captcha": "Please complete the check above, which shows you are not a robot.",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save"
   },
   "errors": {
     "offline": "No connection. Check your network and try again.",
@@ -136,7 +137,7 @@
     },
     "submit": {
       "anonymous": "Sent anonymously. Create an account if you want to find or withdraw it later.",
-      "linked": "This report will be linked to your pseudonym so you can find or withdraw it. It stays anonymous to everyone else.",
+      "linked": "This report will be published under your pseudonym, which everyone can see, and you can find or withdraw it later. Never your real name or phone number.",
       "fix": "Fix the fields in red.",
       "send": "Send report",
       "sending": "Sending…",
@@ -170,9 +171,11 @@
     "where": "Where",
     "unknownPlace": "Not given",
     "precision": "Precision",
-    "privacy": "Free text, the reporter's identity and the exact position are never published.",
+    "privacy": "Only the author's pseudonym is shown, when they have an account. Free text, their real identity and the exact position are never published.",
     "reliability": "Reliability",
-    "positive": "Positive review"
+    "positive": "Positive review",
+    "author": "Posted by",
+    "anonymous": "Anonymous"
   },
   "status": {
     "PENDING": "Pending",
@@ -213,7 +216,7 @@
     },
     "signedInAs": "Your pseudonym",
     "since": "Account created on {{date}}",
-    "newPseudonym": "Draw a new pseudonym",
+    "newPseudonym": "Draw another one",
     "reports": {
       "title": "My reports",
       "empty": "You haven't sent any report with this account yet.",
@@ -279,6 +282,12 @@
       "remove": "Remove the identity document",
       "declared": "{{type}} declared on {{date}}.",
       "saved": "Identity document declared."
+    },
+    "pseudonym": {
+      "label": "Your pseudonym",
+      "hint": "3 to 24 letters, digits or _ (no spaces). Everyone can see it: no real name, phone number or insult.",
+      "edit": "Choose my pseudonym",
+      "customNote": "You chose this pseudonym. Drawing a new one replaces it with a generated one."
     }
   },
   "about": {

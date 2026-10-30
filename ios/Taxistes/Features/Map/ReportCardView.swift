@@ -57,6 +57,8 @@ struct ReportCardView: View {
             Divider()
             row(l.t("card.where"), place(card))
             Divider()
+            row(l.t("card.author"), card.author ?? l.t("card.anonymous"))
+            Divider()
             row(l.t("card.precision"), l.t("precision.\(card.locationMode?.rawValue ?? "NONE")"))
         }
         Label(l.t("card.privacy"), systemImage: "lock.shield")

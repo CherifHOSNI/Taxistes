@@ -869,6 +869,8 @@ export interface components {
             /** Format: uuid */
             id?: string;
             pseudonym?: string;
+            /** @description true when the user chose the pseudonym, false when it was generated */
+            customPseudonym?: boolean;
             locale?: string;
             /** Format: date-time */
             createdAt?: string;
@@ -935,7 +937,7 @@ export interface components {
             userId?: string;
             /** Format: uuid */
             deviceId?: string;
-            /** @example Calm Dolphin 42 */
+            /** @example Relaxed_Jasmine_42 */
             pseudonym?: string;
             /** @example 7K3QP-M2X9A-0RZ4T-H8WVN */
             recoveryCode?: string;
@@ -1092,8 +1094,13 @@ export interface components {
         };
         UpdateMeRequest: {
             locale?: string;
-            /** @description true: draw a new random pseudonym */
+            /** @description true: draw a new random pseudonym (and forget the chosen one) */
             regeneratePseudonym?: boolean;
+            /**
+             * @description A public pseudonym of my choice: 3 to 24 letters, digits or _ . - ' (spaces become _), at most 4 digits, no insult. Blank: back to the generated one.
+             * @example Yasmine_de_Bizerte
+             */
+            pseudonym?: string;
         };
         Ranking: {
             best?: components["schemas"]["TaxiSummaryDto"][];
@@ -1208,6 +1215,11 @@ export interface components {
              * @enum {string}
              */
             reliability?: "LOW" | "MEDIUM" | "HIGH";
+            /**
+             * @description The public pseudonym of the author's account; NULL when sent without an account, or when the account was erased or suspended
+             * @example Jasmin_Tranquille_42
+             */
+            author?: string;
         };
         HeatmapCell: {
             /** Format: double */

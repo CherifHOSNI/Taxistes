@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 /**
  * A pseudonymous account. It holds no personal data: the pseudonym is a language-neutral key
- * (see {@link Pseudonyms}) rendered in the caller's language.
+ * (see {@link Pseudonyms}) rendered in the caller's language, unless the user chose their own.
  */
 @Entity
 @Table(name = "app_user")
@@ -27,6 +27,9 @@ public class AppUser {
 
 	@Column(length = 64)
 	private String pseudonym;
+
+	@Column(name = "custom_pseudonym", length = 32)
+	private String customPseudonym;
 
 	@Column(length = 8)
 	private String locale;
@@ -63,6 +66,20 @@ public class AppUser {
 
 	void setPseudonym(String pseudonym) {
 		this.pseudonym = pseudonym;
+	}
+
+	public String getCustomPseudonym() {
+		return customPseudonym;
+	}
+
+	/** null goes back to the generated pseudonym. */
+	void setCustomPseudonym(String customPseudonym) {
+		this.customPseudonym = customPseudonym;
+	}
+
+	/** The name shown to the user: the one they chose, else the generated one in that language. */
+	String displayPseudonym(String contentLocale) {
+		return customPseudonym != null ? customPseudonym : Pseudonyms.render(pseudonym, contentLocale);
 	}
 
 	public String getLocale() {

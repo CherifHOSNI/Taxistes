@@ -225,7 +225,7 @@ public class AuthService {
 	private AuthSession session(AppUser user, DeviceCredential device, String recoveryCode, Locale locale) {
 		TokenService.Tokens t = tokens.issue(user.getId(), device.getId());
 		return new AuthSession(user.getId(), device.getId(),
-				Pseudonyms.render(user.getPseudonym(), SupportedLocales.contentLocale(locale)), recoveryCode, "Bearer",
+				user.displayPseudonym(SupportedLocales.contentLocale(locale)), recoveryCode, "Bearer",
 				t.accessToken(), t.accessTokenExpiresAt(), t.refreshToken(), t.refreshTokenExpiresAt());
 	}
 

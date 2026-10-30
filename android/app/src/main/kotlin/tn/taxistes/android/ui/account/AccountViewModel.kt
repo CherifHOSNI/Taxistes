@@ -14,6 +14,7 @@ import tn.taxistes.android.ui.AppLanguage
 import tn.taxistes.api.models.EmailConfirmRequest
 import tn.taxistes.api.models.EmailRequest
 import tn.taxistes.api.models.IdentityDocumentRequest
+import tn.taxistes.api.models.UpdateMeRequest
 import tn.taxistes.api.models.DeviceDto
 import tn.taxistes.api.models.OwnReportDto
 import java.util.UUID
@@ -100,6 +101,17 @@ class AccountViewModel(private val c: AppContainer) : ViewModel() {
 
     fun removeEmail() = run {
         call { c.meApi.removeEmail() }
+        c.session.loadMe()
+    }
+
+    /** A pseudonym of the user's choice; the server tidies it up, or refuses it when unfit or taken. Blank: back to the generated one. */
+    fun choosePseudonym(name: String) = run {
+        call { c.meApi.update(UpdateMeRequest(pseudonym = name.trim())) }
+        c.session.loadMe()
+    }
+
+    fun drawPseudonym() = run {
+        call { c.meApi.update(UpdateMeRequest(regeneratePseudonym = true)) }
         c.session.loadMe()
     }
 

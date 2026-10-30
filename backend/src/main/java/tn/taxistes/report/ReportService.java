@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tn.taxistes.account.PublicPseudonyms;
 import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
@@ -66,9 +67,11 @@ public class ReportService {
 	private final IncidentTypeService incidentTypes;
 	private final Hashing hashing;
 	private final TaxistesProperties props;
+	private final PublicPseudonyms pseudonyms;
 
 	public ReportService(ReportRepository reports, ReportQueryRepository queries, AreaLocator locator,
-			TaxiService taxiService, IncidentTypeService incidentTypes, Hashing hashing, TaxistesProperties props) {
+			TaxiService taxiService, IncidentTypeService incidentTypes, Hashing hashing, TaxistesProperties props,
+			PublicPseudonyms pseudonyms) {
 		this.reports = reports;
 		this.queries = queries;
 		this.locator = locator;
@@ -76,6 +79,7 @@ public class ReportService {
 		this.incidentTypes = incidentTypes;
 		this.hashing = hashing;
 		this.props = props;
+		this.pseudonyms = pseudonyms;
 	}
 
 	@Transactional
@@ -159,7 +163,8 @@ public class ReportService {
 				: new LatLon(GeoUtils.snap(r.getLocation().getY()), GeoUtils.snap(r.getLocation().getX()));
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
-				r.getLocationMode(), r.getCreatedAt(), queries.reliabilityOf(List.of(r.getId())).get(r.getId()));
+				r.getLocationMode(), r.getCreatedAt(), queries.reliabilityOf(List.of(r.getId())).get(r.getId()),
+				pseudonyms.of(r.getReporterUserId(), lang).orElse(null));
 	}
 
 	@Transactional(readOnly = true)

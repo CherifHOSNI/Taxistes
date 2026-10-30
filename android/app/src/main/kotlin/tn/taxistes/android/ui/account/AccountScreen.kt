@@ -99,10 +99,7 @@ private fun SignedOut(busy: Boolean, onRegister: () -> Unit, onRecover: (String)
 private fun SignedIn(s: Session.State.SignedIn, ui: AccountUi, lang: String, vm: AccountViewModel) {
     var confirmWithdraw by remember { mutableStateOf<UUID?>(null) }
     var confirmErase by remember { mutableStateOf(false) }
-    SectionCard {
-        Text(stringResource(R.string.account_signed_in_as), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(s.me?.pseudonym ?: "…", style = MaterialTheme.typography.titleLarge)
-    }
+    PseudonymSection(s.me, ui.busy, vm)
     ReliabilitySection(s.me, ui, lang, vm)
     SectionCard {
         Text(stringResource(R.string.account_my_reports), style = MaterialTheme.typography.titleMedium)
@@ -156,6 +153,38 @@ private fun SignedIn(s: Session.State.SignedIn, ui: AccountUi, lang: String, vm:
             confirmButton = { TextButton({ vm.erase(alsoWithdraw); confirmErase = false }) { Text(stringResource(R.string.account_erase), color = Tokens.Danger) } },
             dismissButton = { TextButton({ confirmErase = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
+    }
+}
+
+/** The pseudonym: generated (and drawn again on demand) or chosen by the user. */
+@Composable
+private fun PseudonymSection(me: MeResponse?, busy: Boolean, vm: AccountViewModel) {
+    var editing by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    SectionCard {
+        Text(stringResource(R.string.account_signed_in_as), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(me?.pseudonym ?: "…", style = MaterialTheme.typography.titleLarge)
+        if (editing) {
+            OutlinedTextField(name, { name = it.replace(Regex("\\s"), "_").take(24) }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(stringResource(R.string.account_pseudonym_label)) },
+                supportingText = { Text(stringResource(R.string.account_pseudonym_hint)) })
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(colors = taxiButton(), onClick = { vm.choosePseudonym(name); editing = false },
+                    enabled = !busy && name.trim().length >= 3) { Text(stringResource(R.string.common_save)) }
+                TextButton(onClick = { editing = false }) { Text(stringResource(R.string.common_cancel)) }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { name = me?.pseudonym.orEmpty(); editing = true }, enabled = !busy) {
+                    Text(stringResource(R.string.account_pseudonym_edit))
+                }
+                OutlinedButton(onClick = vm::drawPseudonym, enabled = !busy) { Text(stringResource(R.string.account_pseudonym_draw)) }
+            }
+            if (me?.customPseudonym == true) {
+                Text(stringResource(R.string.account_pseudonym_custom_note), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

@@ -13,6 +13,8 @@ struct ProfileView: View {
     @State private var confirmSignOut = false
     @State private var confirmErase = false
     @State private var notice: String?
+    @State private var editingPseudonym = false
+    @State private var pseudonymInput = ""
 
     var body: some View {
         List {
@@ -64,6 +66,22 @@ struct ProfileView: View {
             if session.isSignedIn { _ = try? await session.loadMe() }
         }
         .sheet(item: $recoveryCode) { RecoveryCodeSheet(code: $0) }
+        .alert(l.t("account.pseudonym.label"), isPresented: $editingPseudonym) {
+            TextField(l.t("account.pseudonym.label"), text: $pseudonymInput)
+                .onChange(of: pseudonymInput) { _, value in
+                    // profile names hold no spaces: they become _ as the user types
+                    let cleaned = String(value.replacingOccurrences(of: " ", with: "_").prefix(24))
+                    if cleaned != value { pseudonymInput = cleaned }
+                }
+            Button(l.t("common.save")) {
+                // the server tidies the name up, or refuses it when unfit or already taken
+                let name = pseudonymInput.trimmingCharacters(in: .whitespaces)
+                run { session.update(try await app.api.updateMe(UpdateMeRequest(pseudonym: name))) }
+            }
+            Button(l.t("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(l.t("account.pseudonym.hint"))
+        }
         .confirmationDialog(l.t("account.danger.signOut"), isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button(l.t("account.danger.signOutConfirm"), role: .destructive) { run { try await session.signOut() } }
         } message: {
@@ -128,8 +146,16 @@ struct ProfileView: View {
                 }
             }
             .padding(.vertical, 4)
+            Button(l.t("account.pseudonym.edit")) {
+                pseudonymInput = session.me?.pseudonym ?? ""
+                editingPseudonym = true
+            }
+            .accessibilityIdentifier("account.editPseudonym")
             Button(l.t("account.newPseudonym")) {
                 run { session.update(try await app.api.updateMe(UpdateMeRequest(regeneratePseudonym: true))) }
+            }
+            if session.me?.customPseudonym == true {
+                Text(l.t("account.pseudonym.customNote")).font(.caption).foregroundStyle(Theme.secondary)
             }
             NavigationLink { MyReportsView() } label: { Label(l.t("account.reports.title"), systemImage: "list.bullet.rectangle") }
                 .accessibilityIdentifier("account.myReports")
@@ -181,7 +207,7 @@ struct ProfileView: View {
     }
 
     private var initials: String {
-        String((session.me?.pseudonym ?? "?").split(separator: " ").compactMap(\.first).prefix(2)).uppercased()
+        String((session.me?.pseudonym ?? "?").split(whereSeparator: { $0 == "_" || $0 == " " }).compactMap(\.first).prefix(2)).uppercased()
     }
 
     private func updateLocale(_ language: AppLanguage) async throws {

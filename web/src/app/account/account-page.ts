@@ -48,6 +48,8 @@ export class AccountPage {
   protected readonly emailCodeSent = signal(false);
 
   // Signed in
+  protected readonly editingPseudonym = signal(false);
+  protected readonly pseudonymInput = signal('');
   protected readonly devices = signal<Device[]>([]);
   protected readonly newEmail = signal('');
   protected readonly newEmailCode = signal('');
@@ -105,6 +107,24 @@ export class AccountPage {
   protected async regeneratePseudonym(): Promise<void> {
     await this.run(async () => {
       this.session.me.set(await firstValueFrom(this.api.updateMe({ regeneratePseudonym: true })));
+    });
+  }
+
+  protected editPseudonym(): void {
+    this.pseudonymInput.set(this.session.me()?.pseudonym ?? '');
+    this.editingPseudonym.set(true);
+  }
+
+  /** Profile names hold no spaces: they become _ as the user types. */
+  protected underscored(value: string): string {
+    return value.replace(/\s/g, '_');
+  }
+
+  /** The server tidies the name up and refuses it when unfit, offensive or already taken. */
+  protected async saveCustomPseudonym(): Promise<void> {
+    await this.run(async () => {
+      this.session.me.set(await firstValueFrom(this.api.updateMe({ pseudonym: this.pseudonymInput().trim() })));
+      this.editingPseudonym.set(false);
     });
   }
 

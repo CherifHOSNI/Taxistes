@@ -33,7 +33,7 @@
     <string name="card_where">Where</string>
     <string name="card_mode">Precision</string>
     <string name="card_unknown_place">Not given</string>
-    <string name="card_privacy">Free text, the reporter’s identity and the exact position are never published.</string>
+    <string name="card_privacy">Only the author\'s pseudonym is shown, when they have an account. Free text, their real identity and the exact position are never published.</string>
     <string name="report_title">Report</string>
     <string name="report_step">Step %1$d of %2$d</string>
     <string name="report_taxi_title">Which taxi?</string>
@@ -81,7 +81,7 @@
     <string name="report_send">Send report</string>
     <string name="report_sending">Sending…</string>
     <string name="report_anonymous">Sent anonymously: no account, no name, no phone number.</string>
-    <string name="report_linked">Linked to your anonymous account, so you can withdraw it later.</string>
+    <string name="report_linked">This report will be published under your pseudonym, which everyone can see, and you can find or withdraw it later. Never your real name or phone number.</string>
     <string name="report_done_title">Thank you for your report</string>
     <string name="report_done_published">It is now on the map.</string>
     <string name="report_done_pending">It will appear once a moderator has checked it.</string>
@@ -202,4 +202,12 @@
     <string name="account_identity_declare">Declare</string>
     <string name="account_identity_remove">Remove the identity document</string>
     <string name="account_identity_declared">%1$s declared on %2$s</string>
+    <string name="common_save">Save</string>
+    <string name="account_pseudonym_label">Your pseudonym</string>
+    <string name="account_pseudonym_hint">3 to 24 letters, digits or _ (no spaces). Everyone can see it: no real name, phone number or insult.</string>
+    <string name="account_pseudonym_edit">Choose</string>
+    <string name="account_pseudonym_draw">Draw another</string>
+    <string name="account_pseudonym_custom_note">You chose this pseudonym. Drawing a new one replaces it with a generated one.</string>
+    <string name="card_author">Posted by</string>
+    <string name="card_anonymous">Anonymous</string>
 </resources>

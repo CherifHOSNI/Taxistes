@@ -57,8 +57,8 @@ public class AccountService {
 		String maskedEmail = recovery != null && recovery.hasEmail()
 				? EmailCipher.mask(emailCipher.decrypt(recovery.getEmailEnc(), userId))
 				: null;
-		return new MeResponse(user.getId(), Pseudonyms.render(user.getPseudonym(), SupportedLocales.contentLocale(locale)),
-				user.getLocale(), user.getCreatedAt(),
+		return new MeResponse(user.getId(), user.displayPseudonym(SupportedLocales.contentLocale(locale)),
+				user.getCustomPseudonym() != null, user.getLocale(), user.getCreatedAt(),
 				new RecoveryStatus(recovery != null, maskedEmail, mailer.available()),
 				identityDocuments.find(userId).orElse(null));
 	}
@@ -84,8 +84,21 @@ public class AccountService {
 		}
 		if (Boolean.TRUE.equals(req.regeneratePseudonym())) {
 			user.setPseudonym(users.allocatePseudonym());
+			user.setCustomPseudonym(null);
+		}
+		else if (req.pseudonym() != null) {
+			user.setCustomPseudonym(req.pseudonym().isBlank() ? null : customPseudonym(userId, req.pseudonym()));
 		}
 		return me(userId, locale);
+	}
+
+	/** 400 when the name is not acceptable, 409 when another account already chose it. */
+	private String customPseudonym(UUID userId, String raw) {
+		String name = Pseudonyms.normalizeCustom(raw);
+		if (users.customPseudonymTakenByOther(name, userId)) {
+			throw ApiException.conflict("pseudonym.taken");
+		}
+		return name;
 	}
 
 	@Transactional(readOnly = true)

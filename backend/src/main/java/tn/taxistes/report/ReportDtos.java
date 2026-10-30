@@ -50,7 +50,9 @@ public final class ReportDtos {
 			@Schema(description = "~100 m grid cell; NULL for AREA reports") LatLon location,
 			LocationMode locationMode, Instant createdAt,
 			@Schema(description = "LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity "
-					+ "document or other people reporting the same taxi and problem") Reliability reliability) {
+					+ "document or other people reporting the same taxi and problem") Reliability reliability,
+			@Schema(description = "The public pseudonym of the author's account; NULL when sent without an account, or "
+					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author) {
 	}
 
 	@Schema(description = "One of the caller's own reports, as submitted (only ever shown to its author).")

@@ -32,6 +32,14 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - déclaration INPDP ;
   - formulaire de droit de réponse et de contestation (§9.13) ;
   - note publique sur ce que l'attestation Play Integrity révèle à Google.
+- [ ] **Relire la liste d'insultes des pseudonymes, surtout le derja** (`backend/src/main/resources/moderation/insults.txt`) :
+      les pseudonymes sont publics (affichés sur les signalements depuis le 2026-10-30). Compléter les insultes en
+      derja (arabizi et écriture arabe), retirer les mots trop larges qui bloqueraient des noms innocents, et ajouter
+      un exemple au test `PseudonymsTest` pour chaque cas. Une ligne `=mot` ne bloque que le mot isolé. Les noms déjà
+      enregistrés sont revérifiés au redémarrage (`CustomPseudonymCleanup`).
+- [ ] **Pseudonyme public sur les signalements** (décision du 2026-10-30) : n'importe qui peut relier tous les
+      signalements d'un même compte, et donc ses trajets habituels. Le dire clairement sur la page
+      « Confidentialité », et décider s'il faut proposer de signaler sans afficher son pseudonyme.
 - [ ] **Licence** : l'OpenAPI annonce `AGPL-3.0-or-later`, mais le dépôt n'a pas de fichier `LICENSE`.
 - [ ] **Tuiles de carte auto-hébergées (§4)** : `infra/tiles/build.sh` construit l'extrait PMTiles et les styles
       (Phase 7), et le web sait les lire (`pmtiles://`, `{lang}` dans `MAP_STYLE_URL`). Reste : les servir en

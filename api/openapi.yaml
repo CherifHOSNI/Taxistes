@@ -1472,6 +1472,10 @@ components:
           format: uuid
         pseudonym:
           type: string
+        customPseudonym:
+          type: boolean
+          description: "true when the user chose the pseudonym, false when it was\
+            \ generated"
         locale:
           type: string
         createdAt:
@@ -1605,7 +1609,7 @@ components:
           format: uuid
         pseudonym:
           type: string
-          example: Calm Dolphin 42
+          example: Relaxed_Jasmine_42
         recoveryCode:
           type: string
           example: 7K3QP-M2X9A-0RZ4T-H8WVN
@@ -1960,7 +1964,15 @@ components:
           pattern: en|fr|ar-TN
         regeneratePseudonym:
           type: boolean
-          description: "true: draw a new random pseudonym"
+          description: "true: draw a new random pseudonym (and forget the chosen one)"
+        pseudonym:
+          type: string
+          description: "A public pseudonym of my choice: 3 to 24 letters, digits or\
+            \ _ . - ' (spaces become _), at most 4 digits, no insult. Blank: back\
+            \ to the generated one."
+          example: Yasmine_de_Bizerte
+          maxLength: 64
+          minLength: 0
     Ranking:
       type: object
       properties:
@@ -2157,6 +2169,11 @@ components:
           - LOW
           - MEDIUM
           - HIGH
+        author:
+          type: string
+          description: "The public pseudonym of the author's account; NULL when sent\
+            \ without an account, or when the account was erased or suspended"
+          example: Jasmin_Tranquille_42
     HeatmapCell:
       type: object
       properties:

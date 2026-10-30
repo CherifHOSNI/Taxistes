@@ -16,7 +16,7 @@ import { Turnstile } from '../shared/turnstile';
 const FLAG_REASONS: FlagReason[] = ['FALSE_INFORMATION', 'PERSONAL_DATA', 'OFFENSIVE', 'SPAM', 'OTHER'];
 const COMMENT_MAX = 500;
 
-/** Anonymised public card: type, date, area (never a quartier), coarse position. Never free text or reporter. */
+/** Public card: type, date, area (never a quartier), coarse position, the author's pseudonym. Never free text. */
 @Component({
   selector: 'app-report-card-page',
   imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, ReliabilityBadge, Turnstile],
@@ -48,6 +48,8 @@ const COMMENT_MAX = 500;
               {{ r.area?.name ?? ('card.unknownPlace' | transloco) }}
               @if (r.governorate?.name && r.area?.level !== 'GOVERNORATE' && r.governorate?.name !== r.area?.name) { · {{ r.governorate!.name }} }
             </dd>
+            <dt>{{ 'card.author' | transloco }}</dt>
+            <dd>{{ r.author ?? ('card.anonymous' | transloco) }}</dd>
             <dt>{{ 'card.precision' | transloco }}</dt>
             <dd>{{ 'locationMode.' + r.locationMode | transloco }}</dd>
             <dt>{{ 'card.reliability' | transloco }}</dt>

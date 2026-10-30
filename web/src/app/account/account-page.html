@@ -84,9 +84,34 @@
       @if (session.me()?.createdAt) {
         <p class="muted small">{{ 'account.since' | transloco: { date: (session.me()!.createdAt | date: 'longDate' : undefined : lang()) } }}</p>
       }
-      <button type="button" class="btn btn-small" [disabled]="busy()" (click)="regeneratePseudonym()">
-        {{ 'account.newPseudonym' | transloco }}
-      </button>
+      @if (editingPseudonym()) {
+        <form (submit)="$event.preventDefault(); saveCustomPseudonym()">
+          <div class="field">
+            <label for="custom-pseudonym">{{ 'account.pseudonym.label' | transloco }}</label>
+            <input id="custom-pseudonym" type="text" name="customPseudonym" autocomplete="nickname" maxlength="24"
+              [ngModel]="pseudonymInput()" (ngModelChange)="pseudonymInput.set(underscored($event))" />
+            <p class="muted small">{{ 'account.pseudonym.hint' | transloco }}</p>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-dark btn-small" [disabled]="busy() || pseudonymInput().trim().length < 3">
+              {{ 'common.save' | transloco }}
+            </button>
+            <button type="button" class="btn btn-small" (click)="editingPseudonym.set(false)">{{ 'common.cancel' | transloco }}</button>
+          </div>
+        </form>
+      } @else {
+        <div class="row">
+          <button type="button" class="btn btn-small" [disabled]="busy()" (click)="editPseudonym()">
+            {{ 'account.pseudonym.edit' | transloco }}
+          </button>
+          <button type="button" class="btn btn-small" [disabled]="busy()" (click)="regeneratePseudonym()">
+            {{ 'account.newPseudonym' | transloco }}
+          </button>
+        </div>
+        @if (session.me()?.customPseudonym) {
+          <p class="muted small">{{ 'account.pseudonym.customNote' | transloco }}</p>
+        }
+      }
     </section>
 
     <app-my-reports />

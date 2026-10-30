@@ -1019,19 +1019,111 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Draw a new pseudonym"
+            "value": "Draw another one"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tirer un nouveau pseudonyme"
+            "value": "Tirer au sort"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إختار إسم مستعار جديد"
+            "value": "إسم بالقرعة"
+          }
+        }
+      }
+    },
+    "account.pseudonym.customNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You chose this pseudonym. Drawing a new one replaces it with a generated one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez choisi ce pseudonyme. En tirer un nouveau le remplace par un pseudonyme généré."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنت اللي اخترت الإسم هذا. كان تختار واحد جديد بالقرعة، يتبدّل بإسم مولّد."
+          }
+        }
+      }
+    },
+    "account.pseudonym.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose my pseudonym"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir mon pseudonyme"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إختار الإسم المستعار متاعي"
+          }
+        }
+      }
+    },
+    "account.pseudonym.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 to 24 letters, digits or _ (no spaces). Everyone can see it: no real name, phone number or insult."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 à 24 lettres, chiffres ou _ (pas d'espace). Tout le monde le voit : ni vrai nom, ni numéro de téléphone, ni insulte."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من 3 لـ 24 حرف ولا رقم ولا _ (بلاش فراغات). الناس الكل يشوفوه: لا إسمك الحقيقي، لا نومرو تليفون، لا كلام خايب."
+          }
+        }
+      }
+    },
+    "account.pseudonym.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pseudonym"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre pseudonyme"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإسم المستعار متاعك"
           }
         }
       }
@@ -2439,6 +2531,52 @@
         }
       }
     },
+    "card.anonymous": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجهول"
+          }
+        }
+      }
+    },
+    "card.author": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posted by"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publié par"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نشرو"
+          }
+        }
+      }
+    },
     "card.positive": {
       "extractionState": "manual",
       "localizations": {
@@ -2491,19 +2629,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free text, the reporter's identity and the exact position are never published."
+            "value": "Only the author's pseudonym is shown, when they have an account. Free text, their real identity and the exact position are never published."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le texte libre, l'identité de la personne qui signale et la position exacte ne sont jamais publiés."
+            "value": "Seul le pseudonyme de l'auteur est affiché, s'il a un compte. Le texte libre, sa vraie identité et la position exacte ne sont jamais publiés."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "النصّ، شكون بلّغ والبلاصة بالضبط ما يتنشروش أبداً."
+            "value": "يبان كان الإسم المستعار متاع اللي بلّغ، كان عندو حساب. النصّ، هويتو الحقيقية والبلاصة بالضبط ما يتنشروش أبداً."
           }
         }
       }
@@ -2803,6 +2941,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "عاود"
+          }
+        }
+      }
+    },
+    "common.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل"
           }
         }
       }
@@ -4929,19 +5090,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This report will be linked to your pseudonym so you can find or withdraw it. It stays anonymous to everyone else."
+            "value": "This report will be published under your pseudonym, which everyone can see, and you can find or withdraw it later. Never your real name or phone number."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce signalement sera lié à votre pseudonyme, pour que vous puissiez le retrouver ou le retirer. Il reste anonyme pour les autres."
+            "value": "Ce signalement sera publié sous votre pseudonyme, visible de tous, et vous pourrez le retrouver ou le retirer. Jamais votre vrai nom ni votre téléphone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البلاغ هذا باش يتربط بالإسم المستعار متاعك باش تنجم تلقاه ولا تنحّيه. يبقى بلا إسم للناس الكل."
+            "value": "البلاغ هذا باش يتنشر بالإسم المستعار متاعك، يشوفوه الناس الكل، وتنجم تلقاه ولا تنحّيه. عمرو ما يبان إسمك الحقيقي ولا نومرو تليفونك."
           }
         }
       }

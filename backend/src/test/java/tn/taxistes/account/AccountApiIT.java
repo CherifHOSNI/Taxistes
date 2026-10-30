@@ -89,7 +89,7 @@ class AccountApiIT {
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.tokenType").value("Bearer"))
 				.andExpect(jsonPath("$.recoveryCode").value(matchesPattern("[0-9A-Z]{5}(-[0-9A-Z]{5}){3}")))
-				.andExpect(jsonPath("$.pseudonym").value(matchesPattern("\\p{L}+ \\p{L}+ \\d+")))
+				.andExpect(jsonPath("$.pseudonym").value(matchesPattern("\\p{L}+_\\p{L}+_\\d+")))
 				.andReturn().getResponse().getContentAsString();
 		Session s = session(body);
 
@@ -106,7 +106,7 @@ class AccountApiIT {
 				.andExpect(jsonPath("$.locale").value("fr"))
 				.andExpect(jsonPath("$.recovery.recoveryCode").value(true))
 				.andExpect(jsonPath("$.recovery.email").doesNotExist())
-				.andExpect(jsonPath("$.pseudonym").value(matchesPattern("\\p{IsArabic}.* \\d+")));
+				.andExpect(jsonPath("$.pseudonym").value(matchesPattern("\\p{IsArabic}.*_\\d+")));
 
 		String before = JsonPath.read(mvc.perform(get("/api/v1/me").header("Authorization", bearer(s)))
 				.andReturn().getResponse().getContentAsString(), "$.pseudonym");
@@ -117,6 +117,41 @@ class AccountApiIT {
 		String after = JsonPath.read(mvc.perform(get("/api/v1/me").header("Authorization", bearer(s)))
 				.andReturn().getResponse().getContentAsString(), "$.pseudonym");
 		assertThat(after).isNotEqualTo(before);
+
+		// a pseudonym of one's own, shown as typed in every language
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"  Yasmine   de Bizerte \"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.pseudonym").value("Yasmine_de_Bizerte"))
+				.andExpect(jsonPath("$.customPseudonym").value(true));
+		mvc.perform(get("/api/v1/me").header("Authorization", bearer(s)).header("Accept-Language", "ar-TN"))
+				.andExpect(jsonPath("$.pseudonym").value("Yasmine_de_Bizerte"));
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"Appelez le 22123456\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("pseudonym.invalid"));
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"Admin Taxistes\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("pseudonym.reserved"));
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"Kahba Sfax\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("pseudonym.offensive"));
+
+		// nobody else can take it, whatever the case
+		Session other = register(new TestDeviceKey());
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(other)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"YASMINE DE BIZERTE\"}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("pseudonym.taken"));
+
+		// blank goes back to the generated one
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.pseudonym").value(after))
+				.andExpect(jsonPath("$.customPseudonym").value(false));
 
 		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
 						.content("{\"locale\":\"de\"}"))
@@ -377,10 +412,22 @@ class AccountApiIT {
 				.andExpect(status().isCreated())
 				.andReturn().getResponse().getContentAsString(), "$.id");
 
+		// the public card names the author by their pseudonym, in the reader's language
+		String frName = JsonPath.read(mvc.perform(get("/api/v1/me").header("Authorization", bearer(s))
+				.header("Accept-Language", "fr")).andReturn().getResponse().getContentAsString(), "$.pseudonym");
+		mvc.perform(get("/api/v1/reports/{id}", reportId).header("Accept-Language", "fr"))
+				.andExpect(jsonPath("$.author").value(frName));
+		mvc.perform(patch("/api/v1/me").header("Authorization", bearer(s)).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"pseudonym\":\"Rayek_de_Sousse\"}"))
+				.andExpect(status().isOk());
+		mvc.perform(get("/api/v1/reports/{id}", reportId).header("Accept-Language", "ar-TN"))
+				.andExpect(jsonPath("$.author").value("Rayek_de_Sousse"));
+
 		mvc.perform(delete("/api/v1/me").header("Authorization", bearer(s))).andExpect(status().isNoContent());
 
 		mvc.perform(get("/api/v1/me").header("Authorization", bearer(s))).andExpect(status().isUnauthorized());
-		mvc.perform(get("/api/v1/reports/{id}", reportId)).andExpect(status().isOk());
+		mvc.perform(get("/api/v1/reports/{id}", reportId)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.author").doesNotExist());
 
 		// with withdrawReports the reports leave the map too
 		Session t = register(new TestDeviceKey());

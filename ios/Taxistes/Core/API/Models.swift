@@ -127,6 +127,8 @@ nonisolated struct ReportCard: Codable, Sendable {
     var locationMode: LocationMode?
     var createdAt: Date?
     var reliability: String?
+    /// The author's public pseudonym; nil when sent without an account
+    var author: String?
     var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
 }
 
@@ -146,6 +148,8 @@ nonisolated struct OwnReport: Codable, Sendable, Identifiable {
     /// The author can still take it back: pending or published, and sent less than 30 days ago.
     var withdrawable: Bool?
     var reliability: String?
+    /// The author's public pseudonym; nil when sent without an account
+    var author: String?
     var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
 }
 
@@ -317,6 +321,8 @@ nonisolated struct Me: Codable, Sendable {
     }
     var id: UUID
     var pseudonym: String
+    /// true when the user chose the pseudonym, false when it was generated
+    var customPseudonym: Bool?
     var locale: String?
     var createdAt: Date
     var recovery: Recovery
@@ -338,6 +344,8 @@ nonisolated struct IdentityDocumentRequest: Codable, Sendable {
 nonisolated struct UpdateMeRequest: Codable, Sendable {
     var locale: String?
     var regeneratePseudonym: Bool?
+    /// A pseudonym of my choice; blank goes back to the generated one.
+    var pseudonym: String?
 }
 
 nonisolated struct Device: Codable, Sendable, Identifiable {

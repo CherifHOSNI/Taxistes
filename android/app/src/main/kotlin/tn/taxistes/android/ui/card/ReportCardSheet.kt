@@ -71,6 +71,7 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
                 val where = r.area?.name ?: stringResource(R.string.card_unknown_place)
                 val gov = r.governorate?.name?.takeIf { r.area?.level?.value != "GOVERNORATE" && it != r.area?.name }
                 LabelValue(stringResource(R.string.card_where), if (gov != null) "$where · $gov" else where)
+                LabelValue(stringResource(R.string.card_author), r.author ?: stringResource(R.string.card_anonymous))
                 LabelValue(stringResource(R.string.card_mode), stringResource(when (r.locationMode?.value) {
                     "EXACT" -> R.string.location_mode_EXACT
                     "APPROXIMATE" -> R.string.location_mode_APPROXIMATE

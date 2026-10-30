@@ -30,7 +30,7 @@
     <string name="card_where">Où</string>
     <string name="card_mode">Précision</string>
     <string name="card_unknown_place">Non indiqué</string>
-    <string name="card_privacy">Le texte libre, l’identité de l’auteur et la position exacte ne sont jamais publiés.</string>
+    <string name="card_privacy">Seul le pseudonyme de l\'auteur est affiché, s\'il a un compte. Le texte libre, sa vraie identité et la position exacte ne sont jamais publiés.</string>
     <string name="report_title">Signaler</string>
     <string name="report_step">Étape %1$d sur %2$d</string>
     <string name="report_taxi_title">Quel taxi ?</string>
@@ -77,7 +77,7 @@
     <string name="report_send">Envoyer le signalement</string>
     <string name="report_sending">Envoi…</string>
     <string name="report_anonymous">Envoi anonyme : pas de compte, pas de nom, pas de numéro.</string>
-    <string name="report_linked">Lié à votre compte anonyme : vous pourrez le retirer plus tard.</string>
+    <string name="report_linked">Ce signalement sera publié sous votre pseudonyme, visible de tous, et vous pourrez le retrouver ou le retirer. Jamais votre vrai nom ni votre téléphone.</string>
     <string name="report_done_title">Merci pour votre signalement</string>
     <string name="report_done_published">Il est maintenant sur la carte.</string>
     <string name="report_done_pending">Il apparaîtra après vérification par un modérateur.</string>
@@ -200,4 +200,12 @@
     <string name="account_identity_declare">Déclarer</string>
     <string name="account_identity_remove">Retirer la pièce d\'identité</string>
     <string name="account_identity_declared">%1$s déclarée le %2$s</string>
+    <string name="common_save">Enregistrer</string>
+    <string name="account_pseudonym_label">Votre pseudonyme</string>
+    <string name="account_pseudonym_hint">3 à 24 lettres, chiffres ou _ (pas d\'espace). Tout le monde le voit : ni vrai nom, ni numéro de téléphone, ni insulte.</string>
+    <string name="account_pseudonym_edit">Choisir</string>
+    <string name="account_pseudonym_draw">Tirer au sort</string>
+    <string name="account_pseudonym_custom_note">Vous avez choisi ce pseudonyme. En tirer un nouveau le remplace par un pseudonyme généré.</string>
+    <string name="card_author">Publié par</string>
+    <string name="card_anonymous">Anonyme</string>
 </resources>
