@@ -1,5 +1,6 @@
 package tn.taxistes.android.ui.map
 
+import tn.taxistes.android.data.isPositive
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -148,7 +149,8 @@ fun MapScreen(onSearch: () -> Unit, onReport: () -> Unit, onOpenReport: (UUID) -
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = state.type == null, onClick = { vm.setType(null) }, label = { Text(stringResource(R.string.map_all_types)) }, colors = overMap())
-                state.types.forEach { t ->
+                // praise is not on the incident map
+                state.types.filterNot { it.isPositive }.forEach { t ->
                     FilterChip(selected = state.type == t.code, onClick = { vm.setType(t.code) }, label = { Text(t.label ?: t.code ?: "") }, colors = overMap())
                 }
             }

@@ -45,6 +45,9 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
+            NavigationStack { HomeView() }
+                .tabItem { Label(l.t("nav.home"), systemImage: "house") }
+                .tag(AppModel.Tab.home)
             MapScreen()
                 .tabItem { Label(l.t("nav.map"), systemImage: "map") }
                 .tag(AppModel.Tab.map)

@@ -22,6 +22,11 @@ enum TaxiIdentifier: Hashable {
 /// Everything the reporter entered, step by step. Only the incident type is required.
 @Observable
 final class ReportDraft {
+    /// Praise for a good taxi rather than a problem: other types, and the taxi becomes required.
+    var positive = false {
+        didSet { if positive != oldValue { incidentType = nil } }
+    }
+
     // Step 1: which taxi
     var taxiIdentifier: TaxiIdentifier = .plate
     var plateSeries = ""
@@ -42,6 +47,7 @@ final class ReportDraft {
     static let detailsLimit = 1000
 
     init(prefill: ReportPrefill = ReportPrefill()) {
+        positive = prefill.positive
         if let plate = prefill.plate {
             let display = Plate.display(plate).split(separator: " ")
             if display.count == 3 {
@@ -69,6 +75,9 @@ final class ReportDraft {
         case .number: !taxiNumber.isEmpty && number == nil
         }
     }
+
+    /// Praise only counts for an identified taxi (the server also wants a place with a number alone).
+    var taxiMissing: Bool { positive && plate == nil && number == nil }
 
     var detailsRequired: Bool { incidentType == IncidentType.otherCode }
 

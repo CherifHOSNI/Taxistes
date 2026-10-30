@@ -5,8 +5,11 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 
 ## 🔴 À traiter avant toute mise en ligne publique
 
-- [x] **Seuil d'affichage des taxis (§9.12)** : fait en Phase 7 (3 signalements publiés, 2 appareils, en SQL ;
-      sous le seuil le taxi n'est pas renvoyé du tout). Le classement de l'accueil applique le même seuil.
+- [ ] **Seuil d'affichage des taxis (§9.12) désactivé pour l'instant** (décision du 2026-10-30) : le code est en
+      place (SQL dans `TaxiStatsRepository`, recherche et classement), mais les valeurs par défaut sont 1 signalement
+      et 0 appareil. À réactiver plus tard avec `TAXISTES_TAXIS_MIN_REPORTS=3` et
+      `TAXISTES_TAXIS_MIN_DISTINCT_DEVICES=2`, puis remettre la phrase de méthode de l'accueil (`home.method`). Les
+      tests d'intégration tournent déjà avec 3 et 2.
 - [ ] **Effacement de compte incomplet côté vie privée.** `DELETE /me` met `reporter_user_id` à NULL, mais
       `anon_install_hash` reste sur les signalements. Si l'app envoyait aussi `X-Install-Id`, les signalements de
       l'ancien compte restent reliables entre eux. Le mettre aussi à NULL lors de l'effacement.
@@ -14,8 +17,9 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       30 jours après la décision ; après 12 mois, `anon_install_hash` et texte libre effacés. Les taxis ne sont
       jamais supprimés. `HIDDEN` reste conservé (décision réversible). Effet de bord : un vieux signalement anonyme ne
       compte plus comme appareil distinct pour le seuil §9.12.
-- [ ] **Classement public des « plus signalés »** (accueil) : nommer publiquement les pires plaques augmente le
-      risque de diffamation. À faire valider par le juriste avec le reste (ci-dessous), avant la mise en ligne.
+- [ ] **Classement public des « plus signalés »** (accueil) : on garde l'affichage public des plaques (décision du
+      2026-10-30), le risque juridique sera traité plus tard. Nommer publiquement les pires plaques, surtout sans le
+      seuil §9.12, augmente le risque de diffamation : à faire valider par le juriste avec le reste (ci-dessous).
 - [x] **Attestation des appareils (§9.10)** : fait en Phase 6 (paquet `attestation`) sur `POST /reports`,
       `POST /auth/device/register` et `POST /reports/{id}/flag`. Reste avant la mise en ligne :
   - créer le projet Google Cloud lié à Play Console, son compte de service (`TAXISTES_PLAY_SERVICE_ACCOUNT_JSON`),
@@ -33,8 +37,12 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       (Phase 7), et le web sait les lire (`pmtiles://`, `{lang}` dans `MAP_STYLE_URL`). Reste : les servir en
       production (`/tiles/` dans nginx), mettre à jour la page « Confidentialité », et pointer les apps natives
       sur les styles auto-hébergés.
-- [ ] **Secrets de production** : `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK` et `TAXISTES_EMAIL_KEY` doivent être
-      définis, sinon l'app retombe sur des valeurs de dev (avec seulement un WARN dans les logs).
+- [x] **Secrets de production** : depuis la revue du 2026-10-30 (`docs/security-review.md`), le profil `prod` refuse
+      de démarrer sans `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK`, `TAXISTES_EMAIL_KEY`, un vrai mot de passe de base, des
+      origines CORS en https et `TAXISTES_TRUST_PROXY=true` ; Swagger est coupé.
+- [ ] **Frontal TLS (déploiement VPS)** : HSTS, IP masquée dans les logs de Caddy, `set_real_ip_from` dans le nginx
+      du web (sinon l'API voit l'adresse du proxy), sauvegardes chiffrées de PostgreSQL hors du VPS. Option :
+      restreindre `/api/v1/admin/**` par IP ou VPN.
 
 ## 🟠 Évolutions déjà décidées, pas encore codées
 
@@ -49,13 +57,10 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
 - [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V9__drivers.sql` (V6 modération,
       V7 rétention, V8 signalements positifs), file de modération.
-- [ ] **Apps natives à aligner sur la Phase 7** (fait côté backend et web seulement) :
-  - mode « saluer un bon taxi » (types `polarity=POSITIVE`, plaque ou numéro + lieu obligatoires) ;
-  - accueil sur le classement (`GET /taxis/ranking`) ;
-  - bouton « retirer » masqué quand `withdrawable = false` (le serveur répond 409 après 30 jours) ;
-  - libellés des types positifs dans la fiche taxi : les apps ne chargent que les types `NEGATIVE` (défaut de
-    `/incident-types`), il faut passer `polarity=ALL` ;
-  - clic sur un point de la carte → fiche du signalement.
+- [x] **Apps natives alignées sur la Phase 7** (2026-10-30, Android et iOS) : accueil sur le classement, mode
+      « saluer un bon taxi » (plaque ou numéro obligatoire), types `polarity=ALL`, équilibre positif / négatif sur la
+      fiche taxi, bouton « retirer » masqué après 30 jours. Le toucher d'un point ouvre déjà la fiche du signalement.
+      Reste : les apps lisent encore le style OpenFreeMap (voir « Tuiles de carte auto-hébergées »).
 - [x] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : fait en Phase 6 (backend et
       web). Trois comptes distincts masquent un signalement jusqu'à décision (`TAXISTES_MODERATION_AUTO_HIDE_FLAGS`),
       sauf si un modérateur l'a déjà gardé. Reste : le bouton dans les apps Android et iOS (Android doit aussi

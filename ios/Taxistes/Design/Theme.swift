@@ -14,6 +14,8 @@ nonisolated enum Theme {
     static let success = Color(hex: 0x16A34A)
     static let warning = Color(hex: 0xD97706)
     static let error = Color(hex: 0xDC2626)
+    /// Praise for a good taxi.
+    static let good = Color(hex: 0x0284C7)
 
     static let severityHex: [Int: UInt32] = [1: 0x22C55E, 2: 0x84CC16, 3: 0xF59E0B, 4: 0xF97316, 5: 0xDC2626]
 

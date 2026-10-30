@@ -206,7 +206,8 @@ struct MyReportsView: View {
                 ForEach(visible) { report in
                     OwnReportRow(report: report)
                         .swipeActions {
-                            if report.status == .published || report.status == .pending {
+                            // the server refuses once the report is more than 30 days old
+                            if report.withdrawable ?? (report.status == .published || report.status == .pending) {
                                 Button(l.t("account.reports.withdraw"), role: .destructive) { withdrawing = report }
                             }
                         }

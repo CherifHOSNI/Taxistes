@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalTaxi
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Button
@@ -40,11 +41,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import tn.taxistes.android.R
 import tn.taxistes.android.ui.about.AboutScreen
 import tn.taxistes.android.ui.account.AccountScreen
 import tn.taxistes.android.ui.account.languageName
 import tn.taxistes.android.ui.card.ReportCardSheet
+import tn.taxistes.android.ui.home.HomeScreen
 import tn.taxistes.android.ui.map.MapScreen
 import tn.taxistes.android.ui.report.ReportScreen
 import tn.taxistes.android.ui.taxi.TaxiScreen
@@ -65,6 +69,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 private enum class Tab(val route: String, val label: Int, val icon: ImageVector) {
+    HOME("home", R.string.nav_home, Icons.Default.Home),
     MAP("map", R.string.nav_map, Icons.Default.Map),
     REPORT("report", R.string.nav_report, Icons.Default.AddCircle),
     TAXI("taxi", R.string.nav_taxi, Icons.Default.LocalTaxi),
@@ -90,7 +95,7 @@ private fun App() {
             if (!keyboardOpen) NavigationBar {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
-                        selected = entry?.destination?.route == tab.route,
+                        selected = entry?.destination?.route?.substringBefore('?') == tab.route,
                         onClick = { go(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) },
                         label = { Text(stringResource(tab.label)) },
@@ -99,11 +104,23 @@ private fun App() {
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = Tab.MAP.route, modifier = Modifier.padding(padding)) {
+        NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding)) {
+            composable(Tab.HOME.route) {
+                HomeScreen(onReportProblem = { go(Tab.REPORT.route) }, onPraise = { go("${Tab.REPORT.route}?kind=positive") })
+            }
             composable(Tab.MAP.route) {
                 MapScreen(onSearch = { go(Tab.TAXI.route) }, onReport = { go(Tab.REPORT.route) }, onOpenReport = { openReport = it })
             }
-            composable(Tab.REPORT.route) { ReportScreen(onDoneToMap = { go(Tab.MAP.route) }) }
+            composable(
+                "${Tab.REPORT.route}?kind={kind}",
+                arguments = listOf(navArgument("kind") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) { e ->
+                ReportScreen(
+                    startPositive = e.arguments?.getString("kind") == "positive",
+                    onDoneToMap = { go(Tab.MAP.route) },
+                    onDoneToHome = { go(Tab.HOME.route) },
+                )
+            }
             composable(Tab.TAXI.route) { TaxiScreen() }
             composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }

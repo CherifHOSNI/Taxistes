@@ -65,12 +65,21 @@ nonisolated struct Problem: Codable, Sendable {
 
 // MARK: - Taxonomy
 
+/// A problem, or praise for a good taxi.
+nonisolated enum Polarity: String, Codable, Hashable, Sendable {
+    case negative = "NEGATIVE"
+    case positive = "POSITIVE"
+}
+
 nonisolated struct IncidentType: Codable, Hashable, Sendable, Identifiable {
     var code: String
     var severity: Int
+    /// Missing from servers older than the positive reports: a problem then.
+    var polarity: Polarity?
     var label: String
     var description: String?
     var id: String { code }
+    var isPositive: Bool { polarity == .positive }
 
     static let otherCode = "OTHER"
 }
@@ -126,6 +135,8 @@ nonisolated struct OwnReport: Codable, Sendable, Identifiable {
     var area: Area?
     var location: LatLon?
     var locationMode: LocationMode?
+    /// The author can still take it back: pending or published, and sent less than 30 days ago.
+    var withdrawable: Bool?
 }
 
 nonisolated struct OwnReportPage: Codable, Sendable {
@@ -172,6 +183,8 @@ nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
     var taxiNumber: String?
     var governorate: Area?
     var totalReports: Int
+    var positiveReports: Int?
+    var negativeReports: Int?
     var byIncidentType: [String: Int]
     var firstReportedAt: Date?
     var lastReportedAt: Date?
@@ -179,6 +192,12 @@ nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
 
 nonisolated struct TaxiLookup: Codable, Sendable {
     var matches: [TaxiSummary]
+}
+
+/// `GET /taxis/ranking`: the best and the worst taxis, never the same taxi in both.
+nonisolated struct TaxiRanking: Codable, Sendable {
+    var best: [TaxiSummary]
+    var worst: [TaxiSummary]
 }
 
 // MARK: - Areas

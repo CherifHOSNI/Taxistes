@@ -26,6 +26,9 @@ final class ReferenceData {
         } catch {}
     }
 
+    var negativeTypes: [IncidentType] { incidentTypes.filter { !$0.isPositive } }
+    var positiveTypes: [IncidentType] { incidentTypes.filter(\.isPositive) }
+
     func type(_ code: String) -> IncidentType? {
         incidentTypes.first { $0.code == code }
     }

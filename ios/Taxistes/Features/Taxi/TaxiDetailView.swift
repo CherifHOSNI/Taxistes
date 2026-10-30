@@ -24,8 +24,9 @@ struct TaxiDetailView: View {
                     Text(subtitle).font(.subheadline).foregroundStyle(Theme.secondary)
                 }
                 HStack(spacing: 12) {
-                    stat("\(taxi.totalReports)", l.t("taxi.stat.reports"))
-                    stat("\(taxi.byIncidentType.filter { $0.value > 0 }.count)", l.t("taxi.stat.types"))
+                    stat("\(taxi.totalReports)", l.t("taxi.stat.reports"), Theme.ink)
+                    stat("\(taxi.positiveReports ?? 0)", l.t("taxi.stat.positive"), Theme.good)
+                    stat("\(taxi.negativeReports ?? taxi.totalReports)", l.t("taxi.stat.negative"), Theme.error)
                 }
                 Card {
                     Text(l.t("taxi.byType")).font(.headline).foregroundStyle(Theme.ink)
@@ -40,7 +41,7 @@ struct TaxiDetailView: View {
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
                                     Capsule().fill(Theme.border)
-                                    Capsule().fill(Theme.severity(type?.severity ?? 3))
+                                    Capsule().fill(type?.isPositive == true ? Theme.good : Theme.severity(type?.severity ?? 3))
                                         .frame(width: geo.size.width * CGFloat(item.count) / CGFloat(max(taxi.totalReports, 1)))
                                 }
                             }
@@ -61,6 +62,13 @@ struct TaxiDetailView: View {
                     Label(l.t("taxi.reportThis"), systemImage: "plus")
                 }
                 .buttonStyle(.primary)
+                Button {
+                    app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil,
+                                                  governorate: taxi.governorate?.code, positive: true))
+                } label: {
+                    Label(l.t("taxi.praiseThis"), systemImage: "hand.thumbsup")
+                }
+                .buttonStyle(.secondary)
             }
             .padding(Theme.gutter)
         }
@@ -80,9 +88,9 @@ struct TaxiDetailView: View {
         taxi.byIncidentType.filter { $0.value > 0 }.map { ($0.key, $0.value) }.sorted { $0.count > $1.count }
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
+    private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
         Card {
-            Text(value).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink)
+            Text(value).font(.system(size: 34, weight: .bold)).foregroundStyle(color)
             Text(label).font(.subheadline).foregroundStyle(Theme.secondary)
         }
     }

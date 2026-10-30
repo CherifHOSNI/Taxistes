@@ -28,6 +28,32 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # Self-hosted base map (infra/tiles/build.sh), mounted read-only at /usr/share/nginx/tiles. ^~ keeps the
+    # regex locations below (immutable caching of hashed bundles) away from these files. Range requests work as is.
+    location ^~ /tiles/ {
+        alias /usr/share/nginx/tiles/;
+        types {
+            application/json json;
+            application/x-protobuf pbf;
+            application/vnd.pmtiles pmtiles;
+            image/png png;
+        }
+        add_header Cache-Control "public, max-age=86400" always;
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    # MapLibre's worker and the right-to-left text plugin: their names carry no hash, so they are revalidated
+    # rather than cached for a year. A worker gets the CSP sent with its own script: this one may eval, because
+    # MapLibre runs the plugin (a classic script it fetches from here) that way. The page keeps the strict
+    # policy; the worker has no DOM and only evaluates what it fetches from /maplibre/.
+    location ^~ /maplibre/ {
+        add_header Cache-Control "no-cache" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; connect-src 'self' ${MAP_ORIGINS}; img-src 'self' data: blob: ${MAP_ORIGINS}" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        try_files $uri =404;
+    }
+
     # Settings, translations and the service worker must never be served stale.
     location = /config.json {
         alias /etc/nginx/conf.d/config.json;

@@ -21,6 +21,8 @@ object Tokens {
     val Success = Color(0xFF16A34A)
     val Warning = Color(0xFFD97706)
     val Danger = Color(0xFFDC2626)
+    /** Praise for a good taxi. */
+    val Good = Color(0xFF0284C7)
     val Severity = listOf(Color(0xFF22C55E), Color(0xFF84CC16), Color(0xFFF59E0B), Color(0xFFF97316), Color(0xFFDC2626))
     val SeverityHex = listOf("#22C55E", "#84CC16", "#F59E0B", "#F97316", "#DC2626")
 

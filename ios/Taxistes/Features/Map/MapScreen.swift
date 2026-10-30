@@ -227,7 +227,8 @@ struct MapFilterSheet: View {
                     } label: {
                         row(l.t("map.allTypes"), selected: model.types.isEmpty)
                     }
-                    ForEach(reference.incidentTypes) { type in
+                    // praise is not on the incident map
+                    ForEach(reference.negativeTypes) { type in
                         Button {
                             if model.types.contains(type.code) { model.types.remove(type.code) } else { model.types.insert(type.code) }
                         } label: {

@@ -63,7 +63,7 @@ struct ReportFlowView: View {
                 }
             }
             .background(Theme.background)
-            .navigationTitle(result == nil ? l.t("report.title") : "")
+            .navigationTitle(result == nil ? l.t(draft.positive ? "report.titlePositive" : "report.title") : "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -111,7 +111,7 @@ struct ReportFlowView: View {
     /// Why the current step can't be left yet, if anything.
     private var blockingProblem: String? {
         switch step {
-        case 1: draft.taxiIsIncomplete ? l.t("report.taxi.incomplete") : nil
+        case 1: draft.taxiIsIncomplete ? l.t("report.taxi.incomplete") : draft.taxiMissing ? l.t("report.taxi.required") : nil
         case 2: draft.incidentType == nil ? l.t("report.type.required") : nil
         case 3:
             if !draft.dateIsValid { l.t("report.whenInvalid") }
@@ -146,28 +146,32 @@ struct TaxiStepView: View {
     @Bindable var draft: ReportDraft
 
     var body: some View {
+        ChoiceBar(options: [(false, l.t("report.kind.negative")), (true, l.t("report.kind.positive"))], selection: $draft.positive)
+            .accessibilityIdentifier("report.kind")
         VStack(alignment: .leading, spacing: 6) {
             Text(l.t("report.taxi.title")).font(.title.bold()).foregroundStyle(Theme.ink)
-            Text(l.t("report.taxi.hint")).font(.subheadline).foregroundStyle(Theme.secondary)
+            Text(l.t(draft.positive ? "report.taxi.hintPositive" : "report.taxi.hint")).font(.subheadline).foregroundStyle(Theme.secondary)
         }
         ChoiceBar(options: [(TaxiIdentifier.plate, l.t("taxi.byPlate")), (.number, l.t("taxi.byNumber"))],
                   selection: $draft.taxiIdentifier)
         switch draft.taxiIdentifier {
         case .plate:
-            FieldLabel(text: l.t("taxi.plate"), optional: l.t("common.optional"))
+            FieldLabel(text: l.t("taxi.plate"), optional: draft.positive ? nil : l.t("common.optional"))
             PlateField(series: $draft.plateSeries, number: $draft.plateNumber)
             Text(l.t("report.taxi.plateHint")).font(.footnote).foregroundStyle(Theme.secondary)
         case .number:
-            FieldLabel(text: l.t("taxi.number"), optional: l.t("common.optional"))
+            FieldLabel(text: l.t("taxi.number"), optional: draft.positive ? nil : l.t("common.optional"))
             TextField(l.t("taxi.numberPlaceholder"), text: $draft.taxiNumber)
                 .keyboardType(.numberPad)
                 .fieldStyle(invalid: draft.taxiIsIncomplete)
                 .accessibilityIdentifier("report.taxiNumber")
             Text(l.t("report.taxi.numberHint")).font(.footnote).foregroundStyle(Theme.secondary)
         }
-        Card {
-            Label(l.t("report.taxi.noPlate.title"), systemImage: "info.circle").font(.subheadline.weight(.semibold))
-            Text(l.t("report.taxi.noPlate.body")).font(.footnote).foregroundStyle(Theme.secondary)
+        if !draft.positive {
+            Card {
+                Label(l.t("report.taxi.noPlate.title"), systemImage: "info.circle").font(.subheadline.weight(.semibold))
+                Text(l.t("report.taxi.noPlate.body")).font(.footnote).foregroundStyle(Theme.secondary)
+            }
         }
     }
 }
@@ -214,7 +218,7 @@ struct TypeStepView: View {
     @Bindable var draft: ReportDraft
 
     var body: some View {
-        Text(l.t("report.type.title")).font(.title.bold()).foregroundStyle(Theme.ink)
+        Text(l.t(draft.positive ? "report.type.titlePositive" : "report.type.title")).font(.title.bold()).foregroundStyle(Theme.ink)
         if reference.incidentTypes.isEmpty {
             if let error = reference.error {
                 ErrorBanner(message: l.message(for: error)) { Task { await reference.load(for: l.language, force: true) } }
@@ -223,7 +227,7 @@ struct TypeStepView: View {
             }
         }
         VStack(spacing: 10) {
-            ForEach(reference.incidentTypes) { type in
+            ForEach(draft.positive ? reference.positiveTypes : reference.negativeTypes) { type in
                 let selected = draft.incidentType == type.code
                 Button {
                     draft.incidentType = type.code
@@ -236,7 +240,11 @@ struct TypeStepView: View {
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        SeverityBadge(level: type.severity)
+                        if type.isPositive {
+                            Image(systemName: "hand.thumbsup.fill").foregroundStyle(Theme.good).frame(width: 24, height: 24)
+                        } else {
+                            SeverityBadge(level: type.severity)
+                        }
                     }
                     .padding(14)
                     .background(Theme.surface, in: .rect(cornerRadius: Theme.cardRadius))
@@ -248,7 +256,9 @@ struct TypeStepView: View {
                 .accessibilityIdentifier("type.\(type.code)")
             }
         }
-        Text(l.t("report.type.severityHint")).font(.footnote).foregroundStyle(Theme.secondary)
+        if !draft.positive {
+            Text(l.t("report.type.severityHint")).font(.footnote).foregroundStyle(Theme.secondary)
+        }
     }
 }
 
@@ -343,8 +353,10 @@ struct ReportDoneView: View {
                 switch result {
                 case .sent(let created):
                     Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(Theme.success)
-                    Text(l.t("report.done.title")).font(.title2.bold()).foregroundStyle(Theme.ink).multilineTextAlignment(.center)
+                    Text(l.t(draft.positive ? "report.done.titlePositive" : "report.done.title"))
+                        .font(.title2.bold()).foregroundStyle(Theme.ink).multilineTextAlignment(.center)
                     Text(created.status != .published ? l.t("report.done.pending")
+                         : draft.positive ? l.t("report.done.publishedPositive")
                          : created.locationMode == nil ? l.t("report.done.publishedNoPlace") : l.t("report.done.published"))
                         .font(.body).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
                     if let area = created.area {

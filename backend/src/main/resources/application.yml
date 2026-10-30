@@ -124,10 +124,11 @@ taxistes:
   moderation:
     auto-hide-flags: ${TAXISTES_MODERATION_AUTO_HIDE_FLAGS:3}
   taxis:
-    # A taxi's information is public only from this many published reports, sent from at least
-    # min-distinct-devices accounts or app installs (plan §9.12).
-    min-reports: ${TAXISTES_TAXIS_MIN_REPORTS:3}
-    min-distinct-devices: ${TAXISTES_TAXIS_MIN_DISTINCT_DEVICES:2}
+    # A taxi's information (lookup and ranking) is public only from this many published reports, sent from
+    # at least min-distinct-devices accounts or app installs (plan §9.12). Off for now (1 and 0): the
+    # planned values are 3 and 2, see TODO.md.
+    min-reports: ${TAXISTES_TAXIS_MIN_REPORTS:1}
+    min-distinct-devices: ${TAXISTES_TAXIS_MIN_DISTINCT_DEVICES:0}
     # The ranking is computed over every report; its order is reused this long.
     ranking-cache: ${TAXISTES_TAXIS_RANKING_CACHE:5m}
   retention:

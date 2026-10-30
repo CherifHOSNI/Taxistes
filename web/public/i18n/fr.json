@@ -433,6 +433,6 @@
     },
     "empty": "Pas encore assez de signalements pour établir un classement.",
     "share": "{{share}} % de retours positifs",
-    "method": "Classement parmi les taxis signalés au moins 3 fois par au moins 2 personnes, pondéré par le nombre de signalements."
+    "method": "Classement pondéré par le nombre de signalements : un taxi doit en cumuler plusieurs pour monter."
   }
 }

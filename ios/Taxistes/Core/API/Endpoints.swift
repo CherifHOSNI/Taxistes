@@ -31,8 +31,13 @@ nonisolated struct ReportFilter: Hashable, Sendable {
 extension APIClient {
     // MARK: Public reads
 
+    /// Problems and praise; the server lists problems only unless asked.
     func incidentTypes() async throws -> [IncidentType] {
-        try await send(APIRequest(path: "api/v1/incident-types"))
+        try await send(APIRequest(path: "api/v1/incident-types", query: [URLQueryItem(name: "polarity", value: "ALL")]))
+    }
+
+    func taxiRanking() async throws -> TaxiRanking {
+        try await send(APIRequest(path: "api/v1/taxis/ranking"))
     }
 
     func reports(in box: BoundingBox, filter: ReportFilter, limit: Int = 500) async throws -> ReportFeatureCollection {

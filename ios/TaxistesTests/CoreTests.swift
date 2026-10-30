@@ -68,6 +68,14 @@ struct JSONCodingTests {
         #expect(json == #"{"incidentType":"REFUSED_TO_STOP","location":{"areaCode":"TN-12-51","mode":"AREA"}}"#)
     }
 
+    @Test func readsThePolarityOfReportTypes() throws {
+        let json = #"[{"code":"GOOD_DRIVING","severity":1,"polarity":"POSITIVE","label":"Good driving"},"#
+            + #"{"code":"SMOKING","severity":1,"label":"Smoking"}]"#
+        let types = try JSONCoding.decoder().decode([IncidentType].self, from: Data(json.utf8))
+        #expect(types[0].isPositive)
+        #expect(!types[1].isPositive) // older servers send no polarity: a problem
+    }
+
     @Test func toleratesUnknownEnumValues() throws {
         let json = #"{"code":"TN-1","name":"X","level":"PLANET"}"#
         #expect(try JSONCoding.decoder().decode(Area.self, from: Data(json.utf8)).level == .unknown)
@@ -75,6 +83,19 @@ struct JSONCodingTests {
 }
 
 struct ReportDraftTests {
+    @Test func praiseNeedsATaxiAndForgetsTheProblemType() {
+        let draft = ReportDraft()
+        draft.incidentType = "SMOKING"
+        #expect(!draft.taxiMissing) // a problem may name no taxi
+        draft.positive = true
+        #expect(draft.incidentType == nil)
+        #expect(draft.taxiMissing)
+        draft.taxiIdentifier = .number
+        draft.taxiNumber = "42"
+        #expect(!draft.taxiMissing)
+        #expect(ReportDraft(prefill: ReportPrefill(positive: true)).positive)
+    }
+
     @Test func approximateIsSnappedOnTheDevice() throws {
         let draft = ReportDraft()
         draft.incidentType = "SMOKING"

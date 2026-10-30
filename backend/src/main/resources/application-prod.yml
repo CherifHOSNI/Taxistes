@@ -1,0 +1,43 @@
+# Production profile (SPRING_PROFILES_ACTIVE=prod). ProductionStartupCheck and AttestationStartupCheck refuse to
+# start while a development setting is left in place.
+
+springdoc:
+  # the contract is published as api/openapi.yaml; the running service does not advertise it
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+server:
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+management:
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  jpa:
+    show-sql: false
+  docker:
+    compose:
+      enabled: false
+
+taxistes:
+  security:
+    # behind the web container's nginx, which sets X-Forwarded-For to the client address
+    trust-proxy: ${TAXISTES_TRUST_PROXY:true}
+  attestation:
+    required: ${TAXISTES_ATTESTATION_REQUIRED:true}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN

@@ -154,4 +154,30 @@
         <item quantity="many">%1$s: %2$d بلاغ</item>
         <item quantity="other">%1$s: %2$d بلاغ</item>
     </plurals>
+    <!-- Phase 7: home ranking, praise, withdrawal window -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="home_title">التاكسيات، كيف يشوفوهم الركّاب</string>
+    <string name="home_lead">بلّغ على مشكلة ولا اشكر سوّاق باهي. كل شي بلا اسم.</string>
+    <string name="home_report_problem">بلّغ على مشكلة</string>
+    <string name="home_praise">اشكر تاكسي باهي</string>
+    <string name="home_best_title">الأحسن تقييم</string>
+    <string name="home_best_hint">أكثر نسبة آراء باهية.</string>
+    <string name="home_worst_title">الأكثر تبليغات</string>
+    <string name="home_worst_hint">أكثر نسبة مشاكل مبلّغ عليها.</string>
+    <string name="home_empty">مازال ما فماش تبليغات كافية باش نعملو ترتيب.</string>
+    <string name="home_method">الترتيب حسب عدد التبليغات: التاكسي يلزمو برشا تبليغات باش يطلع. الأرقام هاذي تلخّص تبليغات الركّاب، ما تثبتش غلطة وما تسمّي حتى حد.</string>
+    <string name="home_balance">+%1$d · −%2$d</string>
+    <string name="report_title_positive">اشكر تاكسي</string>
+    <string name="report_kind_negative">مشكلة</string>
+    <string name="report_kind_positive">تاكسي باهي</string>
+    <string name="report_taxi_hint_positive">لازم: الماتريكول، ولا النومرو والبلاصة.</string>
+    <string name="report_taxi_required">اكتب الماتريكول ولا نومرو التاكسي.</string>
+    <string name="report_type_title_positive">شنوّة اللي كان باهي؟</string>
+    <string name="report_send_positive">ابعث رأيي</string>
+    <string name="report_done_title_positive">يعيشك على الرأي</string>
+    <string name="report_done_published_positive">تحسب توّا في بطاقة التاكسي هذا وفي الترتيب.</string>
+    <string name="report_done_home">شوف الترتيب</string>
+    <string name="taxi_positive">%1$d رأي باهي</string>
+    <string name="taxi_negative">%1$d مشكلة</string>
+    <string name="account_withdraw_closed">تبعث عندو أكثر من 30 يوم: ما عادش تنجم تنحّيه.</string>
 </resources>

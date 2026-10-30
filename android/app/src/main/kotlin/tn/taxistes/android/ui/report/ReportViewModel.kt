@@ -9,12 +9,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tn.taxistes.android.AppContainer
 import tn.taxistes.android.net.ApiError
+import tn.taxistes.android.data.isPositive
 import tn.taxistes.android.net.call
 import tn.taxistes.api.models.IncidentTypeDto
 import tn.taxistes.api.models.ReportCreatedResponse
 import java.time.LocalDateTime
 
 data class ReportUi(
+    /** Praise for a good taxi rather than a problem. */
+    val positive: Boolean = false,
     val step: Int = 1,
     val draft: ReportDraft = ReportDraft(),
     val types: List<IncidentTypeDto> = emptyList(),
@@ -26,6 +29,10 @@ data class ReportUi(
     /** No network: the report waits in the outbox and is sent automatically. */
     val queued: Boolean = false,
 ) {
+    /** The types of the chosen kind: problems or praise. */
+    val shownTypes: List<IncidentTypeDto> get() = types.filter { it.isPositive == positive }
+    /** Praise only counts for an identified taxi (the server also wants a place with a number alone). */
+    val taxiMissing: Boolean get() = positive && draft.plate.isEmpty() && draft.taxiNumber.isBlank()
     val needsDescription: Boolean get() = draft.incidentType == "OTHER"
     val typeMissing: Boolean get() = draft.incidentType == null
     val whenInFuture: Boolean get() = draft.occurredAt.isAfter(LocalDateTime.now().plusMinutes(5))
@@ -36,9 +43,9 @@ data class ReportUi(
     }
 }
 
-class ReportViewModel(private val c: AppContainer) : ViewModel() {
+class ReportViewModel(private val c: AppContainer, positive: Boolean) : ViewModel() {
 
-    private val _ui = MutableStateFlow(ReportUi())
+    private val _ui = MutableStateFlow(ReportUi(positive = positive))
     val ui: StateFlow<ReportUi> = _ui.asStateFlow()
 
     val signedIn: Boolean get() = c.session.signedIn
@@ -59,6 +66,7 @@ class ReportViewModel(private val c: AppContainer) : ViewModel() {
 
     fun next() = _ui.update { ui ->
         val blocked = when (ui.step) {
+            1 -> ui.taxiMissing
             2 -> ui.typeMissing
             3 -> ui.whenInFuture
             else -> false
@@ -71,7 +79,7 @@ class ReportViewModel(private val c: AppContainer) : ViewModel() {
     fun send() {
         val ui = _ui.value
         if (ui.sending) return
-        if (ui.typeMissing || ui.descriptionMissing || ui.whenInFuture) {
+        if (ui.taxiMissing || ui.typeMissing || ui.descriptionMissing || ui.whenInFuture) {
             _ui.update { it.copy(showErrors = true) }
             return
         }
@@ -95,5 +103,10 @@ class ReportViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    fun reset() = _ui.update { ReportUi(types = it.types) }
+    /** Switching between a problem and praise drops the type picked for the other kind. */
+    fun setPositive(positive: Boolean) = _ui.update {
+        if (it.positive == positive) it else it.copy(positive = positive, draft = it.draft.copy(incidentType = null), showErrors = false)
+    }
+
+    fun reset() = _ui.update { ReportUi(positive = it.positive, types = it.types) }
 }

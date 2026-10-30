@@ -4,9 +4,9 @@ import Observation
 /// Builds the app's services once and holds cross-screen navigation state.
 @Observable
 final class AppModel {
-    enum Tab: Hashable { case map, search, profile }
+    enum Tab: Hashable { case home, map, search, profile }
 
-    var tab: Tab = .map
+    var tab: Tab = .home
     /// Non-nil while the report flow is shown; carries an optional taxi to pre-fill.
     var reportPrefill: ReportPrefill?
     /// Search requested from elsewhere (map search bar).
@@ -63,6 +63,8 @@ final class AppModel {
     func openDebugScreen() {
         switch UserDefaults.standard.string(forKey: "taxistes.debug.open") {
         case "report": startReport(ReportPrefill(plate: "123TU4567"))
+        case "praise": startReport(ReportPrefill(positive: true))
+        case "map": tab = .map
         case "search": tab = .search
         case "profile": tab = .profile
         default: break
@@ -77,4 +79,6 @@ struct ReportPrefill: Identifiable, Hashable {
     var plate: String?
     var taxiNumber: String?
     var governorate: String?
+    /// Praise for a good taxi rather than a problem.
+    var positive = false
 }

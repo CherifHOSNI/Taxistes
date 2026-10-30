@@ -1,5 +1,6 @@
 package tn.taxistes.android.ui.taxi
 
+import tn.taxistes.android.ui.common.typeColor
 import tn.taxistes.android.ui.theme.taxiButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +166,7 @@ fun TaxiScreen() {
 }
 
 @Composable
-private fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String) {
+fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String) {
     SectionCard {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             taxi.plate?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
@@ -173,10 +174,14 @@ private fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: S
             taxi.governorate?.name?.let { AssistChip({}, { Text(it) }) }
         }
         Text((taxi.totalReports ?: 0).toInt().let { pluralStringResource(R.plurals.taxi_total, it, it) }, style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.taxi_positive, taxi.positiveReports ?: 0), color = Tokens.Good, style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.taxi_negative, taxi.negativeReports ?: 0), color = Tokens.Danger, style = MaterialTheme.typography.titleSmall)
+        }
         taxi.byIncidentType.orEmpty().forEach { (code, count) ->
             val type = types.firstOrNull { it.code == code }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Dot(Tokens.severity(type?.severity))
+                Dot(typeColor(type))
                 Text(type?.label ?: code, Modifier.weight(1f))
                 Text("$count", style = MaterialTheme.typography.titleSmall)
             }

@@ -150,4 +150,30 @@
         <item quantity="one">%1$s: %2$d report</item>
         <item quantity="other">%1$s: %2$d reports</item>
     </plurals>
+    <!-- Phase 7: home ranking, praise, withdrawal window -->
+    <string name="nav_home">Home</string>
+    <string name="home_title">Taxis, as their passengers see them</string>
+    <string name="home_lead">Report a problem or praise a good driver. Everything is anonymous.</string>
+    <string name="home_report_problem">Report a problem</string>
+    <string name="home_praise">Praise a good taxi</string>
+    <string name="home_best_title">Best rated</string>
+    <string name="home_best_hint">The highest share of positive reports.</string>
+    <string name="home_worst_title">Most reported</string>
+    <string name="home_worst_hint">The highest share of reported problems.</string>
+    <string name="home_empty">Not enough reports yet for a ranking.</string>
+    <string name="home_method">Ranking weighted by the number of reports: a taxi needs several to climb. These figures sum up passengers\' reports; they prove no fault and name no one.</string>
+    <string name="home_balance">+%1$d · −%2$d</string>
+    <string name="report_title_positive">Praise a taxi</string>
+    <string name="report_kind_negative">A problem</string>
+    <string name="report_kind_positive">A good taxi</string>
+    <string name="report_taxi_hint_positive">Required: the plate, or the number and the place.</string>
+    <string name="report_taxi_required">Give the taxi\'s plate or number.</string>
+    <string name="report_type_title_positive">What was good?</string>
+    <string name="report_send_positive">Send my review</string>
+    <string name="report_done_title_positive">Thanks for the feedback</string>
+    <string name="report_done_published_positive">It already counts in this taxi\'s summary and in the ranking.</string>
+    <string name="report_done_home">See the ranking</string>
+    <string name="taxi_positive">%1$d positive</string>
+    <string name="taxi_negative">%1$d problem(s)</string>
+    <string name="account_withdraw_closed">Sent more than 30 days ago: it can no longer be withdrawn.</string>
 </resources>

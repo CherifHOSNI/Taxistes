@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.maplibre.android.geometry.LatLng
@@ -63,6 +65,7 @@ import tn.taxistes.android.ui.common.ErrorCard
 import tn.taxistes.android.ui.common.LabelValue
 import tn.taxistes.android.ui.common.SectionCard
 import tn.taxistes.android.ui.common.container
+import tn.taxistes.android.ui.common.typeColor
 import tn.taxistes.android.ui.theme.Tokens
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -70,23 +73,27 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 @Composable
-fun ReportScreen(onDoneToMap: () -> Unit) {
+fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: () -> Unit) {
     val c = container()
-    val vm: ReportViewModel = viewModel { ReportViewModel(c) }
+    val vm: ReportViewModel = viewModel { ReportViewModel(c, startPositive) }
     val ui by vm.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(startPositive) { vm.setPositive(startPositive) }
+    // praise is not on the incident map: it counts in the taxi's summary and in the ranking
+    val leave = if (ui.positive) onDoneToHome else onDoneToMap
 
     if (ui.queued) {
-        Queued(onAnother = vm::reset, onMap = { vm.reset(); onDoneToMap() })
+        Queued(onAnother = vm::reset, onMap = { vm.reset(); leave() })
         return
     }
     ui.created?.let { created ->
-        Done(created.status?.value == "PUBLISHED", created.area?.name, vm.signedIn, onAnother = vm::reset, onMap = { vm.reset(); onDoneToMap() })
+        Done(ui.positive, created.status?.value == "PUBLISHED", created.area?.name, vm.signedIn, onAnother = vm::reset,
+            onLeave = { vm.reset(); leave() })
         return
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-            Text(stringResource(R.string.report_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(if (ui.positive) R.string.report_title_positive else R.string.report_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             LinearProgressIndicator(progress = { ui.step / ReportUi.STEPS.toFloat() }, modifier = Modifier.fillMaxWidth())
             Text(stringResource(R.string.report_step, ui.step, ReportUi.STEPS), style = MaterialTheme.typography.bodySmall,
@@ -112,7 +119,11 @@ fun ReportScreen(onDoneToMap: () -> Unit) {
                 Button(colors = taxiButton(), onClick = vm::next, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.common_next)) }
             } else {
                 Button(colors = taxiButton(), onClick = vm::send, enabled = !ui.sending, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(if (ui.sending) R.string.report_sending else R.string.report_send))
+                    Text(stringResource(when {
+                        ui.sending -> R.string.report_sending
+                        ui.positive -> R.string.report_send_positive
+                        else -> R.string.report_send
+                    }))
                 }
             }
         }
@@ -121,8 +132,18 @@ fun ReportScreen(onDoneToMap: () -> Unit) {
 
 @Composable
 private fun TaxiStep(ui: ReportUi, vm: ReportViewModel) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SegmentedButton(selected = !ui.positive, onClick = { vm.setPositive(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+            Text(stringResource(R.string.report_kind_negative), maxLines = 1)
+        }
+        SegmentedButton(selected = ui.positive, onClick = { vm.setPositive(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2),
+            colors = SegmentedButtonDefaults.colors(activeContainerColor = Tokens.Good, activeContentColor = Color.White)) {
+            Text(stringResource(R.string.report_kind_positive), maxLines = 1)
+        }
+    }
     Text(stringResource(R.string.report_taxi_title), style = MaterialTheme.typography.headlineSmall)
-    Text(stringResource(R.string.report_taxi_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(if (ui.positive) R.string.report_taxi_hint_positive else R.string.report_taxi_hint),
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlateInput(ui.draft.plateSeries, ui.draft.plateNumber,
         onSeries = { v -> vm.edit { it.copy(plateSeries = v) } }, onNumber = { v -> vm.edit { it.copy(plateNumber = v) } })
     OutlinedTextField(
@@ -130,6 +151,7 @@ private fun TaxiStep(ui: ReportUi, vm: ReportViewModel) {
         label = { Text(stringResource(R.string.taxi_number)) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
     )
+    if (ui.showErrors && ui.taxiMissing) Text(stringResource(R.string.report_taxi_required), color = MaterialTheme.colorScheme.error)
 }
 
 /**
@@ -153,10 +175,11 @@ fun PlateInput(series: String, number: String, onSeries: (String) -> Unit, onNum
 
 @Composable
 private fun TypeStep(ui: ReportUi, vm: ReportViewModel) {
-    Text(stringResource(R.string.report_type_title), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(if (ui.positive) R.string.report_type_title_positive else R.string.report_type_title),
+        style = MaterialTheme.typography.headlineSmall)
     ui.typesError?.let { ErrorCard(it, onRetry = vm::loadTypes) }
     if (ui.types.isEmpty() && ui.typesError == null) Text(stringResource(R.string.common_loading))
-    ui.types.forEach { t ->
+    ui.shownTypes.forEach { t ->
         val selected = ui.draft.incidentType == t.code
         Card(
             modifier = Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton) { vm.edit { it.copy(incidentType = t.code) } },
@@ -165,7 +188,7 @@ private fun TypeStep(ui: ReportUi, vm: ReportViewModel) {
         ) {
             Column(Modifier.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dot(Tokens.severity(t.severity))
+                    Dot(typeColor(t))
                     Text(t.label ?: t.code ?: "", style = MaterialTheme.typography.titleMedium)
                 }
                 t.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -270,16 +293,23 @@ private fun SendStep(ui: ReportUi, vm: ReportViewModel) {
 }
 
 @Composable
-private fun Done(published: Boolean, area: String?, signedIn: Boolean, onAnother: () -> Unit, onMap: () -> Unit) {
+private fun Done(positive: Boolean, published: Boolean, area: String?, signedIn: Boolean, onAnother: () -> Unit, onLeave: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-        Icon(Icons.Default.CheckCircle, null, tint = Tokens.Success, modifier = Modifier.size(56.dp))
-        Text(stringResource(R.string.report_done_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(stringResource(if (published) R.string.report_done_published else R.string.report_done_pending), textAlign = TextAlign.Center)
+        Icon(Icons.Default.CheckCircle, null, tint = if (positive) Tokens.Good else Tokens.Success, modifier = Modifier.size(56.dp))
+        Text(stringResource(if (positive) R.string.report_done_title_positive else R.string.report_done_title),
+            style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(stringResource(when {
+            !published -> R.string.report_done_pending
+            positive -> R.string.report_done_published_positive
+            else -> R.string.report_done_published
+        }), textAlign = TextAlign.Center)
         area?.let { Text(stringResource(R.string.report_done_area, it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(stringResource(if (signedIn) R.string.report_linked else R.string.report_anonymous), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        Button(colors = taxiButton(), onClick = onMap) { Text(stringResource(R.string.report_done_map)) }
+        Button(colors = taxiButton(), onClick = onLeave) {
+            Text(stringResource(if (positive) R.string.report_done_home else R.string.report_done_map))
+        }
         OutlinedButton(onClick = onAnother) { Text(stringResource(R.string.report_done_another)) }
     }
 }

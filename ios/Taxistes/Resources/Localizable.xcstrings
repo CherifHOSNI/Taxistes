@@ -2554,6 +2554,236 @@
         }
       }
     },
+    "home.best.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The highest share of positive reports."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plus forte part de retours positifs."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر نسبة آراء باهية."
+          }
+        }
+      }
+    },
+    "home.best.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best rated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mieux notés"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحسن تقييم"
+          }
+        }
+      }
+    },
+    "home.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough reports yet for a ranking."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore assez de signalements pour établir un classement."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مازال ما فماش تبليغات كافية باش نعملو ترتيب."
+          }
+        }
+      }
+    },
+    "home.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem or praise a good driver. Everything is anonymous."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signalez un problème ou saluez un bon chauffeur. Tout est anonyme."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلّغ على مشكلة ولا اشكر سوّاق باهي. كل شي بلا اسم."
+          }
+        }
+      }
+    },
+    "home.method": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranking weighted by the number of reports: a taxi needs several to climb. These figures sum up passengers' reports; they prove no fault and name no one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classement pondéré par le nombre de signalements : un taxi doit en cumuler plusieurs pour monter. Ces chiffres résument des signalements de passagers ; ils ne prouvent pas une faute et ne désignent aucune personne."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الترتيب حسب عدد التبليغات: التاكسي يلزمو برشا تبليغات باش يطلع. الأرقام هاذي تلخّص تبليغات الركّاب، ما تثبتش غلطة وما تسمّي حتى حد."
+          }
+        }
+      }
+    },
+    "home.praise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praise a good taxi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluer un bon taxi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشكر تاكسي باهي"
+          }
+        }
+      }
+    },
+    "home.reportProblem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler un problème"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلّغ على مشكلة"
+          }
+        }
+      }
+    },
+    "home.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxis, as their passengers see them"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les taxis, vus par leurs passagers"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاكسيات، كيف يشوفوهم الركّاب"
+          }
+        }
+      }
+    },
+    "home.worst.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The highest share of reported problems."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plus forte part de problèmes signalés."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر نسبة مشاكل مبلّغ عليها."
+          }
+        }
+      }
+    },
+    "home.worst.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most reported"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les plus signalés"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكثر تبليغات"
+          }
+        }
+      }
+    },
     "map.allTypes": {
       "extractionState": "manual",
       "localizations": {
@@ -3079,6 +3309,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "الخصوصية وعلى التطبيقة"
+          }
+        }
+      }
+    },
+    "nav.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرئيسية"
           }
         }
       }
@@ -3911,6 +4164,29 @@
         }
       }
     },
+    "report.done.publishedPositive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It already counts in this taxi's summary and in the ranking."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il compte déjà dans la fiche et le classement de ce taxi."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحسب توّا في بطاقة التاكسي هذا وفي الترتيب."
+          }
+        }
+      }
+    },
     "report.done.title": {
       "extractionState": "manual",
       "localizations": {
@@ -3930,6 +4206,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "يعيشك على البلاغ"
+          }
+        }
+      }
+    },
+    "report.done.titlePositive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks for the feedback"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merci pour ce retour"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعيشك على الرأي"
+          }
+        }
+      }
+    },
+    "report.kind.negative": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A problem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un problème"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشكلة"
+          }
+        }
+      }
+    },
+    "report.kind.positive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A good taxi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bon taxi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاكسي باهي"
           }
         }
       }
@@ -4210,6 +4555,29 @@
         }
       }
     },
+    "report.taxi.hintPositive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required: the plate, or the number and the place."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obligatoire : la plaque, ou le numéro avec le lieu."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لازم: الماتريكول، ولا النومرو والبلاصة."
+          }
+        }
+      }
+    },
     "report.taxi.incomplete": {
       "extractionState": "manual",
       "localizations": {
@@ -4325,6 +4693,29 @@
         }
       }
     },
+    "report.taxi.required": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give the taxi's plate or number."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez la plaque ou le numéro du taxi."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب الماتريكول ولا نومرو التاكسي."
+          }
+        }
+      }
+    },
     "report.taxi.title": {
       "extractionState": "manual",
       "localizations": {
@@ -4367,6 +4758,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "بلّغ"
+          }
+        }
+      }
+    },
+    "report.titlePositive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praise a taxi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluer un taxi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشكر تاكسي"
           }
         }
       }
@@ -4436,6 +4850,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "شنوّة صار؟"
+          }
+        }
+      }
+    },
+    "report.type.titlePositive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What was good?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu'est-ce qui était bien ?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شنوّة اللي كان باهي؟"
           }
         }
       }
@@ -5590,6 +6027,29 @@
         }
       }
     },
+    "taxi.praiseThis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praise this taxi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluer ce taxi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشكر التاكسي هذا"
+          }
+        }
+      }
+    },
     "taxi.recent": {
       "extractionState": "manual",
       "localizations": {
@@ -5724,6 +6184,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "لوّج"
+          }
+        }
+      }
+    },
+    "taxi.stat.negative": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "problems"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "problèmes"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاكل"
+          }
+        }
+      }
+    },
+    "taxi.stat.positive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "positive"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "positifs"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آراء باهية"
           }
         }
       }

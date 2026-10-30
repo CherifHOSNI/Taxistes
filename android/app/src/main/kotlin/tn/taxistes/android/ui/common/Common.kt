@@ -1,5 +1,8 @@
 package tn.taxistes.android.ui.common
 
+import tn.taxistes.android.ui.theme.Tokens
+import tn.taxistes.android.data.isPositive
+import tn.taxistes.api.models.IncidentTypeDto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -95,3 +98,6 @@ fun formatDate(value: OffsetDateTime?, language: String): String =
     value?.atZoneSameInstant(java.time.ZoneId.systemDefault())
         ?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.forLanguageTag(language)))
         ?: "—"
+
+/** Blue for praise, the severity scale for problems. */
+fun typeColor(type: IncidentTypeDto?): Color = if (type?.isPositive == true) Tokens.Good else Tokens.severity(type?.severity)

@@ -433,6 +433,6 @@
     },
     "empty": "Not enough reports yet for a ranking.",
     "share": "{{share}}% positive reports",
-    "method": "Ranked among taxis reported at least 3 times by at least 2 people, weighted by the number of reports."
+    "method": "Ranking weighted by the number of reports: a taxi needs several to climb."
   }
 }

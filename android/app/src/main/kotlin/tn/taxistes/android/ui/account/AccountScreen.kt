@@ -163,8 +163,12 @@ private fun OwnReportRow(r: OwnReportDto, typeLabel: String?, lang: String, onWi
         Text(listOfNotNull(formatDateTime(r.occurredAt, lang), r.area?.name, r.plate, r.taxiNumber?.let { "N° $it" }).joinToString(" · "),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         r.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (r.status?.value == "PUBLISHED" || r.status?.value == "PENDING") {
+        if (r.withdrawable == true) {
             TextButton(onClick = onWithdraw) { Text(stringResource(R.string.account_withdraw)) }
+        } else if (r.status?.value == "PUBLISHED" || r.status?.value == "PENDING") {
+            // sent more than 30 days ago: the server refuses to withdraw it
+            Text(stringResource(R.string.account_withdraw_closed), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         HorizontalDivider()
     }

@@ -448,7 +448,7 @@ export interface paths {
         };
         /**
          * Look up a taxi by plate or number
-         * @description Provide `plate` **or** `number`. Numbers repeat between governorates, so a number alone may return several matches; add `governorate` (TN-xx) to narrow. A taxi appears only from 3 published reports sent from 2 different devices; below that it is not returned at all, exactly like a taxi nobody reported.
+         * @description Provide `plate` **or** `number`. Numbers repeat between governorates, so a number alone may return several matches; add `governorate` (TN-xx) to narrow. Below the visibility threshold (`taxistes.taxis.min-reports` published reports from `min-distinct-devices` devices) a taxi is not returned at all, exactly like a taxi nobody reported.
          */
         get: operations["lookup"];
         put?: never;
