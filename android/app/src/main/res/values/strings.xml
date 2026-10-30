@@ -210,4 +210,14 @@
     <string name="account_pseudonym_custom_note">You chose this pseudonym. Drawing a new one replaces it with a generated one.</string>
     <string name="card_author">Posted by</string>
     <string name="card_anonymous">Anonymous</string>
+    <string name="taxi_reports_title">Taxi reports</string>
+    <string name="taxi_reports_back">Back to the search</string>
+    <string name="taxi_reports_negative">Problems</string>
+    <string name="taxi_reports_positive">Positive</string>
+    <string name="taxi_reports_all">All</string>
+    <string name="taxi_reports_count">%1$d published report(s), latest first</string>
+    <string name="taxi_reports_empty">No published reports in this category.</string>
+    <string name="taxi_reports_more">Show more</string>
+    <string name="taxi_see_all">See the reports and reviews</string>
+    <string name="taxi_disclaimer">These figures summarise passenger reports. They don\'t prove wrongdoing and don\'t identify anyone.</string>
 </resources>

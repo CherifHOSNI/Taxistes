@@ -214,4 +214,14 @@
     <string name="account_pseudonym_custom_note">إنت اللي اخترت الإسم هذا. كان تختار واحد جديد بالقرعة، يتبدّل بإسم مولّد.</string>
     <string name="card_author">نشرو</string>
     <string name="card_anonymous">مجهول</string>
+    <string name="taxi_reports_title">بلاغات التاكسي</string>
+    <string name="taxi_reports_back">إرجع للبحث</string>
+    <string name="taxi_reports_negative">مشاكل</string>
+    <string name="taxi_reports_positive">آراء باهية</string>
+    <string name="taxi_reports_all">الكل</string>
+    <string name="taxi_reports_count">%1$d بلاغ منشور، من الجديد للقديم</string>
+    <string name="taxi_reports_empty">ما فماش بلاغات منشورة في هالصنف.</string>
+    <string name="taxi_reports_more">زيد ورّي</string>
+    <string name="taxi_see_all">شوف البلاغات والآراء</string>
+    <string name="taxi_disclaimer">هالأرقام تلخّص بلاغات الركّاب. ما تثبتش غلطة وما تسمّي حتى حد.</string>
 </resources>

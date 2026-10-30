@@ -37,6 +37,18 @@ test('tapping a point on the map opens that report', async ({ page, request }) =
   const box = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(page).toHaveURL(new RegExp(`/reports/${id}$`));
+
+  // coming back to the map, by its link or by the back button, keeps the place and the zoom level
+  const view = `lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&zoom=17.00`;
+  const pointsAgain = page.waitForResponse((r) => r.url().includes('/api/v1/reports?') && r.ok());
+  await page.getByRole('link', { name: /Retour à la carte/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/map\\?${view}$`));
+  await pointsAgain;
+  await page.waitForTimeout(800);
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(page).toHaveURL(new RegExp(`/reports/${id}$`));
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/map\\?${view}$`));
 });
 
 test('praising a taxi needs its plate or number', async ({ page }) => {

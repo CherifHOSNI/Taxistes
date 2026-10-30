@@ -11,6 +11,8 @@ final class AppModel {
     var reportPrefill: ReportPrefill?
     /// Search requested from elsewhere (map search bar).
     var searchFocusRequest = 0
+    /// The view the map was left on, so it reopens there (after a report card, another tab, a rebuilt screen).
+    @ObservationIgnored var mapCamera: MapCamera?
 
     var hasOnboarded: Bool {
         didSet { UserDefaults.standard.set(hasOnboarded, forKey: "taxistes.onboarded") }

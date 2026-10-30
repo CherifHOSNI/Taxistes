@@ -94,8 +94,10 @@
   font-weight: 600;
 }
 
-.balance span {
+.balance a {
   display: inline-flex;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   align-items: center;
   gap: 6px;
 }
@@ -106,4 +108,8 @@
 
 .balance .bad {
   color: var(--danger);
+}
+
+.see-all {
+  margin-block-end: 12px;
 }

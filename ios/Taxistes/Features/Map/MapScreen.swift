@@ -20,7 +20,9 @@ struct MapScreen: View {
                 ReportsMapView(
                     styleURL: AppConfig.current.mapStyleURL,
                     content: model.content(reference: reference, gazetteer: gazetteer.gazetteer),
+                    initialCamera: app.mapCamera,
                     onRegionChange: { box, zoom in model.regionChanged(box, zoom: zoom) },
+                    onCameraChange: { app.mapCamera = $0 },
                     onSelectReport: { selectedReport = SelectedReport(id: $0) },
                     onSelectZone: { selectedZone = $0 })
                     .ignoresSafeArea(edges: .top)

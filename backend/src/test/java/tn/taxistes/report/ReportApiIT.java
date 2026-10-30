@@ -1,9 +1,11 @@
 package tn.taxistes.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -13,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -21,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -54,6 +58,9 @@ class ReportApiIT {
 
 	@Autowired
 	MockMvc mvc;
+
+	@Autowired
+	JdbcClient jdbc;
 
 	@Test
 	void anonymousReportIsPlacedInGovernorateAndCoarsened() throws Exception {
@@ -379,6 +386,46 @@ class ReportApiIT {
 		mvc.perform(get("/api/v1/taxis/ranking"))
 				.andExpect(jsonPath("$.best.length()", lessThanOrEqualTo(3)))
 				.andExpect(jsonPath("$.worst.length()", lessThanOrEqualTo(3)));
+	}
+
+	@Test
+	void aVisibleTaxiListsItsProblemsAndPraiseSeparately() throws Exception {
+		String plate = "4" + (10 + (int) (Math.random() * 89)) + " TU 5" + (100 + (int) (Math.random() * 899));
+		// one device only: below the threshold, so the list is as hidden as the summary
+		String first = "list-" + UUID.randomUUID();
+		postFrom(first, "{\"incidentType\":\"SMOKING\",\"plate\":\"" + plate + "\",\"location\":" + approx(TUNIS_POINT) + "}");
+		String taxiId = taxiIdByPlate(plate);
+		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId)).andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.code").value("taxi.notFound"));
+
+		postFrom("list-" + UUID.randomUUID(), "{\"incidentType\":\"HARASSMENT\",\"plate\":\"" + plate + "\"}");
+		postFrom("list-" + UUID.randomUUID(), "{\"incidentType\":\"COURTEOUS\",\"plate\":\"" + plate + "\"}");
+		postFrom("list-" + UUID.randomUUID(), "{\"incidentType\":\"FAIR_FARE\",\"plate\":\"" + plate + "\"}");
+
+		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId).header("Accept-Language", "fr"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalItems").value(4))
+				.andExpect(jsonPath("$.items", hasSize(4)))
+				// the same public card as GET /reports/{id}: coarse position, no author without an account
+				.andExpect(jsonPath("$.items[?(@.incidentType == 'SMOKING')].governorate.name").value(hasItem("Tunis")))
+				.andExpect(jsonPath("$.items[?(@.incidentType == 'SMOKING')].location.lat").value(hasItem(36.807)))
+				.andExpect(jsonPath("$.items[0].author").doesNotExist());
+		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId).param("polarity", "NEGATIVE"))
+				.andExpect(jsonPath("$.totalItems").value(2))
+				.andExpect(jsonPath("$.items[*].incidentType", containsInAnyOrder("SMOKING", "HARASSMENT")));
+		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId).param("polarity", "positive").param("size", "1"))
+				.andExpect(jsonPath("$.totalItems").value(2))
+				.andExpect(jsonPath("$.items", hasSize(1)))
+				.andExpect(jsonPath("$.items[0].incidentType", in(List.of("COURTEOUS", "FAIR_FARE"))));
+		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId).param("polarity", "BOTH"))
+				.andExpect(status().isBadRequest());
+		mvc.perform(get("/api/v1/taxis/{id}/reports", UUID.randomUUID())).andExpect(status().isNotFound());
+	}
+
+	/** The taxi id of a plate, read from the database: the lookup hides taxis below the threshold. */
+	private String taxiIdByPlate(String plate) {
+		return jdbc.sql("SELECT id::text FROM taxi WHERE plate_normalized = :p").param("p", plate.replace(" ", ""))
+				.query(String.class).single();
 	}
 
 	/** Three published reports from two installs: just enough for the taxi to become visible. */

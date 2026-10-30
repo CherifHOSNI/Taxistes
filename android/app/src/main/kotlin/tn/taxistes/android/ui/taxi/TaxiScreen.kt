@@ -21,6 +21,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import tn.taxistes.android.R
@@ -60,10 +62,13 @@ import tn.taxistes.api.models.TaxiSummaryDto
 import java.text.DateFormat
 import java.util.Date
 
-/** Public taxi information, the same for everyone (§9.12). No account involved. */
+/**
+ * Public taxi information, the same for everyone (§9.12). No account involved. [onOpenList] opens the list of a
+ * taxi's reports, with the title to show over it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaxiScreen() {
+fun TaxiScreen(onOpenList: (TaxiSummaryDto, ReportFilter) -> Unit) {
     val c = container()
     val scope = rememberCoroutineScope()
     val lang = AppLanguage.current()
@@ -145,7 +150,7 @@ fun TaxiScreen() {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             val shown = r.matches.orEmpty().filter { (it.totalReports ?: 0) > 0 }
             if (shown.isEmpty()) Text(stringResource(R.string.taxi_none))
-            shown.forEach { TaxiCard(it, types, lang) }
+            shown.forEach { TaxiCard(it, types, lang, onOpenList = { filter -> onOpenList(it, filter) }) }
         }
 
         if (recent.isNotEmpty()) {
@@ -165,8 +170,9 @@ fun TaxiScreen() {
     }
 }
 
+/** [onOpenList], when given, makes the problem and praise counts open the matching list of reports. */
 @Composable
-fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String) {
+fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String, onOpenList: ((ReportFilter) -> Unit)? = null) {
     SectionCard {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             taxi.plate?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
@@ -175,8 +181,11 @@ fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String) {
         }
         Text((taxi.totalReports ?: 0).toInt().let { pluralStringResource(R.plurals.taxi_total, it, it) }, style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.taxi_positive, taxi.positiveReports ?: 0), color = Tokens.Good, style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.taxi_negative, taxi.negativeReports ?: 0), color = Tokens.Danger, style = MaterialTheme.typography.titleSmall)
+            val link = if (onOpenList != null) TextDecoration.Underline else null
+            Text(stringResource(R.string.taxi_negative, taxi.negativeReports ?: 0), color = Tokens.Danger, style = MaterialTheme.typography.titleSmall,
+                textDecoration = link, modifier = Modifier.clickable(enabled = onOpenList != null) { onOpenList?.invoke(ReportFilter.NEGATIVE) })
+            Text(stringResource(R.string.taxi_positive, taxi.positiveReports ?: 0), color = Tokens.Good, style = MaterialTheme.typography.titleSmall,
+                textDecoration = link, modifier = Modifier.clickable(enabled = onOpenList != null) { onOpenList?.invoke(ReportFilter.POSITIVE) })
         }
         Text(stringResource(R.string.taxi_reliability, taxi.reliability?.high ?: 0, taxi.reliability?.medium ?: 0, taxi.reliability?.low ?: 0)
                 + " · " + stringResource(R.string.taxi_weighted_share, Math.round((taxi.weightedPositiveShare ?: 0.0) * 100).toInt()),
@@ -191,5 +200,14 @@ fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String) {
         }
         Text(stringResource(R.string.taxi_first_last, formatDate(taxi.firstReportedAt, lang), formatDate(taxi.lastReportedAt, lang)),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        onOpenList?.let { open ->
+            OutlinedButton(onClick = { open(ReportFilter.ALL) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.taxi_see_all))
+            }
+        }
     }
 }
+
+/** What titles the list of a taxi's reports: its plate, number and governorate. */
+fun TaxiSummaryDto.title(): String =
+    listOfNotNull(plate, taxiNumber?.let { "N° $it" }, governorate?.name).joinToString(" · ")

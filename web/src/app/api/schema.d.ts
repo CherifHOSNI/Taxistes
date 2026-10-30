@@ -440,6 +440,26 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/taxis/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Published reports of a taxi
+         * @description The public cards of one taxi's reports, latest first: problems (`NEGATIVE`), praise (`POSITIVE`) or both (`ALL`). 404 below the visibility threshold, like the lookup.
+         */
+        get: operations["reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/taxis/ranking": {
         parameters: {
             query?: never;
@@ -1102,6 +1122,43 @@ export interface components {
              */
             pseudonym?: string;
         };
+        /** @description Anonymised public view of one report. Free text is withheld until moderation exists. */
+        ReportCardDto: {
+            /** Format: uuid */
+            id?: string;
+            incidentType?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            governorate?: components["schemas"]["AreaDto"];
+            /** @description The area of the report, coarsened to the municipality when it is a quartier */
+            area?: components["schemas"]["AreaDto"];
+            /** @description ~100 m grid cell; NULL for AREA reports */
+            location?: components["schemas"]["LatLon"];
+            /** @enum {string} */
+            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
+            /** Format: date-time */
+            createdAt?: string;
+            /**
+             * @description LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity document or other people reporting the same taxi and problem
+             * @enum {string}
+             */
+            reliability?: "LOW" | "MEDIUM" | "HIGH";
+            /**
+             * @description The public pseudonym of the author's account; NULL when sent without an account, or when the account was erased or suspended
+             * @example Jasmin_Tranquille_42
+             */
+            author?: string;
+        };
+        /** @description Published reports of one taxi, latest first, as public cards */
+        TaxiReportPage: {
+            items?: components["schemas"]["ReportCardDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+        };
         Ranking: {
             best?: components["schemas"]["TaxiSummaryDto"][];
             worst?: components["schemas"]["TaxiSummaryDto"][];
@@ -1193,33 +1250,6 @@ export interface components {
             governorate?: string;
             /** @enum {string} */
             locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
-        };
-        /** @description Anonymised public view of one report. Free text is withheld until moderation exists. */
-        ReportCardDto: {
-            /** Format: uuid */
-            id?: string;
-            incidentType?: string;
-            /** Format: date-time */
-            occurredAt?: string;
-            governorate?: components["schemas"]["AreaDto"];
-            /** @description The area of the report, coarsened to the municipality when it is a quartier */
-            area?: components["schemas"]["AreaDto"];
-            /** @description ~100 m grid cell; NULL for AREA reports */
-            location?: components["schemas"]["LatLon"];
-            /** @enum {string} */
-            locationMode?: "EXACT" | "APPROXIMATE" | "AREA";
-            /** Format: date-time */
-            createdAt?: string;
-            /**
-             * @description LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity document or other people reporting the same taxi and problem
-             * @enum {string}
-             */
-            reliability?: "LOW" | "MEDIUM" | "HIGH";
-            /**
-             * @description The public pseudonym of the author's account; NULL when sent without an account, or when the account was erased or suspended
-             * @example Jasmin_Tranquille_42
-             */
-            author?: string;
         };
         HeatmapCell: {
             /** Format: double */
@@ -2326,6 +2356,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    reports: {
+        parameters: {
+            query?: {
+                /** @description NEGATIVE, POSITIVE or ALL */
+                polarity?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxiReportPage"];
                 };
             };
         };

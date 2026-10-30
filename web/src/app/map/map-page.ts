@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
@@ -21,6 +22,7 @@ import { LanguageService } from '../core/language';
 import { ReferenceData, SEVERITY_COLORS, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
 import { createMap, sinceFor, Period, PERIODS, viewBox } from './map-support';
+import { MapView, MapViewMemory, viewParams } from './map-view-memory';
 
 type Mode = 'points' | 'heatmap';
 
@@ -39,6 +41,8 @@ export class MapPage {
   private readonly config = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly memory = inject(MapViewMemory);
   private readonly lang = inject(LanguageService).current;
   protected readonly ref = inject(ReferenceData);
 
@@ -98,11 +102,11 @@ export class MapPage {
   private async initMap(): Promise<void> {
     const map = await createMap(this.container().nativeElement, this.config, this.lang());
     this.map = map;
-    // `/map?lat=36.8&lon=10.18&zoom=15` opens on a place (shared links, end-to-end tests)
-    const params = this.route.snapshot.queryParamMap;
-    const [lat, lon] = [Number(params.get('lat')), Number(params.get('lon'))];
-    if (params.has('lat') && params.has('lon') && Number.isFinite(lat) && Number.isFinite(lon)) {
-      map.jumpTo({ center: [lon, lat], zoom: Number(params.get('zoom')) || 15 });
+    // `/map?lat=36.8&lon=10.18&zoom=15` opens on a place (shared links, the back button, end-to-end tests);
+    // without it, on the view left earlier in this visit (back from a report card)
+    const view = this.viewFromUrl() ?? this.memory.last;
+    if (view) {
+      map.jumpTo({ center: [view.lon, view.lat], zoom: view.zoom });
     }
     map.on('load', () => {
       map.addSource('reports', {
@@ -174,10 +178,29 @@ export class MapPage {
         map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
         map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
       }
-      map.on('moveend', () => this.reload$.next());
+      map.on('moveend', () => {
+        this.rememberView(map);
+        this.reload$.next();
+      });
+      this.rememberView(map); // the opening view, restored above, is in the URL before any move
       this.ready = true;
       this.reload$.next();
     });
+  }
+
+  private viewFromUrl(): MapView | null {
+    const params = this.route.snapshot.queryParamMap;
+    const [lat, lon] = [Number(params.get('lat')), Number(params.get('lon'))];
+    if (!params.has('lat') || !params.has('lon') || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return { lat, lon, zoom: Number(params.get('zoom')) || 15 };
+  }
+
+  /** The URL follows the view (without a history entry per move), so back and reload return to it. */
+  private rememberView(map: MapLibreMap): void {
+    const center = map.getCenter();
+    const view = { lat: center.lat, lon: center.lng, zoom: map.getZoom() };
+    this.memory.last = view;
+    this.location.replaceState('/map', viewParams(view));
   }
 
   private load(): void {

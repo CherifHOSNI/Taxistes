@@ -6,6 +6,7 @@ export const routes: Routes = [
   { path: 'report', loadComponent: () => import('./report/report-page').then((m) => m.ReportPage) },
   { path: 'reports/:id', loadComponent: () => import('./report/report-card-page').then((m) => m.ReportCardPage) },
   { path: 'taxi', loadComponent: () => import('./taxi/taxi-page').then((m) => m.TaxiPage) },
+  { path: 'taxi/:id/reports', loadComponent: () => import('./taxi/taxi-reports-page').then((m) => m.TaxiReportsPage) },
   { path: 'account', loadComponent: () => import('./account/account-page').then((m) => m.AccountPage) },
   { path: 'about', loadComponent: () => import('./about/about-page').then((m) => m.AboutPage) },
   { path: 'admin', loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes) },

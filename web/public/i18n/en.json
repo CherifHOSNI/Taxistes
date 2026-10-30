@@ -63,7 +63,7 @@
   },
   "taxi": {
     "title": "Look up a taxi",
-    "lead": "See the published reports for a vehicle. Nothing about the driver or about the people who reported.",
+    "lead": "See the published reports for a vehicle. Nothing about the driver; of the authors, only their pseudonym is shown.",
     "searchBy": "Search by",
     "byPlate": "Plate",
     "byNumber": "Taxi number",
@@ -86,7 +86,8 @@
     "positive": "{{count}} positive report(s)",
     "negative": "{{count}} problem(s)",
     "reliability": "Reliability: {{high}} high · {{medium}} medium · {{low}} low",
-    "weightedShare": "{{share}}% positive, weighted by reliability"
+    "weightedShare": "{{share}}% positive, weighted by reliability",
+    "seeAll": "See the reports and reviews"
   },
   "report": {
     "title": "Report an incident",
@@ -474,5 +475,16 @@
     "MEDIUM": "Medium reliability",
     "HIGH": "High reliability",
     "hint": "Higher when the reporter verified an e-mail or declared an identity document, and when other people reported the same problem on this taxi."
+  },
+  "taxiReports": {
+    "title": "Taxi reports",
+    "back": "Back to the search",
+    "filter": "Show",
+    "NEGATIVE": "Problems",
+    "POSITIVE": "Positive reports",
+    "ALL": "All",
+    "count": "{{count}} published report(s), latest first",
+    "empty": "No published reports in this category.",
+    "more": "Show more"
   }
 }

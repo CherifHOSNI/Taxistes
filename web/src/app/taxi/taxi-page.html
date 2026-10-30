@@ -78,8 +78,12 @@
             · {{ 'taxi.weightedShare' | transloco: { share: weightedShare(taxi) } }}
           </p>
           <p class="balance">
-            <span class="good"><app-icon name="thumb" [size]="16" />{{ 'taxi.positive' | transloco: { count: taxi.positiveReports } }}</span>
-            <span class="bad"><app-icon name="report" [size]="16" />{{ 'taxi.negative' | transloco: { count: taxi.negativeReports } }}</span>
+            <a class="bad" [routerLink]="['/taxi', taxi.id, 'reports']" [queryParams]="listParams(taxi, 'NEGATIVE')">
+              <app-icon name="report" [size]="16" />{{ 'taxi.negative' | transloco: { count: taxi.negativeReports } }}
+            </a>
+            <a class="good" [routerLink]="['/taxi', taxi.id, 'reports']" [queryParams]="listParams(taxi, 'POSITIVE')">
+              <app-icon name="thumb" [size]="16" />{{ 'taxi.positive' | transloco: { count: taxi.positiveReports } }}
+            </a>
           </p>
 
           <ul class="bars">
@@ -91,6 +95,10 @@
               </li>
             }
           </ul>
+
+          <a class="btn btn-small see-all" [routerLink]="['/taxi', taxi.id, 'reports']" [queryParams]="listParams(taxi, 'ALL')">
+            {{ 'taxi.seeAll' | transloco }}
+          </a>
 
           <p class="muted small">
             {{ 'taxi.period' | transloco: {

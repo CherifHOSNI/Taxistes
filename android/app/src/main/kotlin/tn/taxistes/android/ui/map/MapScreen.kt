@@ -100,9 +100,12 @@ fun MapScreen(onSearch: () -> Unit, onReport: () -> Unit, onOpenReport: (UUID) -
     var tappedArea by remember { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize()) {
-        MapLibreView(Modifier.fillMaxSize()) { m, style ->
+        MapLibreView(Modifier.fillMaxSize(), initialCamera = vm.camera) { m, style ->
             addLayers(style, state.types.associate { (it.code ?: "") to (it.severity ?: 3) })
-            m.addOnCameraIdleListener { vm.onViewport(m.viewport()) }
+            m.addOnCameraIdleListener {
+                vm.camera = m.cameraPosition
+                vm.onViewport(m.viewport())
+            }
             m.addOnMapClickListener { latLng ->
                 val p = m.projection.toScreenLocation(latLng)
                 m.queryRenderedFeatures(p, "$POINTS-clusters").firstOrNull()?.let {

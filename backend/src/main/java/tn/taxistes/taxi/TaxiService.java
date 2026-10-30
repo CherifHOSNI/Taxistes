@@ -75,6 +75,12 @@ public class TaxiService {
 		taxis.decrementReportCount(taxi.getId());
 	}
 
+	/** Above the visibility threshold (plan §9.12): only then are its summary and reports public. */
+	@Transactional(readOnly = true)
+	public boolean isVisible(UUID taxiId) {
+		return stats.statsFor(taxiId).isPresent();
+	}
+
 	@Transactional(readOnly = true)
 	public List<TaxiSummaryDto> lookup(String rawPlate, String rawNumber, String governorateCode, Locale locale) {
 		Optional<String> plate = PlateNormalizer.normalizePlate(rawPlate);

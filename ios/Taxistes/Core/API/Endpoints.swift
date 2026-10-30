@@ -60,6 +60,14 @@ extension APIClient {
         try await send(APIRequest(path: "api/v1/reports/\(id.uuidString.lowercased())"))
     }
 
+    /// Public cards of one taxi's reports, latest first; `polarity` is NEGATIVE, POSITIVE or ALL.
+    func taxiReports(taxiId: UUID, polarity: String, page: Int, size: Int = 20) async throws -> TaxiReportPage {
+        try await send(APIRequest(path: "api/v1/taxis/\(taxiId.uuidString.lowercased())/reports", query: [
+            URLQueryItem(name: "polarity", value: polarity), URLQueryItem(name: "page", value: String(page)),
+            URLQueryItem(name: "size", value: String(size)),
+        ]))
+    }
+
     func lookupTaxi(plate: String? = nil, number: String? = nil, governorate: String? = nil) async throws -> TaxiLookup {
         var query: [URLQueryItem] = []
         if let plate { query.append(URLQueryItem(name: "plate", value: plate)) }

@@ -208,4 +208,14 @@
     <string name="account_pseudonym_custom_note">Vous avez choisi ce pseudonyme. En tirer un nouveau le remplace par un pseudonyme généré.</string>
     <string name="card_author">Publié par</string>
     <string name="card_anonymous">Anonyme</string>
+    <string name="taxi_reports_title">Signalements du taxi</string>
+    <string name="taxi_reports_back">Retour à la recherche</string>
+    <string name="taxi_reports_negative">Problèmes</string>
+    <string name="taxi_reports_positive">Positifs</string>
+    <string name="taxi_reports_all">Tous</string>
+    <string name="taxi_reports_count">%1$d signalement(s) publié(s), du plus récent au plus ancien</string>
+    <string name="taxi_reports_empty">Aucun signalement publié dans cette catégorie.</string>
+    <string name="taxi_reports_more">Voir plus</string>
+    <string name="taxi_see_all">Voir les signalements et retours</string>
+    <string name="taxi_disclaimer">Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne.</string>
 </resources>

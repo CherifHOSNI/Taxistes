@@ -786,6 +786,50 @@ paths:
                 $ref: "#/components/schemas/MeResponse"
       security:
       - bearer: []
+  /api/v1/taxis/{id}/reports:
+    get:
+      tags:
+      - Taxis
+      summary: Published reports of a taxi
+      description: "The public cards of one taxi's reports, latest first: problems\
+        \ (`NEGATIVE`), praise (`POSITIVE`) or both (`ALL`). 404 below the visibility\
+        \ threshold, like the lookup."
+      operationId: reports
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: polarity
+        in: query
+        description: "NEGATIVE, POSITIVE or ALL"
+        required: false
+        schema:
+          type: string
+          default: ALL
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxiReportPage"
   /api/v1/taxis/ranking:
     get:
       tags:
@@ -1973,6 +2017,68 @@ components:
           example: Yasmine_de_Bizerte
           maxLength: 64
           minLength: 0
+    ReportCardDto:
+      type: object
+      description: Anonymised public view of one report. Free text is withheld until
+        moderation exists.
+      properties:
+        id:
+          type: string
+          format: uuid
+        incidentType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: "The area of the report, coarsened to the municipality when\
+            \ it is a quartier"
+        location:
+          $ref: "#/components/schemas/LatLon"
+          description: "~100 m grid cell; NULL for AREA reports"
+        locationMode:
+          type: string
+          enum:
+          - EXACT
+          - APPROXIMATE
+          - AREA
+        createdAt:
+          type: string
+          format: date-time
+        reliability:
+          type: string
+          description: "LOW for an isolated anonymous report; higher with a verified\
+            \ e-mail, a declared identity document or other people reporting the same\
+            \ taxi and problem"
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+        author:
+          type: string
+          description: "The public pseudonym of the author's account; NULL when sent\
+            \ without an account, or when the account was erased or suspended"
+          example: Jasmin_Tranquille_42
+    TaxiReportPage:
+      type: object
+      description: "Published reports of one taxi, latest first, as public cards"
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportCardDto"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
     Ranking:
       type: object
       properties:
@@ -2129,51 +2235,6 @@ components:
           - EXACT
           - APPROXIMATE
           - AREA
-    ReportCardDto:
-      type: object
-      description: Anonymised public view of one report. Free text is withheld until
-        moderation exists.
-      properties:
-        id:
-          type: string
-          format: uuid
-        incidentType:
-          type: string
-        occurredAt:
-          type: string
-          format: date-time
-        governorate:
-          $ref: "#/components/schemas/AreaDto"
-        area:
-          $ref: "#/components/schemas/AreaDto"
-          description: "The area of the report, coarsened to the municipality when\
-            \ it is a quartier"
-        location:
-          $ref: "#/components/schemas/LatLon"
-          description: "~100 m grid cell; NULL for AREA reports"
-        locationMode:
-          type: string
-          enum:
-          - EXACT
-          - APPROXIMATE
-          - AREA
-        createdAt:
-          type: string
-          format: date-time
-        reliability:
-          type: string
-          description: "LOW for an isolated anonymous report; higher with a verified\
-            \ e-mail, a declared identity document or other people reporting the same\
-            \ taxi and problem"
-          enum:
-          - LOW
-          - MEDIUM
-          - HIGH
-        author:
-          type: string
-          description: "The public pseudonym of the author's account; NULL when sent\
-            \ without an account, or when the account was erased or suspended"
-          example: Jasmin_Tranquille_42
     HeatmapCell:
       type: object
       properties:

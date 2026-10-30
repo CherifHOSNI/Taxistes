@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { PublicApi, TaxiSummary } from '../api/api';
+import { Polarity, PublicApi, TaxiSummary } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, typeColor } from '../core/reference-data';
@@ -19,7 +19,7 @@ type Criteria = 'plate' | 'number';
  */
 @Component({
   selector: 'app-taxi-page',
-  imports: [DatePipe, FormsModule, TranslocoPipe, ErrorMessage, Icon],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './taxi-page.html',
   styleUrl: './taxi-page.css',
@@ -80,6 +80,11 @@ export class TaxiPage {
   /** Share of praise where reliable reports weigh more, in percent. */
   protected weightedShare(taxi: TaxiSummary): number {
     return Math.round((taxi.weightedPositiveShare ?? 0) * 100);
+  }
+
+  /** The list page gets the plate and number too, only to title itself. */
+  protected listParams(taxi: TaxiSummary, polarity: Polarity | 'ALL'): Record<string, string | undefined> {
+    return { polarity, plate: taxi.plate, number: taxi.taxiNumber };
   }
 
   protected plateOf(plate: string | undefined): string {

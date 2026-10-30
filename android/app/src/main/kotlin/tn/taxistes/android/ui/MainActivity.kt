@@ -1,5 +1,6 @@
 package tn.taxistes.android.ui
 
+import android.net.Uri
 import tn.taxistes.android.ui.theme.taxiButton
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -48,6 +49,9 @@ import tn.taxistes.android.ui.about.AboutScreen
 import tn.taxistes.android.ui.account.AccountScreen
 import tn.taxistes.android.ui.account.languageName
 import tn.taxistes.android.ui.card.ReportCardSheet
+import tn.taxistes.android.ui.taxi.ReportFilter
+import tn.taxistes.android.ui.taxi.TaxiReportsScreen
+import tn.taxistes.android.ui.taxi.title
 import tn.taxistes.android.ui.home.HomeScreen
 import tn.taxistes.android.ui.map.MapScreen
 import tn.taxistes.android.ui.report.ReportScreen
@@ -121,7 +125,27 @@ private fun App() {
                     onDoneToHome = { go(Tab.HOME.route) },
                 )
             }
-            composable(Tab.TAXI.route) { TaxiScreen() }
+            composable(Tab.TAXI.route) {
+                TaxiScreen(onOpenList = { taxi, filter ->
+                    nav.navigate("taxi/${taxi.id}/reports?polarity=${filter.name}&title=${Uri.encode(taxi.title())}")
+                })
+            }
+            composable(
+                "taxi/{id}/reports?polarity={polarity}&title={title}",
+                arguments = listOf(
+                    navArgument("id") { type = NavType.StringType },
+                    navArgument("polarity") { type = NavType.StringType; defaultValue = ReportFilter.ALL.name },
+                    navArgument("title") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { e ->
+                TaxiReportsScreen(
+                    taxiId = UUID.fromString(e.arguments?.getString("id")),
+                    title = e.arguments?.getString("title").orEmpty(),
+                    initial = ReportFilter.valueOf(e.arguments?.getString("polarity") ?: ReportFilter.ALL.name),
+                    onBack = { nav.popBackStack() },
+                    onOpenReport = { openReport = it },
+                )
+            }
             composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }

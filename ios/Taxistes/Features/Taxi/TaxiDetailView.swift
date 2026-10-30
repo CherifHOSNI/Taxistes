@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Aggregated page of one taxi (mockup 09). Never shows free text, reporters or exact places.
+/// Aggregated page of one taxi (mockup 09), with links to its reports. Never shows free text or exact places.
 struct TaxiDetailView: View {
     @Environment(AppModel.self) private var app
     @Environment(Localizer.self) private var l
@@ -23,11 +23,24 @@ struct TaxiDetailView: View {
                         .frame(maxWidth: .infinity, alignment: l.language == .ar ? .trailing : .leading)
                     Text(subtitle).font(.subheadline).foregroundStyle(Theme.secondary)
                 }
+                // each count opens the matching list of reports
                 HStack(spacing: 12) {
-                    stat("\(taxi.totalReports)", l.t("taxi.stat.reports"), Theme.ink)
-                    stat("\(taxi.positiveReports ?? 0)", l.t("taxi.stat.positive"), Theme.good)
-                    stat("\(taxi.negativeReports ?? taxi.totalReports)", l.t("taxi.stat.negative"), Theme.error)
+                    NavigationLink { TaxiReportsView(taxi: taxi, filter: .all) } label: {
+                        stat("\(taxi.totalReports)", l.t("taxi.stat.reports"), Theme.ink)
+                    }
+                    NavigationLink { TaxiReportsView(taxi: taxi, filter: .positive) } label: {
+                        stat("\(taxi.positiveReports ?? 0)", l.t("taxi.stat.positive"), Theme.good)
+                    }
+                    NavigationLink { TaxiReportsView(taxi: taxi, filter: .negative) } label: {
+                        stat("\(taxi.negativeReports ?? taxi.totalReports)", l.t("taxi.stat.negative"), Theme.error)
+                    }
                 }
+                .buttonStyle(.plain)
+                NavigationLink { TaxiReportsView(taxi: taxi, filter: .all) } label: {
+                    Label(l.t("taxi.seeAll"), systemImage: "list.bullet")
+                }
+                .buttonStyle(.secondary)
+                .accessibilityIdentifier("taxi.seeAll")
                 Card {
                     Text(l.t("taxi.byType")).font(.headline).foregroundStyle(Theme.ink)
                     ForEach(byType, id: \.code) { item in

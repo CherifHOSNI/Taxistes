@@ -18,6 +18,7 @@ export type HeatmapResponse = Schemas['HeatmapResponse'];
 export type TaxiSummary = Schemas['TaxiSummaryDto'];
 export type LookupResponse = Schemas['LookupResponse'];
 export type Ranking = Schemas['Ranking'];
+export type TaxiReportPage = Schemas['TaxiReportPage'];
 export type Polarity = NonNullable<IncidentType['polarity']>;
 export type Reliability = NonNullable<ReportCard['reliability']>;
 export type IdentityDocumentType = NonNullable<Schemas['IdentityDocumentRequest']['type']>;
@@ -127,6 +128,12 @@ export class PublicApi {
       if (value) params = params.set(key, value);
     }
     return this.http.get<LookupResponse>(`${API}/taxis/lookup`, { params });
+  }
+
+  /** Public cards of one taxi's reports, latest first; 404 below the visibility threshold. */
+  taxiReports(taxiId: string, polarity: Polarity | 'ALL', page: number, size: number): Observable<TaxiReportPage> {
+    const params = new HttpParams().set('polarity', polarity).set('page', page).set('size', size);
+    return this.http.get<TaxiReportPage>(`${API}/taxis/${taxiId}/reports`, { params });
   }
 }
 

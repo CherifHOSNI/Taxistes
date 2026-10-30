@@ -29,6 +29,16 @@ struct MapContent: Equatable {
     var zones: [Zone] = []
 }
 
+/// Where the map looks: its centre and zoom level.
+struct MapCamera: Equatable {
+    var center: CLLocationCoordinate2D
+    var zoom: Double
+
+    static func == (a: MapCamera, b: MapCamera) -> Bool {
+        a.center.latitude == b.center.latitude && a.center.longitude == b.center.longitude && a.zoom == b.zoom
+    }
+}
+
 enum MapMode: String, CaseIterable, Hashable {
     case points, heatmap, zones
 }
@@ -38,7 +48,10 @@ enum MapMode: String, CaseIterable, Hashable {
 struct ReportsMapView: UIViewRepresentable {
     let styleURL: URL
     let content: MapContent
+    /// Opens here instead of framing all of Tunisia.
+    var initialCamera: MapCamera? = nil
     var onRegionChange: (BoundingBox, Double) -> Void
+    var onCameraChange: (MapCamera) -> Void = { _ in }
     var onSelectReport: (UUID) -> Void
     var onSelectZone: (String) -> Void
 
@@ -57,7 +70,11 @@ struct ReportsMapView: UIViewRepresentable {
         map.minimumZoomLevel = 5
         map.maximumZoomLevel = 17
         map.logoView.isHidden = false
-        map.setVisibleCoordinateBounds(Self.initialBounds, edgePadding: UIEdgeInsets(top: 80, left: 16, bottom: 120, right: 16), animated: false, completionHandler: nil)
+        if let camera = initialCamera {
+            map.setCenter(camera.center, zoomLevel: camera.zoom, animated: false)
+        } else {
+            map.setVisibleCoordinateBounds(Self.initialBounds, edgePadding: UIEdgeInsets(top: 80, left: 16, bottom: 120, right: 16), animated: false, completionHandler: nil)
+        }
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         for recognizer in map.gestureRecognizers ?? [] where recognizer is UITapGestureRecognizer {
             tap.require(toFail: recognizer)
@@ -152,6 +169,7 @@ struct ReportsMapView: UIViewRepresentable {
             let box = BoundingBox(west: max(b.sw.longitude, -180), south: max(b.sw.latitude, -90),
                                   east: min(b.ne.longitude, 180), north: min(b.ne.latitude, 90))
             parent.onRegionChange(box, mapView.zoomLevel)
+            parent.onCameraChange(MapCamera(center: mapView.centerCoordinate, zoom: mapView.zoomLevel))
         }
 
         func render(_ content: MapContent) {

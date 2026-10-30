@@ -2,8 +2,10 @@ package tn.taxistes.taxi;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,19 +13,26 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import tn.taxistes.report.ReportDtos.TaxiReportPage;
+import tn.taxistes.report.ReportService;
+import tn.taxistes.taxonomy.Polarity;
 
 @RestController
 @RequestMapping("/api/v1/taxis")
 @Tag(name = "Taxis", description = "Aggregated history per vehicle (public summary)")
 class TaxiController {
 
+	private static final int MAX_PAGE_SIZE = 50;
+
 	record LookupResponse(List<TaxiSummaryDto> matches) {
 	}
 
 	private final TaxiService service;
+	private final ReportService reports;
 
-	TaxiController(TaxiService service) {
+	TaxiController(TaxiService service, ReportService reports) {
 		this.service = service;
+		this.reports = reports;
 	}
 
 	@GetMapping("/lookup")
@@ -39,6 +48,17 @@ class TaxiController {
 			@Parameter(example = "TN-11") @RequestParam(required = false) String governorate,
 			Locale locale) {
 		return new LookupResponse(service.lookup(plate, number, governorate, locale));
+	}
+
+	@GetMapping("/{id}/reports")
+	@Operation(summary = "Published reports of a taxi",
+			description = "The public cards of one taxi's reports, latest first: problems (`NEGATIVE`), praise "
+					+ "(`POSITIVE`) or both (`ALL`). 404 below the visibility threshold, like the lookup.")
+	TaxiReportPage reports(@PathVariable UUID id,
+			@Parameter(description = "NEGATIVE, POSITIVE or ALL") @RequestParam(defaultValue = "ALL") String polarity,
+			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size, Locale locale) {
+		return reports.taxiReports(id, Polarity.parseFilter(polarity), Math.max(page, 0), Math.clamp(size, 1, MAX_PAGE_SIZE),
+				locale);
 	}
 
 	@GetMapping("/ranking")

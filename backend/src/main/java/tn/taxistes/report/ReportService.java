@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,6 +42,7 @@ import tn.taxistes.report.ReportDtos.ReportCardDto;
 import tn.taxistes.report.ReportDtos.ReportCreatedResponse;
 import tn.taxistes.report.ReportDtos.ReportFeatureProperties;
 import tn.taxistes.report.ReportDtos.ReportLocation;
+import tn.taxistes.report.ReportDtos.TaxiReportPage;
 import tn.taxistes.security.Hashing;
 import tn.taxistes.taxi.PlateNormalizer;
 import tn.taxistes.taxi.Taxi;
@@ -159,12 +161,38 @@ public class ReportService {
 				.filter(x -> x.getStatus() == ReportStatus.PUBLISHED)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "report.notFound"));
 		String lang = SupportedLocales.contentLocale(locale);
+		return card(r, lang, queries.reliabilityOf(List.of(r.getId())),
+				pseudonyms.of(r.getReporterUserId(), lang).map(name -> Map.of(r.getReporterUserId(), name)).orElse(Map.of()));
+	}
+
+	/**
+	 * The published reports of a taxi, as public cards. A taxi below the visibility threshold answers 404,
+	 * like its summary, so the list cannot reveal what the summary hides.
+	 *
+	 * @param polarity NEGATIVE for problems, POSITIVE for praise, null for both
+	 */
+	@Transactional(readOnly = true)
+	public TaxiReportPage taxiReports(UUID taxiId, Polarity polarity, int page, int size, Locale locale) {
+		if (!taxiService.isVisible(taxiId)) {
+			throw new ApiException(HttpStatus.NOT_FOUND, "taxi.notFound");
+		}
+		String lang = SupportedLocales.contentLocale(locale);
+		Page<Report> result = reports.findPublishedForTaxi(taxiId,
+				polarity == null ? EnumSet.allOf(Polarity.class) : EnumSet.of(polarity), PageRequest.of(page, size));
+		Map<UUID, Reliability> reliability = queries.reliabilityOf(result.stream().map(Report::getId).toList());
+		Map<UUID, String> authors = pseudonyms.of(result.stream().map(Report::getReporterUserId).toList(), lang);
+		return new TaxiReportPage(result.stream().map(r -> card(r, lang, reliability, authors)).toList(), page, size,
+				result.getTotalElements());
+	}
+
+	private static ReportCardDto card(Report r, String lang, Map<UUID, Reliability> reliability,
+			Map<UUID, String> authors) {
 		LatLon coarse = r.getLocation() == null ? null
 				: new LatLon(GeoUtils.snap(r.getLocation().getY()), GeoUtils.snap(r.getLocation().getX()));
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
-				r.getLocationMode(), r.getCreatedAt(), queries.reliabilityOf(List.of(r.getId())).get(r.getId()),
-				pseudonyms.of(r.getReporterUserId(), lang).orElse(null));
+				r.getLocationMode(), r.getCreatedAt(), reliability.get(r.getId()),
+				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()));
 	}
 
 	@Transactional(readOnly = true)

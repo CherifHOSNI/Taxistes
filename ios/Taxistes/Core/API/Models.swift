@@ -153,6 +153,13 @@ nonisolated struct OwnReport: Codable, Sendable, Identifiable {
     var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
 }
 
+nonisolated struct TaxiReportPage: Codable, Sendable {
+    var items: [ReportCard]
+    var page: Int
+    var size: Int
+    var totalItems: Int
+}
+
 nonisolated struct OwnReportPage: Codable, Sendable {
     var items: [OwnReport]
     var page: Int

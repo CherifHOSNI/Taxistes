@@ -63,7 +63,7 @@
   },
   "taxi": {
     "title": "Chercher un taxi",
-    "lead": "Consultez les signalements publiés pour un véhicule. Aucune information sur le chauffeur ni sur les personnes qui ont signalé.",
+    "lead": "Consultez les signalements publiés pour un véhicule. Aucune information sur le chauffeur ; des auteurs, seul leur pseudonyme est affiché.",
     "searchBy": "Rechercher par",
     "byPlate": "Plaque",
     "byNumber": "Numéro de taxi",
@@ -86,7 +86,8 @@
     "positive": "{{count}} retour(s) positif(s)",
     "negative": "{{count}} problème(s)",
     "reliability": "Fiabilité : {{high}} élevée · {{medium}} moyenne · {{low}} faible",
-    "weightedShare": "{{share}} % positif en pondérant par la fiabilité"
+    "weightedShare": "{{share}} % positif en pondérant par la fiabilité",
+    "seeAll": "Voir les signalements et retours"
   },
   "report": {
     "title": "Signaler un incident",
@@ -474,5 +475,16 @@
     "MEDIUM": "Fiabilité moyenne",
     "HIGH": "Fiabilité élevée",
     "hint": "Plus élevée quand l’auteur a vérifié son e-mail ou déclaré une pièce d’identité, et quand d’autres personnes ont signalé le même problème sur ce taxi."
+  },
+  "taxiReports": {
+    "title": "Signalements du taxi",
+    "back": "Retour à la recherche",
+    "filter": "Afficher",
+    "NEGATIVE": "Problèmes",
+    "POSITIVE": "Retours positifs",
+    "ALL": "Tous",
+    "count": "{{count}} signalement(s) publié(s), du plus récent au plus ancien",
+    "empty": "Aucun signalement publié dans cette catégorie.",
+    "more": "Voir plus"
   }
 }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
+import org.maplibre.android.camera.CameraPosition
 import tn.taxistes.android.AppContainer
 import tn.taxistes.android.geo.Level
 import tn.taxistes.android.net.call
@@ -44,6 +45,12 @@ class MapViewModel(private val c: AppContainer) : ViewModel() {
     private val _state = MutableStateFlow(MapState())
     val state: StateFlow<MapState> = _state.asStateFlow()
     private var viewport: Viewport? = null
+
+    /**
+     * The view the user left: this model outlives the map tab (its back stack entry is saved when another tab
+     * opens), so coming back to the map, after a report card or a taxi search, lands on the same place and zoom.
+     */
+    var camera: CameraPosition? = null
     private var job: Job? = null
 
     init {

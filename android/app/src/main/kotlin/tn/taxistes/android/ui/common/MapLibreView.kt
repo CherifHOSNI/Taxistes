@@ -29,13 +29,15 @@ val TUNIS = LatLng(36.81, 10.18)
 fun MapLibreView(
     modifier: Modifier = Modifier,
     initialZoom: Double = 10.5,
+    /** Where to open instead of Greater Tunis, e.g. the view the user left. */
+    initialCamera: CameraPosition? = null,
     onReady: (MapLibreMap, Style) -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember {
         MapView(context, MapLibreMapOptions.createFromAttributes(context).apply {
-            camera(CameraPosition.Builder().target(TUNIS).zoom(initialZoom).build())
+            camera(initialCamera ?: CameraPosition.Builder().target(TUNIS).zoom(initialZoom).build())
             attributionEnabled(true)
             logoEnabled(false)
             compassEnabled(false)

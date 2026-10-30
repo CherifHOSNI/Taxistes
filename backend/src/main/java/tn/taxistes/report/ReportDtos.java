@@ -55,6 +55,10 @@ public final class ReportDtos {
 					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author) {
 	}
 
+	@Schema(description = "Published reports of one taxi, latest first, as public cards")
+	public record TaxiReportPage(List<ReportCardDto> items, int page, int size, long totalItems) {
+	}
+
 	@Schema(description = "One of the caller's own reports, as submitted (only ever shown to its author).")
 	public record OwnReportDto(UUID id, String incidentType, ReportStatus status, Instant occurredAt,
 			Instant createdAt, String taxiNumber, String plate, String description, AreaDto governorate,
