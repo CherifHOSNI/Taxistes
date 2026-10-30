@@ -79,7 +79,8 @@ struct SeverityBadge: View {
     var body: some View {
         Text("\(level)")
             .font(.caption.bold())
-            .foregroundStyle(.white)
+            // white is readable only on the red of level 5; ink on the green, lime, amber and orange
+            .foregroundStyle(level >= 5 ? .white : Theme.ink)
             .frame(width: 24, height: 24)
             .background(Theme.severity(level), in: .circle)
             .accessibilityHidden(true)
@@ -147,11 +148,12 @@ struct ChoiceBar<Value: Hashable>: View {
                 } label: {
                     Text(label)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(selection == value ? Theme.onPrimary : Theme.ink)
                         .background(selection == value ? Theme.primary : .clear, in: .rect(cornerRadius: 8))
+                        .contentShape(.rect) // the whole option is the target, not only its text
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection == value ? .isSelected : [])

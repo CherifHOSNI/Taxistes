@@ -26,6 +26,8 @@ import tn.taxistes.taxi.Taxi;
 @Table(name = "report")
 public class Report {
 
+	public static final int DESCRIPTION_LENGTH = 1000;
+
 	@Id
 	private UUID id;
 
@@ -48,7 +50,7 @@ public class Report {
 	@Column(name = "incident_type_code", length = 40)
 	private String incidentTypeCode;
 
-	@Column(name = "other_description", length = 1000)
+	@Column(name = "other_description", length = DESCRIPTION_LENGTH)
 	private String otherDescription;
 
 	@Column(name = "occurred_at")

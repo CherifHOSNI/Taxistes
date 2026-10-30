@@ -109,6 +109,8 @@ nonisolated struct ReportCreated: Codable, Sendable {
     var area: Area?
     var governorate: Area?
     var createdAt: Date
+    /// Kinds of contact data the server removed from the description (Phase 8); absent from older servers.
+    var maskedData: [String]?
 }
 
 /// How much a report can be trusted (server view `report_reliability`). Kept as text so a new level never

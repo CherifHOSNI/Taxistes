@@ -54,6 +54,12 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
     `user_identity_document`: the number is never stored, never returned and not verified; the hash
     only stops one document from backing two accounts. Declaring is rate-limited per address, since
     a 409 tells whether a number is already declared. Erasing the account deletes the row.
+13. **No contact data in free text.** ✅ (Phase 8) Phone and identity card numbers (8 digits, also in
+    Arabic digits, with or without +216), e-mail addresses, links and `@accounts` are replaced by a
+    placeholder (`[numéro]`, `[lien]`…) **before** a description or a flag comment is stored
+    (`privacy/PersonalData`); the app tells its user. Texts saved earlier are masked at startup
+    (`PersonalDataBackfill`). First names cannot be told from ordinary words, so they are only
+    highlighted for moderators (`moderation/first-names.txt`): a report must not name the driver.
 
 ## Legal notes to validate before public launch
 

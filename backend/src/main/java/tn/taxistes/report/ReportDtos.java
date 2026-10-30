@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Size;
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
+import tn.taxistes.privacy.PersonalData;
 
 /** Request/response shapes of the reports API. */
 public final class ReportDtos {
@@ -41,7 +42,9 @@ public final class ReportDtos {
 	public record ReportCreatedResponse(UUID id, ReportStatus status,
 			@Schema(description = "NULL when no location was given") LocationMode locationMode,
 			@Schema(description = "The finest area the report was placed in") AreaDto area,
-			AreaDto governorate, Instant createdAt) {
+			AreaDto governorate, Instant createdAt,
+			@Schema(description = "Contact data removed from the description before it was stored, so the app can "
+					+ "tell its user; empty when nothing was removed") List<PersonalData.Kind> maskedData) {
 	}
 
 	@Schema(description = "Anonymised public view of one report. Free text is withheld until moderation exists.")

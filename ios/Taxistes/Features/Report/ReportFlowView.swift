@@ -203,7 +203,7 @@ struct PlateField: View {
         .font(.system(.title3, design: .monospaced).weight(.semibold))
         .keyboardType(.numberPad)
         .padding(6)
-        .frame(height: 58)
+        .frame(minHeight: 58)
         .background(Theme.surface, in: .rect(cornerRadius: Theme.controlRadius))
         .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.ink, lineWidth: 2))
         .environment(\.layoutDirection, .leftToRight)
@@ -363,6 +363,13 @@ struct ReportDoneView: View {
                         Text(l.t("report.done.area", [area.name, created.governorate?.name].compactMap { $0 }
                             .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")))
                             .font(.subheadline).foregroundStyle(Theme.ink)
+                    }
+                    if !(created.maskedData ?? []).isEmpty {
+                        // the text keeps the ink colour: orange on white is below 4.5:1
+                        Label { Text(l.t("report.done.masked")).foregroundStyle(Theme.ink) } icon: {
+                            Image(systemName: "eye.slash").foregroundStyle(Theme.warning)
+                        }
+                        .font(.subheadline).multilineTextAlignment(.center)
                     }
                     Text(session.isSignedIn ? l.t("report.done.linked") : l.t("report.done.anonymous"))
                         .font(.footnote).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)

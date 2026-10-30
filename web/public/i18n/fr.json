@@ -133,7 +133,7 @@
     "details": {
       "title": "Détails",
       "label": "Description",
-      "hint": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone.",
+      "hint": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone : les numéros, e-mails et liens sont retirés automatiquement.",
       "required": "Décrivez l'incident quand vous choisissez « Autre »."
     },
     "submit": {
@@ -156,7 +156,8 @@
       "area": "Placé dans : {{name}}",
       "titlePositive": "Merci pour ce retour",
       "publishedPositive": "Il compte déjà dans la fiche et le classement de ce taxi.",
-      "toHome": "Voir le classement"
+      "toHome": "Voir le classement",
+      "masked": "Pour protéger la vie privée, nous avons retiré de votre description les coordonnées qu'elle contenait (numéro, e-mail, lien ou compte)."
     },
     "titlePositive": "Saluer un bon taxi",
     "leadPositive": "Un chauffeur correct mérite d’être reconnu. Pas besoin de compte.",
@@ -419,7 +420,8 @@
       "noFlags": "Aucune alerte.",
       "history": "Historique",
       "noHistory": "Aucune décision pour l'instant.",
-      "automatic": "automatique"
+      "automatic": "automatique",
+      "nameHints": "Les mots surlignés ressemblent à un prénom. Un signalement ne doit pas nommer le chauffeur : masquez-le s'il le nomme."
     },
     "action": {
       "PUBLISH": "Publier",

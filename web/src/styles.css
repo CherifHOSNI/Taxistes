@@ -3,12 +3,12 @@
   --taxi: #ffc727;
   --taxi-strong: #f2b400;
   --ink: #1b1f2a;
-  --muted: #6b7280;
+  --muted: #646b78; /* 4.5:1 on --bg too (WCAG AA) */
   --bg: #f5f6f8;
   --surface: #ffffff;
   --border: #e5e7eb;
   --success: #16a34a;
-  --good: #0284c7;
+  --good: #0369a1; /* white text on it and it on white: 5.9:1 */
   --warning: #d97706;
   --danger: #dc2626;
   --radius-card: 12px;

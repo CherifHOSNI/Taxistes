@@ -47,7 +47,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -86,7 +89,8 @@ fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: 
         return
     }
     ui.created?.let { created ->
-        Done(ui.positive, created.status?.value == "PUBLISHED", created.area?.name, vm.signedIn, onAnother = vm::reset,
+        Done(ui.positive, created.status?.value == "PUBLISHED", created.area?.name, !created.maskedData.isNullOrEmpty(),
+            vm.signedIn, onAnother = vm::reset,
             onLeave = { vm.reset(); leave() })
         return
     }
@@ -293,7 +297,8 @@ private fun SendStep(ui: ReportUi, vm: ReportViewModel) {
 }
 
 @Composable
-private fun Done(positive: Boolean, published: Boolean, area: String?, signedIn: Boolean, onAnother: () -> Unit, onLeave: () -> Unit) {
+private fun Done(positive: Boolean, published: Boolean, area: String?, masked: Boolean, signedIn: Boolean,
+                 onAnother: () -> Unit, onLeave: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         Icon(Icons.Default.CheckCircle, null, tint = if (positive) Tokens.Good else Tokens.Success, modifier = Modifier.size(56.dp))
@@ -305,6 +310,15 @@ private fun Done(positive: Boolean, published: Boolean, area: String?, signedIn:
             else -> R.string.report_done_published
         }), textAlign = TextAlign.Center)
         area?.let { Text(stringResource(R.string.report_done_area, it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (masked) {
+            // the server removed contact data from the description (Phase 8)
+            // the text keeps the default colour: orange on white is below 4.5:1
+            Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Shield, null, tint = Tokens.Warning)
+                Text(stringResource(R.string.report_done_masked), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         Text(stringResource(if (signedIn) R.string.report_linked else R.string.report_anonymous), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Button(colors = taxiButton(), onClick = onLeave) {

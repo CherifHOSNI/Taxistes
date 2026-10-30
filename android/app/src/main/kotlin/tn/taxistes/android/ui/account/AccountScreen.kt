@@ -207,7 +207,7 @@ private fun ReliabilitySection(me: MeResponse?, ui: AccountUi, lang: String, vm:
         val masked = me?.recovery?.email
         when {
             masked != null -> {
-                Text(stringResource(R.string.account_email_set, masked), color = Tokens.Success)
+                Text(stringResource(R.string.account_email_set, masked), color = Tokens.textOn(Tokens.Success))
                 TextButton(onClick = vm::removeEmail, enabled = !ui.busy) { Text(stringResource(R.string.account_email_remove)) }
             }
             me?.recovery?.emailRecoveryAvailable == false ->
@@ -239,7 +239,7 @@ private fun ReliabilitySection(me: MeResponse?, ui: AccountUi, lang: String, vm:
         val doc = me?.identityDocument
         if (doc != null) {
             Text(stringResource(R.string.account_identity_declared, stringResource(documentLabel(doc.type?.value)),
-                formatDate(doc.declaredAt, lang)), color = Tokens.Success)
+                formatDate(doc.declaredAt, lang)), color = Tokens.textOn(Tokens.Success))
             TextButton(onClick = vm::removeIdentityDocument, enabled = !ui.busy) { Text(stringResource(R.string.account_identity_remove)) }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

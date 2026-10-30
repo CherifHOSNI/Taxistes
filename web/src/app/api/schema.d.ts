@@ -862,6 +862,8 @@ export interface components {
             governorate?: components["schemas"]["AreaDto"];
             /** Format: date-time */
             createdAt?: string;
+            /** @description Contact data removed from the description before it was stored, so the app can tell its user; empty when nothing was removed */
+            maskedData?: ("NUMBER" | "EMAIL" | "LINK" | "ACCOUNT")[];
         };
         FlagRequest: {
             /** @enum {string} */
@@ -1065,7 +1067,10 @@ export interface components {
             /** @enum {string} */
             attestation?: "PLAY_VERIFIED" | "APP_ATTEST_VERIFIED" | "CAPTCHA_ONLY" | "NONE";
             language?: string;
+            /** @description Contact data in it was already replaced when the report was sent */
             description?: string;
+            /** @description Words of the description that look like a first name, for the moderator to check: a report must not name the driver */
+            nameHints?: components["schemas"]["Span"][];
             rawPlate?: string;
             rawTaxiNumber?: string;
             /** @enum {string} */
@@ -1083,6 +1088,12 @@ export interface components {
             sameReporterReports?: number;
             flags?: components["schemas"]["FlagDto"][];
             history?: components["schemas"]["ActionDto"][];
+        };
+        Span: {
+            /** Format: int32 */
+            start?: number;
+            /** Format: int32 */
+            end?: number;
         };
         SetupTokenRequest: {
             token: string;

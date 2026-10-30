@@ -88,6 +88,20 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
     quelques ms pour une fiche. Matérialiser si le volume grossit ;
   - le profil iOS connecté (section fiabilité) n'a pas été vu sur simulateur, seulement compilé et testé en unitaire.
 
+- [x] **Phase 8, coordonnées dans le texte libre** (2026-10-30) : numéros (téléphone, CIN), e-mails, liens et
+      `@comptes` sont remplacés avant l'enregistrement (`privacy/PersonalData`, descriptions et commentaires de flag),
+      l'app prévient son utilisateur (`maskedData`), et les textes déjà enregistrés sont masqués au démarrage
+      (`PersonalDataBackfill`). Les prénoms sont seulement surlignés pour les modérateurs. Reste :
+  - faire relire et compléter `moderation/first-names.txt` (prénoms tunisiens, graphies arabizi et arabes) ;
+  - le comptage `maskedData` n'est pas affiché pour un signalement envoyé plus tard par l'outbox (Android, iOS).
+- [ ] **Phase 8, accessibilité** (2026-10-30) : audits automatiques sur les trois clients (`docs/accessibility.md`),
+      palette assombrie (`muted` `#646B78`, `good` `#0369A1`). Web (axe) et Android (ATF strict) passent. Reste :
+  - **iOS : `AccessibilityAuditUITests` échoue encore** (carte, formulaire du compte, bouton retour système) : voir
+    le tableau « Known gaps » de `docs/accessibility.md` ;
+  - le mode sombre n'est audité nulle part ;
+  - les vérifications manuelles (TalkBack, VoiceOver, clavier) n'ont pas encore été faites ;
+  - les audits web, Android et iOS ne tournent pas en CI (même cause que les autres tests e2e).
+
 ## 🟡 Dette technique et robustesse
 
 - [ ] **Carte avec beaucoup de données** : `GET /reports` renvoie au plus 500 points (les plus récents). Avec le jeu

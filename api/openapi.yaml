@@ -1452,6 +1452,17 @@ components:
         createdAt:
           type: string
           format: date-time
+        maskedData:
+          type: array
+          description: "Contact data removed from the description before it was stored,\
+            \ so the app can tell its user; empty when nothing was removed"
+          items:
+            type: string
+            enum:
+            - NUMBER
+            - EMAIL
+            - LINK
+            - ACCOUNT
     FlagRequest:
       type: object
       properties:
@@ -1895,6 +1906,14 @@ components:
           type: string
         description:
           type: string
+          description: Contact data in it was already replaced when the report was
+            sent
+        nameHints:
+          type: array
+          description: "Words of the description that look like a first name, for\
+            \ the moderator to check: a report must not name the driver"
+          items:
+            $ref: "#/components/schemas/Span"
         rawPlate:
           type: string
         rawTaxiNumber:
@@ -1928,6 +1947,15 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ActionDto"
+    Span:
+      type: object
+      properties:
+        start:
+          type: integer
+          format: int32
+        end:
+          type: integer
+          format: int32
     SetupTokenRequest:
       type: object
       properties:

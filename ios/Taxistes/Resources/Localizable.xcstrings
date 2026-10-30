@@ -4515,19 +4515,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Never published: only moderators read it. Don't write names or phone numbers."
+            "value": "Never published: only moderators read it. Don't write names or phone numbers: numbers, e-mails and links are removed automatically."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone."
+            "value": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone : les numéros, e-mails et liens sont retirés automatiquement."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما يتنشرش أبداً: المودراتور برك يقراوه. ما تكتبش أسامي ولا نومروات تلفون."
+            "value": "ما يتنشرش أبداً: المودراتور برك يقراوه. ما تكتبش أسامي ولا نومروات تلفون: النومروات والإيمايلات والروابط يتنحّاو وحدهم."
           }
         }
       }
@@ -4666,6 +4666,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "تلقاه في حسابي › بلاغاتي."
+          }
+        }
+      }
+    },
+    "report.done.masked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To protect privacy, we removed the contact details your description contained (number, e-mail, link or account)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour protéger la vie privée, nous avons retiré de votre description les coordonnées qu'elle contenait (numéro, e-mail, lien ou compte)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باش نحميو الحياة الخاصة، نحّينا من الوصف متاعك المعلومات اللي فيها (نومرو، إيمايل، رابط ولا حساب)."
           }
         }
       }

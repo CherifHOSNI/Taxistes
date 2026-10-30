@@ -13,6 +13,9 @@
       @if (done.area?.name) {
         <p class="muted">{{ 'report.done.area' | transloco: { name: done.area!.name } }}</p>
       }
+      @if (done.maskedData?.length) {
+        <p class="alert alert-warning" role="status">{{ 'report.done.masked' | transloco }}</p>
+      }
       @if (session.signedIn()) {
         <p class="muted">{{ 'report.done.linked' | transloco }}</p>
       } @else {

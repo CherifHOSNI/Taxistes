@@ -1,6 +1,7 @@
 package tn.taxistes.moderation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
@@ -201,6 +202,38 @@ class ModerationApiIT {
 		mvc.perform(act(mod, id, "PUBLISH", "REMOVED")).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("moderation.action.invalid"));
 		mvc.perform(act(mod, id, "AUTO_HIDE", "REMOVED")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void contactDataIsMaskedBeforeStorageAndNamesArePointedOut() throws Exception {
+		Staff mod = newStaff(StaffRole.MODERATOR);
+		String body = mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.header("X-Client-Platform", "WEB").header("Accept-Language", "fr")
+						.content("{\"incidentType\":\"OTHER\",\"description\":\"Le chauffeur Mohamed m'a insulté, "
+								+ "rappelez-moi au 98 123 456 ou ali@gmail.com\"}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.maskedData", containsInAnyOrder("NUMBER", "EMAIL")))
+				.andReturn().getResponse().getContentAsString();
+		String id = JsonPath.read(body, "$.id");
+		String expected = "Le chauffeur Mohamed m'a insulté, rappelez-moi au [numéro] ou [e-mail]";
+		mvc.perform(get("/api/v1/admin/reports/{id}", id).header("Authorization", mod.bearer()))
+				.andExpect(jsonPath("$.description").value(expected))
+				.andExpect(jsonPath("$.nameHints", hasSize(1)))
+				.andExpect(jsonPath("$.nameHints[0].start").value(expected.indexOf("Mohamed")))
+				.andExpect(jsonPath("$.nameHints[0].end").value(expected.indexOf("Mohamed") + "Mohamed".length()));
+
+		mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
+						.header("X-Client-Platform", "WEB").content("{\"incidentType\":\"SMOKING\"}"))
+				.andExpect(jsonPath("$.maskedData", hasSize(0)));
+
+		// flag comments are masked too, in the language of the request
+		String published = createReport("ANDROID", "{\"incidentType\":\"VERBAL_ABUSE\"}", "PUBLISHED");
+		mvc.perform(post("/api/v1/reports/{id}/flag", published).header("Authorization", TestAccounts.register(mvc).bearer())
+						.header("Accept-Language", "ar-TN").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"reason\":\"OTHER\",\"comment\":\"هذا صاحبي ٩٨١٢٣٤٥٦\"}"))
+				.andExpect(status().isNoContent());
+		mvc.perform(get("/api/v1/admin/reports/{id}", published).header("Authorization", mod.bearer()))
+				.andExpect(jsonPath("$.flags[0].comment").value("هذا صاحبي [نومرو]"));
 	}
 
 	@Test

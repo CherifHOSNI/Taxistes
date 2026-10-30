@@ -133,7 +133,7 @@
     "details": {
       "title": "Details",
       "label": "Description",
-      "hint": "Never published: only moderators read it. Don't write names or phone numbers.",
+      "hint": "Never published: only moderators read it. Don't write names or phone numbers: numbers, e-mails and links are removed automatically.",
       "required": "Describe the incident when you choose “Other”."
     },
     "submit": {
@@ -156,7 +156,8 @@
       "area": "Placed in: {{name}}",
       "titlePositive": "Thanks for the feedback",
       "publishedPositive": "It already counts in this taxi’s summary and in the ranking.",
-      "toHome": "See the ranking"
+      "toHome": "See the ranking",
+      "masked": "To protect privacy, we removed the contact details your description contained (number, e-mail, link or account)."
     },
     "titlePositive": "Praise a good taxi",
     "leadPositive": "A decent driver deserves credit. No account needed.",
@@ -419,7 +420,8 @@
       "noFlags": "No flags.",
       "history": "History",
       "noHistory": "No decision yet.",
-      "automatic": "automatic"
+      "automatic": "automatic",
+      "nameHints": "Highlighted words look like a first name. A report must not name the driver: hide it if it does."
     },
     "action": {
       "PUBLISH": "Publish",

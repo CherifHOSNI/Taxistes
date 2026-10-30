@@ -57,7 +57,7 @@ struct MapScreen: View {
                     }
                     .foregroundStyle(Theme.secondary)
                     .padding(.horizontal, 16)
-                    .frame(height: 50)
+                    .frame(minHeight: 50)
                     .background(Theme.surface, in: .capsule)
                     .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
                 }
@@ -124,7 +124,7 @@ struct MapScreen: View {
                 }
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 16)
-                .frame(height: 48)
+                .frame(minHeight: 48)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)

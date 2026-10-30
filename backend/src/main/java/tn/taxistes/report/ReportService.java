@@ -28,6 +28,8 @@ import tn.taxistes.geo.BoundingBox;
 import tn.taxistes.geo.GeoUtils;
 import tn.taxistes.geo.LatLon;
 import tn.taxistes.geo.Placement;
+import tn.taxistes.privacy.PersonalData;
+import tn.taxistes.privacy.TextMasker;
 import tn.taxistes.report.ReportDtos.CreateReportRequest;
 import tn.taxistes.report.ReportDtos.Feature;
 import tn.taxistes.report.ReportDtos.FeatureCollection;
@@ -70,10 +72,11 @@ public class ReportService {
 	private final Hashing hashing;
 	private final TaxistesProperties props;
 	private final PublicPseudonyms pseudonyms;
+	private final TextMasker masker;
 
 	public ReportService(ReportRepository reports, ReportQueryRepository queries, AreaLocator locator,
 			TaxiService taxiService, IncidentTypeService incidentTypes, Hashing hashing, TaxistesProperties props,
-			PublicPseudonyms pseudonyms) {
+			PublicPseudonyms pseudonyms, TextMasker masker) {
 		this.reports = reports;
 		this.queries = queries;
 		this.locator = locator;
@@ -82,6 +85,7 @@ public class ReportService {
 		this.hashing = hashing;
 		this.props = props;
 		this.pseudonyms = pseudonyms;
+		this.masker = masker;
 	}
 
 	@Transactional
@@ -112,16 +116,19 @@ public class ReportService {
 		}
 
 		String lang = SupportedLocales.contentLocale(ctx.locale());
+		// contact data is removed before anything is stored: moderators have no use for it (Phase 8)
+		PersonalData.Masked description = masker.mask(trim(req.description()), ctx.locale(),
+				Report.DESCRIPTION_LENGTH);
 		ReportStatus status = initialStatus(ctx);
 		Report report = new Report(ctx.reporterUserId(), installHash(ctx.installId()), taxi,
-				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), trim(req.description()), occurredAt,
+				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), description.text(), occurredAt,
 				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation());
 		reports.save(report);
 		if (taxi != null) {
 			taxiService.countReport(taxi);
 		}
 		return new ReportCreatedResponse(report.getId(), status, mode, AreaDto.of(placement.area(), lang),
-				AreaDto.of(placement.governorate(), lang), report.getCreatedAt());
+				AreaDto.of(placement.governorate(), lang), report.getCreatedAt(), List.copyOf(description.kinds()));
 	}
 
 	/**

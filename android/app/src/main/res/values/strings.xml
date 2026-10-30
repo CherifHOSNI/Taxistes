@@ -75,7 +75,7 @@
     <string name="level_NEIGHBOURHOOD">Neighbourhood</string>
     <string name="report_details_title">Details</string>
     <string name="report_details_label">Description</string>
-    <string name="report_details_hint">Never published: only moderators read it. Don’t write names or phone numbers.</string>
+    <string name="report_details_hint">Never published: only moderators read it. Don’t write names or phone numbers: numbers, e-mails and links are removed automatically.</string>
     <string name="report_details_required">Describe the incident when you choose “Other”.</string>
     <string name="report_summary">Summary</string>
     <string name="report_send">Send report</string>
@@ -86,6 +86,7 @@
     <string name="report_done_published">It is now on the map.</string>
     <string name="report_done_pending">It will appear once a moderator has checked it.</string>
     <string name="report_done_area">Placed in: %1$s</string>
+    <string name="report_done_masked">To protect privacy, we removed the contact details your description contained (number, e-mail, link or account).</string>
     <string name="report_queued_title">Saved on this phone</string>
     <string name="report_queued_body">There is no connection. Your report will be sent automatically as soon as the phone is back online, even if you close the app.</string>
     <string name="report_done_another">Report another</string>

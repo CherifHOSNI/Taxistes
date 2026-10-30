@@ -17,7 +17,7 @@ struct TaxiDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(Self.title(taxi, l))
-                        .font(.system(size: 32, weight: .bold, design: .monospaced))
+                        .font(.system(.largeTitle, design: .monospaced, weight: .bold))
                         .foregroundStyle(Theme.ink)
                         .environment(\.layoutDirection, .leftToRight)
                         .frame(maxWidth: .infinity, alignment: l.language == .ar ? .trailing : .leading)
@@ -109,7 +109,7 @@ struct TaxiDetailView: View {
 
     private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
         Card {
-            Text(value).font(.system(size: 34, weight: .bold)).foregroundStyle(color)
+            Text(value).font(.largeTitle.bold()).foregroundStyle(color)
             Text(label).font(.subheadline).foregroundStyle(Theme.secondary)
         }
     }

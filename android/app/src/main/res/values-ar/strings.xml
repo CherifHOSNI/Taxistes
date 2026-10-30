@@ -71,7 +71,7 @@
     <string name="level_NEIGHBOURHOOD">حومة</string>
     <string name="report_details_title">التفاصيل</string>
     <string name="report_details_label">الوصف</string>
-    <string name="report_details_hint">ما يتنشرش: يقراه كان المراقبين. ما تكتبش أسامي ولا نومروات تليفون.</string>
+    <string name="report_details_hint">ما يتنشرش: يقراه كان المراقبين. ما تكتبش أسامي ولا نومروات تليفون: النومروات والإيمايلات والروابط يتنحّاو وحدهم.</string>
     <string name="report_details_required">وصّف شنوّة صار كي تختار \"حاجة أخرى\".</string>
     <string name="report_summary">الملخّص</string>
     <string name="report_send">إبعث البلاغ</string>
@@ -82,6 +82,7 @@
     <string name="report_done_published">توّا راهو على الخريطة.</string>
     <string name="report_done_pending">باش يظهر كي يثبّت فيه مراقب.</string>
     <string name="report_done_area">تحطّ في: %1$s</string>
+    <string name="report_done_masked">باش نحميو الحياة الخاصة، نحّينا من الوصف متاعك المعلومات اللي فيها (نومرو، إيمايل، رابط ولا حساب).</string>
     <string name="report_queued_title">تحفظ في التليفون</string>
     <string name="report_queued_body">ما ثمّاش كونكسيون. البلاغ متاعك باش يتبعث وحدو كي يرجع الريزو، حتى كان سكّرت التطبيقة.</string>
     <string name="report_done_another">بلّغ على حاجة أخرى</string>

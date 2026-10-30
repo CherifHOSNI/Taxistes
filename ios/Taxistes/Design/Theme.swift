@@ -7,7 +7,8 @@ nonisolated enum Theme {
     static let primary = Color(hex: 0xFFC727)
     static let onPrimary = Color(hex: 0x1B1F2A)
     static let ink = dynamic(light: 0x1B1F2A, dark: 0xF5F6F8)
-    static let secondary = dynamic(light: 0x6B7280, dark: 0x9CA3AF)
+    /// 4.5:1 on `background` too (WCAG AA), like the web `--muted`.
+    static let secondary = dynamic(light: 0x646B78, dark: 0x9CA3AF)
     static let background = dynamic(light: 0xF5F6F8, dark: 0x0F1218)
     static let surface = dynamic(light: 0xFFFFFF, dark: 0x1B1F2A)
     static let border = dynamic(light: 0xE5E7EB, dark: 0x2D3340)
@@ -15,7 +16,7 @@ nonisolated enum Theme {
     static let warning = Color(hex: 0xD97706)
     static let error = Color(hex: 0xDC2626)
     /// Praise for a good taxi.
-    static let good = Color(hex: 0x0284C7)
+    static let good = dynamic(light: 0x0369A1, dark: 0x38BDF8)
 
     static let severityHex: [Int: UInt32] = [1: 0x22C55E, 2: 0x84CC16, 3: 0xF59E0B, 4: 0xF97316, 5: 0xDC2626]
 

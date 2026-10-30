@@ -109,7 +109,7 @@ private fun RankingCard(title: Int, hint: Int, color: Color, taxis: List<TaxiSum
                 Row(Modifier.fillMaxWidth().clickable { onOpen(taxi) }.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(30.dp).clip(CircleShape).background(color.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", color = color, style = MaterialTheme.typography.titleSmall)
+                        Text("${i + 1}", color = Tokens.textOn(color), style = MaterialTheme.typography.titleSmall)
                     }
                     Column(Modifier.weight(1f)) {
                         Text(plateOf(taxi, lang), style = MaterialTheme.typography.titleMedium)
