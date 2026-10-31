@@ -15,6 +15,8 @@ nonisolated enum Theme {
     static let success = Color(hex: 0x16A34A)
     static let warning = Color(hex: 0xD97706)
     static let error = Color(hex: 0xDC2626)
+    /// Red text on the page background: `error` gives 4.47:1 there, below the audit's threshold.
+    static let errorText = dynamic(light: 0xB91C1C, dark: 0xF87171)
     /// Praise for a good taxi.
     static let good = dynamic(light: 0x0369A1, dark: 0x38BDF8)
 

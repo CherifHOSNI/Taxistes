@@ -29,6 +29,8 @@ tags:
     \ (public)"
 - name: Moderation
   description: Review queue for staff (MODERATOR or ADMIN)
+- name: Help
+  description: Passenger help (public)
 - name: Auth
   description: "Anonymous device accounts. The device keeps an EC P-256 private key\
     \ (Secure Enclave, Android Keystore or a non-extractable WebCrypto key) and proves\
@@ -944,6 +946,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AreaStatsResponse"
+  /api/v1/rights:
+    get:
+      tags:
+      - Help
+      summary: Passengers' rights
+      description: "General information, in `Accept-Language` (en, fr, ar-TN). 404\
+        \ while the text awaits legal review in production."
+      operationId: rights
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RightsDto"
   /api/v1/reports/{id}:
     get:
       tags:
@@ -2214,6 +2231,42 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AreaStat"
+    RightsDto:
+      type: object
+      description: "General information on a taxi passenger's rights, in the caller's\
+        \ language. Not legal advice."
+      properties:
+        locale:
+          type: string
+          example: fr
+        title:
+          type: string
+        intro:
+          type: string
+        provisional:
+          type: boolean
+          description: "True while the text has not been validated by a lawyer: clients\
+            \ show a warning"
+        updatedOn:
+          type: string
+          format: date
+          description: Last change of the text
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Section"
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+          example: meter
+        title:
+          type: string
+        paragraphs:
+          type: array
+          items:
+            type: string
     Feature:
       type: object
       properties:

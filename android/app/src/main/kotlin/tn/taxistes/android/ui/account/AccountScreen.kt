@@ -57,7 +57,7 @@ import tn.taxistes.api.models.OwnReportDto
 import java.util.UUID
 
 @Composable
-fun AccountScreen(onAbout: () -> Unit) {
+fun AccountScreen(onAbout: () -> Unit, onRights: () -> Unit) {
     val c = container()
     val vm: AccountViewModel = viewModel { AccountViewModel(c) }
     val session by vm.session.collectAsStateWithLifecycle()
@@ -73,6 +73,7 @@ fun AccountScreen(onAbout: () -> Unit) {
         }
         LanguagePicker()
         TextButton(onClick = onAbout) { Text(stringResource(R.string.account_about)) }
+        TextButton(onClick = onRights) { Text(stringResource(R.string.help_rights)) }
     }
 
     ui.newCode?.takeIf { it.isNotBlank() }?.let { code -> RecoveryCodeDialog(code, vm::codeShown) }

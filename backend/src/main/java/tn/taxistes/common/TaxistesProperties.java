@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /** All application-specific settings (bound from the {@code taxistes.*} prefix). */
 @ConfigurationProperties(prefix = "taxistes")
 public record TaxistesProperties(Security security, Reports reports, Auth auth, Attestation attestation, Staff staff,
-		Moderation moderation, Taxis taxis, Retention retention) {
+		Moderation moderation, Taxis taxis, Retention retention, Rights rights) {
 
 	public record Security(String pepper, boolean trustProxy, List<String> corsAllowedOrigins, Jwt jwt,
 			String emailKey) {
@@ -84,5 +84,12 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	 * {@code reportIdentifiers}: age after which a report loses its install hash and free text (counts stay).
 	 */
 	public record Retention(Duration closedReports, Duration reportIdentifiers) {
+	}
+
+	/**
+	 * The passengers' rights page. {@code published} stays false in production until a lawyer has validated the
+	 * text; until then {@code GET /rights} answers 404 there.
+	 */
+	public record Rights(boolean published) {
 	}
 }

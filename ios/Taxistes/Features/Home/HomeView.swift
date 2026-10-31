@@ -25,6 +25,24 @@ struct HomeView: View {
                 .foregroundStyle(.white)
                 .font(.body.weight(.semibold))
                 .accessibilityIdentifier("home.praise")
+                HStack(spacing: 10) {
+                    Button { app.showEmergency = true } label: {
+                        Label(l.t("help.emergency"), systemImage: "phone.fill").frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, 12)
+                    .foregroundStyle(Theme.errorText)
+                    .font(.body.weight(.semibold))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.error, lineWidth: 1.5))
+                    .accessibilityIdentifier("home.emergency")
+                    NavigationLink { RightsView() } label: {
+                        Label(l.t("help.rights"), systemImage: "book.closed").frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, 12)
+                    .foregroundStyle(Theme.ink)
+                    .font(.body.weight(.semibold))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.border, lineWidth: 1.5))
+                    .accessibilityIdentifier("home.rights")
+                }
 
                 if let error {
                     ErrorBanner(message: l.message(for: error)) { Task { await load() } }
@@ -37,6 +55,9 @@ struct HomeView: View {
         }
         .background(Theme.background)
         .navigationDestination(for: TaxiSummary.self) { TaxiDetailView(taxi: $0) }
+        .navigationDestination(isPresented: Binding(get: { app.showEmergency }, set: { app.showEmergency = $0 })) {
+            EmergencyView(onReport: { app.startReport() })
+        }
         .refreshable { await load() }
         .task(id: l.language) { await load() }
     }

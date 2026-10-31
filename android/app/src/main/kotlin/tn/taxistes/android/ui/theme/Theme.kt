@@ -22,6 +22,8 @@ object Tokens {
     val Success = Color(0xFF16A34A)
     val Warning = Color(0xFFD97706)
     val Danger = Color(0xFFDC2626)
+    /** Danger as text on the grey background: #DC2626 gives 4.47:1 there, this 6.4:1. */
+    val DangerText = Color(0xFFB91C1C)
     /** Praise for a good taxi; white text on it and it on white: 5.9:1. */
     val Good = Color(0xFF0369A1)
     val Severity = listOf(Color(0xFF22C55E), Color(0xFF84CC16), Color(0xFFF59E0B), Color(0xFFF97316), Color(0xFFDC2626))

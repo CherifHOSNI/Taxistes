@@ -56,6 +56,6 @@ class ProductionStartupCheckTest {
 	}
 
 	private static TaxistesProperties props(TaxistesProperties.Security security) {
-		return new TaxistesProperties(security, null, null, null, null, null, null, null);
+		return new TaxistesProperties(security, null, null, null, null, null, null, null, null);
 	}
 }

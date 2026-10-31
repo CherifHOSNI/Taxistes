@@ -30,6 +30,13 @@
           <a class="btn" routerLink="/account">{{ 'report.done.myReports' | transloco }}</a>
         }
       </div>
+      @if (kind() !== 'POSITIVE') {
+        <p class="small help-links">
+          {{ 'report.done.help' | transloco }}
+          <a routerLink="/emergency">{{ 'nav.emergency' | transloco }}</a> ·
+          <a routerLink="/rights">{{ 'nav.rights' | transloco }}</a>
+        </p>
+      }
     </section>
   } @else {
     <h1>{{ (kind() === 'POSITIVE' ? 'report.titlePositive' : 'report.title') | transloco }}</h1>

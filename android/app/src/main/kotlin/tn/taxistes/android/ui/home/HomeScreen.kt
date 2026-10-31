@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,7 +28,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +59,7 @@ import tn.taxistes.api.models.TaxiSummaryDto
 /** Landing tab: the 3 best and the 3 worst taxis, and the two ways to report. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onReportProblem: () -> Unit, onPraise: () -> Unit) {
+fun HomeScreen(onReportProblem: () -> Unit, onPraise: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
     val c = container()
     val lang = AppLanguage.current()
     var ranking by remember { mutableStateOf<Ranking?>(null) }
@@ -81,6 +85,14 @@ fun HomeScreen(onReportProblem: () -> Unit, onPraise: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = Tokens.Good, contentColor = Color.White)) {
             Icon(Icons.Default.ThumbUp, null)
             Text(stringResource(R.string.home_praise), Modifier.padding(start = 8.dp))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onEmergency, border = BorderStroke(1.dp, Tokens.Danger),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Tokens.DangerText)) {
+                Icon(Icons.Default.Call, null)
+                Text(stringResource(R.string.help_emergency), Modifier.padding(start = 8.dp))
+            }
+            TextButton(onClick = onRights) { Text(stringResource(R.string.help_rights)) }
         }
 
         error?.let { ErrorCard(it, onRetry = { attempt++ }) }

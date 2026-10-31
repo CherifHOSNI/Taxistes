@@ -221,4 +221,29 @@
     <string name="taxi_reports_more">Show more</string>
     <string name="taxi_see_all">See the reports and reviews</string>
     <string name="taxi_disclaimer">These figures summarise passenger reports. They don\'t prove wrongdoing and don\'t identify anyone.</string>
+
+    <!-- Phase 9: passenger help -->
+    <string name="help_emergency">Emergency</string>
+    <string name="help_rights">Your rights</string>
+    <string name="report_done_help">Need help?</string>
+    <string name="emergency_title">Emergency</string>
+    <string name="emergency_lead">Tap a number to open it in your phone app, ready to call.</string>
+    <string name="emergency_police">Police</string>
+    <string name="emergency_police_when">Assault, threats, theft, in towns</string>
+    <string name="emergency_national_guard">National Guard</string>
+    <string name="emergency_national_guard_when">The same emergencies, outside towns and on the roads</string>
+    <string name="emergency_samu">SAMU</string>
+    <string name="emergency_samu_when">Injury, feeling unwell: medical emergency</string>
+    <string name="emergency_civil_protection">Civil Protection</string>
+    <string name="emergency_civil_protection_when">Accident, fire, someone trapped</string>
+    <string name="emergency_offline">This screen also works offline.</string>
+    <string name="emergency_safety_title">If you are still in the taxi</string>
+    <string name="emergency_safety_get_out">Ask to get out in a busy, well-lit place.</string>
+    <string name="emergency_safety_note">Note the taxi number and plate if you can do so safely.</string>
+    <string name="emergency_safety_share">Send your location to someone close to you.</string>
+    <string name="emergency_to_report">Report it later</string>
+    <string name="rights_provisional">Provisional text, being reviewed by a lawyer. This is not legal advice.</string>
+    <string name="rights_updated">Updated on %1$s.</string>
+    <string name="rights_unavailable">This page is not available yet. In an emergency, call 197.</string>
+    <string name="rights_to_emergency">Emergency numbers</string>
 </resources>

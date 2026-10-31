@@ -8,6 +8,8 @@ export const routes: Routes = [
   { path: 'taxi', loadComponent: () => import('./taxi/taxi-page').then((m) => m.TaxiPage) },
   { path: 'taxi/:id/reports', loadComponent: () => import('./taxi/taxi-reports-page').then((m) => m.TaxiReportsPage) },
   { path: 'account', loadComponent: () => import('./account/account-page').then((m) => m.AccountPage) },
+  { path: 'emergency', loadComponent: () => import('./help/emergency-page').then((m) => m.EmergencyPage) },
+  { path: 'rights', loadComponent: () => import('./help/rights-page').then((m) => m.RightsPage) },
   { path: 'about', loadComponent: () => import('./about/about-page').then((m) => m.AboutPage) },
   { path: 'admin', loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes) },
   { path: '**', redirectTo: '' },

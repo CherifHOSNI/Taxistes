@@ -23,6 +23,11 @@
       "name": "reference-data",
       "urls": ["/api/v1/incident-types", "/api/v1/areas*"],
       "cacheConfig": { "strategy": "freshness", "maxSize": 10, "maxAge": "7d", "timeout": "4s" }
+    },
+    {
+      "name": "help",
+      "urls": ["/api/v1/rights"],
+      "cacheConfig": { "strategy": "freshness", "maxSize": 3, "maxAge": "30d", "timeout": "4s" }
     }
   ]
 }

@@ -46,6 +46,8 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import tn.taxistes.android.R
 import tn.taxistes.android.ui.about.AboutScreen
+import tn.taxistes.android.ui.help.EmergencyScreen
+import tn.taxistes.android.ui.help.RightsScreen
 import tn.taxistes.android.ui.account.AccountScreen
 import tn.taxistes.android.ui.account.languageName
 import tn.taxistes.android.ui.card.ReportCardSheet
@@ -110,7 +112,12 @@ private fun App() {
     ) { padding ->
         NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding)) {
             composable(Tab.HOME.route) {
-                HomeScreen(onReportProblem = { go(Tab.REPORT.route) }, onPraise = { go("${Tab.REPORT.route}?kind=positive") })
+                HomeScreen(
+                    onReportProblem = { go(Tab.REPORT.route) },
+                    onPraise = { go("${Tab.REPORT.route}?kind=positive") },
+                    onEmergency = { nav.navigate("emergency") },
+                    onRights = { nav.navigate("rights") },
+                )
             }
             composable(Tab.MAP.route) {
                 MapScreen(onSearch = { go(Tab.TAXI.route) }, onReport = { go(Tab.REPORT.route) }, onOpenReport = { openReport = it })
@@ -123,6 +130,8 @@ private fun App() {
                     startPositive = e.arguments?.getString("kind") == "positive",
                     onDoneToMap = { go(Tab.MAP.route) },
                     onDoneToHome = { go(Tab.HOME.route) },
+                    onEmergency = { nav.navigate("emergency") },
+                    onRights = { nav.navigate("rights") },
                 )
             }
             composable(Tab.TAXI.route) {
@@ -146,8 +155,14 @@ private fun App() {
                     onOpenReport = { openReport = it },
                 )
             }
-            composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }) }
+            composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }, onRights = { nav.navigate("rights") }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
+            composable("emergency") {
+                EmergencyScreen(onBack = { nav.popBackStack() }, onRights = { nav.navigate("rights") }, onReport = { go(Tab.REPORT.route) })
+            }
+            composable("rights") {
+                RightsScreen(onBack = { nav.popBackStack() }, onEmergency = { nav.navigate("emergency") { launchSingleTop = true } })
+            }
         }
     }
     openReport?.let { id -> ReportCardSheet(id) { openReport = null } }

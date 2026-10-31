@@ -138,3 +138,6 @@ taxistes:
     closed-reports: ${TAXISTES_RETENTION_CLOSED_REPORTS:30d}
     # After this, reports lose their install hash and free text; type, date, area and taxi stay.
     report-identifiers: ${TAXISTES_RETENTION_REPORT_IDENTIFIERS:365d}
+  rights:
+    # The passengers' rights page is a draft until a lawyer validates it; application-prod.yml hides it.
+    published: ${TAXISTES_RIGHTS_PUBLISHED:true}

@@ -108,3 +108,7 @@ legend + * {
   background: var(--good);
   color: #fff;
 }
+
+.help-links {
+  margin-block-start: 20px;
+}

@@ -76,7 +76,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 @Composable
-fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: () -> Unit) {
+fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
     val c = container()
     val vm: ReportViewModel = viewModel { ReportViewModel(c, startPositive) }
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -91,7 +91,7 @@ fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: 
     ui.created?.let { created ->
         Done(ui.positive, created.status?.value == "PUBLISHED", created.area?.name, !created.maskedData.isNullOrEmpty(),
             vm.signedIn, onAnother = vm::reset,
-            onLeave = { vm.reset(); leave() })
+            onLeave = { vm.reset(); leave() }, onEmergency = onEmergency, onRights = onRights)
         return
     }
 
@@ -298,7 +298,7 @@ private fun SendStep(ui: ReportUi, vm: ReportViewModel) {
 
 @Composable
 private fun Done(positive: Boolean, published: Boolean, area: String?, masked: Boolean, signedIn: Boolean,
-                 onAnother: () -> Unit, onLeave: () -> Unit) {
+                 onAnother: () -> Unit, onLeave: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         Icon(Icons.Default.CheckCircle, null, tint = if (positive) Tokens.Good else Tokens.Success, modifier = Modifier.size(56.dp))
@@ -325,6 +325,14 @@ private fun Done(positive: Boolean, published: Boolean, area: String?, masked: B
             Text(stringResource(if (positive) R.string.report_done_home else R.string.report_done_map))
         }
         OutlinedButton(onClick = onAnother) { Text(stringResource(R.string.report_done_another)) }
+        if (!positive) {
+            Text(stringResource(R.string.report_done_help), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onEmergency) { Text(stringResource(R.string.help_emergency)) }
+                TextButton(onClick = onRights) { Text(stringResource(R.string.help_rights)) }
+            }
+        }
     }
 }
 

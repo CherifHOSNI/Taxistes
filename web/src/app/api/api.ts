@@ -19,6 +19,7 @@ export type TaxiSummary = Schemas['TaxiSummaryDto'];
 export type LookupResponse = Schemas['LookupResponse'];
 export type Ranking = Schemas['Ranking'];
 export type TaxiReportPage = Schemas['TaxiReportPage'];
+export type Rights = Schemas['RightsDto'];
 export type Polarity = NonNullable<IncidentType['polarity']>;
 export type Reliability = NonNullable<ReportCard['reliability']>;
 export type IdentityDocumentType = NonNullable<Schemas['IdentityDocumentRequest']['type']>;

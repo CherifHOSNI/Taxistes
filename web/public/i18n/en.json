@@ -13,7 +13,9 @@
     "language": "Language",
     "about": "Privacy & about",
     "home": "Home",
-    "taxiShort": "Taxis"
+    "taxiShort": "Taxis",
+    "emergency": "Emergency",
+    "rights": "Your rights"
   },
   "footer": {
     "tagline": "Anonymous reports, no ads, no trackers.",
@@ -29,7 +31,8 @@
     "backToMap": "Back to the map",
     "captcha": "Please complete the check above, which shows you are not a robot.",
     "close": "Close",
-    "save": "Save"
+    "save": "Save",
+    "retry": "Try again"
   },
   "errors": {
     "offline": "No connection. Check your network and try again.",
@@ -157,7 +160,8 @@
       "titlePositive": "Thanks for the feedback",
       "publishedPositive": "It already counts in this taxi’s summary and in the ranking.",
       "toHome": "See the ranking",
-      "masked": "To protect privacy, we removed the contact details your description contained (number, e-mail, link or account)."
+      "masked": "To protect privacy, we removed the contact details your description contained (number, e-mail, link or account).",
+      "help": "Need help?"
     },
     "titlePositive": "Praise a good taxi",
     "leadPositive": "A decent driver deserves credit. No account needed.",
@@ -317,7 +321,8 @@
     },
     "rights": {
       "title": "Your rights",
-      "body": "You can withdraw your reports or delete your account at any time under “My account”. IP addresses are only used to limit abuse, as a fingerprint that changes every day."
+      "body": "You can withdraw your reports or delete your account at any time under “My account”. IP addresses are only used to limit abuse, as a fingerprint that changes every day.",
+      "passenger": "Your rights as a taxi passenger"
     },
     "credits": {
       "title": "Sources and licences",
@@ -488,5 +493,41 @@
     "count": "{{count}} published report(s), latest first",
     "empty": "No published reports in this category.",
     "more": "Show more"
+  },
+  "emergency": {
+    "title": "Emergency",
+    "lead": "Tap a number to call it. Your phone asks you to confirm the call.",
+    "police": {
+      "name": "Police",
+      "when": "Assault, threats, theft, in towns"
+    },
+    "nationalGuard": {
+      "name": "National Guard",
+      "when": "The same emergencies, outside towns and on the roads"
+    },
+    "samu": {
+      "name": "SAMU",
+      "when": "Injury, feeling unwell: medical emergency"
+    },
+    "civilProtection": {
+      "name": "Civil Protection",
+      "when": "Accident, fire, someone trapped"
+    },
+    "offline": "This page also works offline.",
+    "safety": {
+      "title": "If you are still in the taxi",
+      "getOut": "Ask to get out in a busy, well-lit place.",
+      "note": "Note the taxi number and plate if you can do so safely.",
+      "share": "Send your location to someone close to you."
+    },
+    "toRights": "Your rights",
+    "toReport": "Report it later"
+  },
+  "rights": {
+    "title": "Your rights",
+    "provisional": "Provisional text, being reviewed by a lawyer. This is not legal advice.",
+    "updated": "Updated on {{date}}.",
+    "unavailable": "This page is not available yet. In an emergency, call 197.",
+    "toEmergency": "Emergency numbers"
   }
 }

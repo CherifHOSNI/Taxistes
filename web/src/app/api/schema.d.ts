@@ -520,6 +520,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Passengers' rights
+         * @description General information, in `Accept-Language` (en, fr, ar-TN). 404 while the text awaits legal review in production.
+         */
+        get: operations["rights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}": {
         parameters: {
             query?: never;
@@ -1236,6 +1256,27 @@ export interface components {
             /** @enum {string} */
             level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
             areas?: components["schemas"]["AreaStat"][];
+        };
+        /** @description General information on a taxi passenger's rights, in the caller's language. Not legal advice. */
+        RightsDto: {
+            /** @example fr */
+            locale?: string;
+            title?: string;
+            intro?: string;
+            /** @description True while the text has not been validated by a lawyer: clients show a warning */
+            provisional?: boolean;
+            /**
+             * Format: date
+             * @description Last change of the text
+             */
+            updatedOn?: string;
+            sections?: components["schemas"]["Section"][];
+        };
+        Section: {
+            /** @example meter */
+            id?: string;
+            title?: string;
+            paragraphs?: string[];
         };
         Feature: {
             type?: string;
@@ -2476,6 +2517,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AreaStatsResponse"];
+                };
+            };
+        };
+    };
+    rights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RightsDto"];
                 };
             };
         };

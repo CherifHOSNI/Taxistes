@@ -1,6 +1,6 @@
 import XCTest
 
-/// Xcode's accessibility audit (Phase 8) on every tab and on the report flow, in French and in Tunisian (right
+/// Xcode's accessibility audit (Phase 8) on every tab, the report flow and the help screens (Phase 9), in French and in Tunisian (right
 /// to left): contrast, element descriptions, hit regions, clipped text and Dynamic Type. Against the backend given
 /// in `TAXISTES_IT_BASE_URL`, like `ReportFlowUITests`. Skipped without it.
 final class AccessibilityAuditUITests: XCTestCase {
@@ -26,8 +26,8 @@ final class AccessibilityAuditUITests: XCTestCase {
     ///   audit reports as text with no element;
     /// - the Cancel/Back button of the system navigation bar (`report.back`);
     /// - the plate number field, reported as clipped although "4567" fits with room to spare;
-    /// - text cut by the bottom edge of the report flow's scrolling area, above its floating footer: partly
-    ///   hidden until scrolled, so its contrast means nothing;
+    /// - text cut by the bottom edge of the report flow's scrolling area, above its floating footer, or sliding
+    ///   under the tab bar: partly hidden until scrolled, so its contrast means nothing;
     /// - the system date and time picker (dark text on light grey, readable on the screenshot);
     /// - `ignoring`: whole checks one screen gets wrong, given with the reason at the call site.
     @MainActor
@@ -38,6 +38,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         add(shot)
         let footer = app.buttons["report.continue"]
         let visibleBottom = footer.exists ? app.scrollViews.firstMatch.frame.maxY : nil
+        let tabBar = app.tabBars.firstMatch
+        let tabBarTop = tabBar.exists ? tabBar.frame.minY : nil
         let picker = app.datePickers.firstMatch
         let pickerFrame = picker.exists ? picker.frame : nil
         try app.performAccessibilityAudit(for: XCUIAccessibilityAuditType.all.subtracting(ignoring)) { issue in
@@ -47,9 +49,10 @@ final class AccessibilityAuditUITests: XCTestCase {
                     .contains { $0.localizedCaseInsensitiveContains("maplibre") || $0.localizedCaseInsensitiveContains("attribution")
                         || $0.localizedCaseInsensitiveContains("compass") || $0 == "Map" }
             let underFooter = visibleBottom.map { bottom in (element?.frame.maxY ?? 0) > bottom } ?? false
+            let underTabBar = issue.auditType == .contrast && tabBarTop.map { top in (element?.frame.maxY ?? 0) > top } ?? false
             let inPicker = pickerFrame.map { frame in element.map { frame.contains($0.frame) } ?? false } ?? false
             let plateClipped = issue.auditType == .textClipped && element?.identifier.hasPrefix("plate.") == true
-            let ignored = inMap || underFooter || inPicker || plateClipped || element?.identifier == "report.back"
+            let ignored = inMap || underFooter || underTabBar || inPicker || plateClipped || element?.identifier == "report.back"
             if !ignored {
                 print("a11y[\(screen)] \(issue.auditType): \(issue.compactDescription) — \(element?.debugDescription.prefix(160) ?? "no element")")
             }
@@ -76,6 +79,23 @@ final class AccessibilityAuditUITests: XCTestCase {
                 }
                 try audit(app, "\(language) tab \(index)", ignoring: ignoring)
             }
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testTheHelpScreensPassTheAudit() throws {
+        for language in ["fr", "ar"] {
+            let app = launch(language: language)
+            let emergency = app.buttons["home.emergency"]
+            XCTAssertTrue(emergency.waitForExistence(timeout: 10))
+            emergency.tap()
+            XCTAssertTrue(app.buttons["emergency.197"].waitForExistence(timeout: 5))
+            try audit(app, "\(language) emergency")
+
+            app.buttons["emergency.rights"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["rights.provisional"].firstMatch.waitForExistence(timeout: 10))
+            try audit(app, "\(language) rights")
             app.terminate()
         }
     }

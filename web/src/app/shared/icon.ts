@@ -19,6 +19,8 @@ const PATHS = {
   home: 'M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10',
   thumb: 'M7 10v11H3V10h4Zm0 0 4-7a2.5 2.5 0 0 1 2.5 3L13 10h5.5a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7',
   sliders: 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+  book: 'M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h14v2H6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

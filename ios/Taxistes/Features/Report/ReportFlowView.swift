@@ -347,6 +347,7 @@ struct ReportDoneView: View {
     @Environment(\.dismiss) private var dismiss
     let result: ReportFlowView.Result
     let draft: ReportDraft
+    @State private var help: HelpPage?
 
     var body: some View {
         ScrollView {
@@ -390,6 +391,13 @@ struct ReportDoneView: View {
                         }
                         .buttonStyle(.secondary)
                     }
+                    if case .sent = result, !draft.positive {
+                        Text(l.t("report.done.help")).font(.footnote).foregroundStyle(Theme.secondary).padding(.top, 8)
+                        HStack(spacing: 12) {
+                            Button(l.t("help.emergency")) { help = .emergency }.buttonStyle(.secondary)
+                            Button(l.t("help.rights")) { help = .rights }.buttonStyle(.secondary)
+                        }
+                    }
                 }
                 .padding(.top, 12)
             }
@@ -397,5 +405,20 @@ struct ReportDoneView: View {
             .padding(.top, 40)
         }
         .accessibilityIdentifier("report.result")
+        .sheet(item: $help) { page in
+            NavigationStack {
+                switch page {
+                case .emergency: EmergencyView()
+                case .rights: RightsView()
+                }
+            }
+            .environment(\.locale, l.locale)
+            .environment(\.layoutDirection, l.language.layoutDirection)
+        }
+    }
+
+    private enum HelpPage: String, Identifiable {
+        case emergency, rights
+        var id: String { rawValue }
     }
 }

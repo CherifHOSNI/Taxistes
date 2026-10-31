@@ -9,6 +9,7 @@ import retrofit2.converter.scalars.ScalarsConverterFactory
 import tn.taxistes.android.data.IncidentTypes
 import tn.taxistes.android.data.Outbox
 import tn.taxistes.android.data.RecentTaxis
+import tn.taxistes.android.data.RightsStore
 import tn.taxistes.android.data.Settings
 import tn.taxistes.android.geo.Gazetteer
 import tn.taxistes.android.identity.Session
@@ -22,6 +23,7 @@ import tn.taxistes.android.net.CommonHeaders
 import tn.taxistes.android.ui.AppLanguage
 import tn.taxistes.api.apis.AreasApi
 import tn.taxistes.api.apis.AuthApi
+import tn.taxistes.api.apis.HelpApi
 import tn.taxistes.api.apis.MeApi
 import tn.taxistes.api.apis.MyReportsApi
 import tn.taxistes.api.apis.ReportsApi
@@ -66,9 +68,11 @@ class AppContainer(context: Context) {
     val taxisApi: TaxisApi = apiRetrofit.create(TaxisApi::class.java)
     val taxonomyApi: TaxonomyApi = apiRetrofit.create(TaxonomyApi::class.java)
     val areasApi: AreasApi = apiRetrofit.create(AreasApi::class.java)
+    val helpApi: HelpApi = apiRetrofit.create(HelpApi::class.java)
 
     val gazetteer = Gazetteer(context, http, baseUrl)
     val recentTaxis = RecentTaxis(context)
     val outbox = Outbox(context)
     val incidentTypes = IncidentTypes(taxonomyApi) { AppLanguage.current() }
+    val rights = RightsStore(context, helpApi) { AppLanguage.current() }
 }

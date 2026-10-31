@@ -7,9 +7,9 @@ Phase 8.
 
 | Client | Tool | Where | Run |
 |---|---|---|---|
-| Web | axe-core (`@axe-core/playwright`), WCAG 2.0 → 2.2 A/AA rules | `web/e2e/a11y.spec.ts`: every public page in French and Tunisian (RTL), the report form with its errors, the confirmation | `npm run e2e` against a backend (see `web/README.md`) |
-| Android | Accessibility Test Framework through `enableAccessibilityChecks()`; contrast warnings count as failures | `android/app/src/androidTest/.../AccessibilityTest.kt`: every tab in French and Tunisian | `./gradlew :app:connectedDebugAndroidTest` on an emulator |
-| iOS | `XCUIApplication.performAccessibilityAudit()` | `ios/TaxistesUITests/AccessibilityAuditUITests.swift`: every tab and every step of the report flow, French and Tunisian | `TEST_RUNNER_TAXISTES_IT_BASE_URL=… xcodebuild … test` |
+| Web | axe-core (`@axe-core/playwright`), WCAG 2.0 → 2.2 A/AA rules | `web/e2e/a11y.spec.ts`: every public page in French and Tunisian (RTL), including `/emergency` and `/rights` (Phase 9), the report form with its errors, the confirmation | `npm run e2e` against a backend (see `web/README.md`) |
+| Android | Accessibility Test Framework through `enableAccessibilityChecks()`; contrast warnings count as failures | `android/app/src/androidTest/.../AccessibilityTest.kt`: every tab and the emergency and rights screens, in French and Tunisian | `./gradlew :app:connectedDebugAndroidTest` on an emulator |
+| iOS | `XCUIApplication.performAccessibilityAudit()` | `ios/TaxistesUITests/AccessibilityAuditUITests.swift`: every tab, every step of the report flow, and the emergency and rights screens, French and Tunisian | `TEST_RUNNER_TAXISTES_IT_BASE_URL=… xcodebuild … test` |
 
 What the checks deliberately ignore, and why:
 - the base map drawn by MapLibre (its tiles, logo, attribution and compass);
@@ -29,10 +29,11 @@ ratio (user decision, 2026-10-30):
 | muted / secondary text | `#6B7280` (4.47:1 on the page background) | `#4B5563` | 6.99:1 on `#F5F6F8`, 7.56:1 on white |
 | good (praise) | `#0284C7` (4.1:1) | `#0369A1` | 5.9:1 both ways with white |
 
-Green, orange and red stay as they are for icons, bars and large shapes (3:1 is enough there). Text on a
-light tint of them uses a darker variant (Android `Tokens.textOn`, web `.alert-*` colours), and severity
-badges put dark text on every level but the red one. On iOS, the "contact data removed" notice keeps the ink
-colour, with the orange in its icon only.
+Green, orange and red stay as they are for icons, bars and large shapes (3:1 is enough there). Red text on the
+grey page background uses `#B91C1C` (Android `Tokens.DangerText`, iOS `Theme.errorText`, Phase 9): `#DC2626` gives
+4.47:1 there. Text on a light tint of them uses a darker variant (Android `Tokens.textOn`, web `.alert-*`
+colours), and severity badges put dark text on every level but the red one. On iOS, the "contact data removed"
+notice keeps the ink colour, with the orange in its icon only.
 
 ## Manual checks (each release)
 
@@ -56,12 +57,15 @@ colour, with the orange in its icon only.
 | "Text clipped" and "Dynamic Type partially unsupported" on the profile `List` | At the largest size (AX5) every row wraps and nothing is cut. |
 | The Cancel/Back button | System navigation bar button (iOS 26 glass). |
 | Text cut by the bottom of the report flow's scrolling area | Hidden under the floating "Continue" bar until scrolled. |
+| Contrast of text sliding under the tab bar | Partly hidden until scrolled (emergency and rights screens, Phase 9). |
 | The system date and time picker | Dark text on light grey, readable; reported in Arabic only. |
 | "Text clipped" on the plate fields | "4567" fits with room to spare. |
 
 Found and fixed thanks to the audit: severity badges, hit areas of the segmented choices and of "use my
 position", fixed heights and font sizes, the segmented choice overflowing at large sizes (it now stacks), plate
-placeholders in the system's 2:1 grey, rank numbers and the profile section header.
+placeholders in the system's 2:1 grey, rank numbers and the profile section header; in Phase 9, the emergency
+numbers in a fixed font size (now `.largeTitle`), their hint cut beside the digits, and the help links of the
+report confirmation under 44 pt.
 
 ## Known gaps
 

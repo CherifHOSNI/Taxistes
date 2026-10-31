@@ -32,6 +32,9 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - déclaration INPDP ;
   - formulaire de droit de réponse et de contestation (§9.13) ;
   - note publique sur ce que l'attestation Play Integrity révèle à Google.
+  - texte « Vos droits » (Phase 9, brouillon du 2026-10-31) : le faire relire, corriger
+    `backend/src/main/resources/content/rights.{fr,en,ar-TN}.json`, y passer `provisional` à `false`, puis
+    publier la page en production avec `TAXISTES_RIGHTS_PUBLISHED=true` (elle y répond 404 d'ici là).
 - [ ] **Relire la liste d'insultes des pseudonymes, surtout le derja** (`backend/src/main/resources/moderation/insults.txt`) :
       les pseudonymes sont publics (affichés sur les signalements depuis le 2026-10-30). Compléter les insultes en
       derja (arabizi et écriture arabe), retirer les mots trop larges qui bloqueraient des noms innocents, et ajouter

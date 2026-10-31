@@ -225,4 +225,29 @@
     <string name="taxi_reports_more">زيد ورّي</string>
     <string name="taxi_see_all">شوف البلاغات والآراء</string>
     <string name="taxi_disclaimer">هالأرقام تلخّص بلاغات الركّاب. ما تثبتش غلطة وما تسمّي حتى حد.</string>
+
+    <!-- Phase 9: passenger help -->
+    <string name="help_emergency">طوارئ</string>
+    <string name="help_rights">حقوقك</string>
+    <string name="report_done_help">تحتاج معاونة؟</string>
+    <string name="emergency_title">طوارئ</string>
+    <string name="emergency_lead">إنقر على نومرو باش يتحلّ في التليفون، حاضر باش تعيّط.</string>
+    <string name="emergency_police">البوليس</string>
+    <string name="emergency_police_when">إعتداء، تهديد، سرقة، في المدينة</string>
+    <string name="emergency_national_guard">الحرس الوطني</string>
+    <string name="emergency_national_guard_when">نفس الحالات، برّا المدن وفي الطرقات</string>
+    <string name="emergency_samu">السامو</string>
+    <string name="emergency_samu_when">جرح، تعب: حالة صحية مستعجلة</string>
+    <string name="emergency_civil_protection">الحماية المدنية</string>
+    <string name="emergency_civil_protection_when">حادث، حريق، واحد محصور</string>
+    <string name="emergency_offline">الشاشة هاذي تخدم حتى بلا كونكسيون.</string>
+    <string name="emergency_safety_title">كان مازلت في التاكسي</string>
+    <string name="emergency_safety_get_out">أطلب تهبط في بلاصة فيها الناس وضوء.</string>
+    <string name="emergency_safety_note">أكتب نومرو التاكسي والماتريكيلة كان تنجم من غير خطر.</string>
+    <string name="emergency_safety_share">إبعث البلاصة متاعك لواحد قريب ليك.</string>
+    <string name="emergency_to_report">بلّغ من بعد</string>
+    <string name="rights_provisional">نصّ مؤقت، قاعد يراجع فيه محامي. هذا موش رأي قانوني.</string>
+    <string name="rights_updated">آخر تبديل: %1$s.</string>
+    <string name="rights_unavailable">الصفحة هاذي مازالت موش متوفّرة. كان فما حالة مستعجلة، عيّط لـ197.</string>
+    <string name="rights_to_emergency">نومروات الطوارئ</string>
 </resources>

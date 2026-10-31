@@ -1,0 +1,48 @@
+{
+  "title": "Vos droits de passager",
+  "intro": "Repères généraux pour vous aider pendant et après une course. Ce n'est pas un avis juridique : pour votre situation précise, adressez-vous à un avocat ou aux autorités.",
+  "provisional": true,
+  "updatedOn": "2026-10-31",
+  "sections": [
+    {
+      "id": "safety",
+      "title": "Votre sécurité d'abord",
+      "paragraphs": [
+        "Si vous vous sentez en danger, demandez à descendre dans un endroit fréquenté et éclairé, puis appelez la police (197) ou, hors des villes, la Garde nationale (193).",
+        "En cas de blessure, appelez le SAMU (190). L'écran « Urgence » de l'application garde ces numéros même sans connexion."
+      ]
+    },
+    {
+      "id": "meter",
+      "title": "Le compteur et le prix",
+      "paragraphs": [
+        "Le taxi individuel fonctionne en principe au compteur, selon un tarif fixé par les autorités. Vous pouvez demander que le compteur soit mis en marche au départ.",
+        "Si le chauffeur refuse le compteur ou annonce un prix forfaitaire, vous pouvez refuser la course avant de partir. Notez le prix demandé s'il vous paraît anormal."
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "Garder des traces",
+      "paragraphs": [
+        "Relevez le numéro du taxi, la plaque d'immatriculation, l'heure et le lieu. Ils figurent souvent sur la portière ou le toit.",
+        "Gardez ce qui peut servir : reçu, photo du compteur, captures de messages, nom et contact de témoins. Ne vous mettez pas en danger pour obtenir une preuve."
+      ]
+    },
+    {
+      "id": "complaint",
+      "title": "Porter plainte",
+      "paragraphs": [
+        "Vous pouvez déposer plainte dans un poste de police ou de la Garde nationale. Apportez votre pièce d'identité et les traces que vous avez gardées.",
+        "Pour un problème de service (refus de course, compteur, tarif), vous pouvez aussi écrire à la direction régionale du transport de votre gouvernorat."
+      ]
+    },
+    {
+      "id": "taxistes",
+      "title": "Ce que fait Taxistes, et ce qu'il ne fait pas",
+      "paragraphs": [
+        "Un signalement dans Taxistes aide les autres passagers et rend visibles les problèmes récurrents. Il ne remplace pas une plainte : il n'est transmis à aucune autorité.",
+        "Vous pouvez joindre à votre plainte le récapitulatif de votre signalement, mais seule la plainte officielle déclenche une procédure."
+      ]
+    }
+  ]
+}

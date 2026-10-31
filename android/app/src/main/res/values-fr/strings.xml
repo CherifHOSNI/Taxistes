@@ -219,4 +219,29 @@
     <string name="taxi_reports_more">Voir plus</string>
     <string name="taxi_see_all">Voir les signalements et retours</string>
     <string name="taxi_disclaimer">Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne.</string>
+
+    <!-- Phase 9: passenger help -->
+    <string name="help_emergency">Urgence</string>
+    <string name="help_rights">Vos droits</string>
+    <string name="report_done_help">Besoin d\'aide ?</string>
+    <string name="emergency_title">Urgence</string>
+    <string name="emergency_lead">Touchez un numéro pour l\'ouvrir dans le téléphone, prêt à appeler.</string>
+    <string name="emergency_police">Police</string>
+    <string name="emergency_police_when">Agression, menace, vol, en ville</string>
+    <string name="emergency_national_guard">Garde nationale</string>
+    <string name="emergency_national_guard_when">Les mêmes urgences, hors des villes et sur les routes</string>
+    <string name="emergency_samu">SAMU</string>
+    <string name="emergency_samu_when">Blessure, malaise : urgence médicale</string>
+    <string name="emergency_civil_protection">Protection civile</string>
+    <string name="emergency_civil_protection_when">Accident, incendie, personne coincée</string>
+    <string name="emergency_offline">Cet écran fonctionne aussi sans connexion.</string>
+    <string name="emergency_safety_title">Si vous êtes encore dans le taxi</string>
+    <string name="emergency_safety_get_out">Demandez à descendre dans un endroit fréquenté et éclairé.</string>
+    <string name="emergency_safety_note">Notez le numéro du taxi et la plaque si vous le pouvez sans risque.</string>
+    <string name="emergency_safety_share">Envoyez votre position à un proche.</string>
+    <string name="emergency_to_report">Signaler plus tard</string>
+    <string name="rights_provisional">Texte provisoire, en cours de relecture par un juriste. Ce n\'est pas un avis juridique.</string>
+    <string name="rights_updated">Mis à jour le %1$s.</string>
+    <string name="rights_unavailable">Cette page n\'est pas encore disponible. En cas d\'urgence, appelez le 197.</string>
+    <string name="rights_to_emergency">Numéros d\'urgence</string>
 </resources>
