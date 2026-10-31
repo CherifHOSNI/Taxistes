@@ -246,4 +246,22 @@
     <string name="rights_updated">Updated on %1$s.</string>
     <string name="rights_unavailable">This page is not available yet. In an emergency, call 197.</string>
     <string name="rights_to_emergency">Emergency numbers</string>
+
+    <!-- Phase 9: PDF summary of a sent report -->
+    <string name="summary_save">Save the summary (PDF)</string>
+    <string name="summary_hint">The PDF is made on this phone and saved where you choose. Nothing is sent.</string>
+    <string name="summary_saved">Summary saved.</string>
+    <string name="summary_failed">The summary could not be saved.</string>
+    <string name="summary_title">Report summary</string>
+    <string name="summary_reference">Reference</string>
+    <string name="summary_sent_at">Sent on</string>
+    <string name="summary_type">Problem</string>
+    <string name="summary_occurred_at">Date and time of the events</string>
+    <string name="summary_plate">Licence plate</string>
+    <string name="summary_taxi_number">Taxi number</string>
+    <string name="summary_place">Place</string>
+    <string name="summary_description">Description (as typed)</string>
+    <string name="summary_not_given">Not given</string>
+    <string name="summary_not_complaint">This document sums up a report made on Taxistes. It is not a complaint: Taxistes sends nothing to the authorities. To file a complaint, go to the police (197) or the National Guard (193); you can attach this document. The published description may differ: contact details are removed from it.</string>
+    <string name="summary_generated">Document made on %1$s on the reporter\'s phone.</string>
 </resources>

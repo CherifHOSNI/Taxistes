@@ -60,6 +60,12 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
     (`privacy/PersonalData`); the app tells its user. Texts saved earlier are masked at startup
     (`PersonalDataBackfill`). First names cannot be told from ordinary words, so they are only
     highlighted for moderators (`moderation/first-names.txt`): a report must not name the driver.
+14. **Help that stays on the phone.** ✅ (Phase 9) The emergency numbers are built into the apps and the
+    web bundle; a tap only opens the dialer. The report summary PDF is drawn on the device (web: the
+    browser's print to PDF; Android `ReportSummaryPdf`; iOS `ReportSummaryPDF`) and written only where
+    the user chooses: it is never uploaded and the app keeps no copy. It holds the description as the
+    user typed it, contact data included, since it is the user's own document; it never holds the
+    account or pseudonym. No QR code or signature (user decision, 2026-10-31).
 
 ## Legal notes to validate before public launch
 

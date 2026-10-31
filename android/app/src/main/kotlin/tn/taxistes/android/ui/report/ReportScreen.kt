@@ -4,6 +4,8 @@ import tn.taxistes.android.ui.theme.taxiButton
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
@@ -41,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +65,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.maplibre.android.geometry.LatLng
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tn.taxistes.android.R
 import tn.taxistes.android.ui.AppLanguage
 import tn.taxistes.android.ui.common.Dot
@@ -89,8 +96,13 @@ fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: 
         return
     }
     ui.created?.let { created ->
+        val lang = AppLanguage.current()
+        val summary = if (ui.positive) null else remember(created, lang) {
+            val label = ui.types.firstOrNull { it.code == ui.draft.incidentType }?.label ?: ui.draft.incidentType.orEmpty()
+            ReportSummary.of(created, ui.draft, label, lang)
+        }
         Done(ui.positive, created.status?.value == "PUBLISHED", created.area?.name, !created.maskedData.isNullOrEmpty(),
-            vm.signedIn, onAnother = vm::reset,
+            vm.signedIn, summary, onAnother = vm::reset,
             onLeave = { vm.reset(); leave() }, onEmergency = onEmergency, onRights = onRights)
         return
     }
@@ -298,8 +310,8 @@ private fun SendStep(ui: ReportUi, vm: ReportViewModel) {
 
 @Composable
 private fun Done(positive: Boolean, published: Boolean, area: String?, masked: Boolean, signedIn: Boolean,
-                 onAnother: () -> Unit, onLeave: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                 summary: ReportSummary?, onAnother: () -> Unit, onLeave: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         Icon(Icons.Default.CheckCircle, null, tint = if (positive) Tokens.Good else Tokens.Success, modifier = Modifier.size(56.dp))
         Text(stringResource(if (positive) R.string.report_done_title_positive else R.string.report_done_title),
@@ -325,6 +337,7 @@ private fun Done(positive: Boolean, published: Boolean, area: String?, masked: B
             Text(stringResource(if (positive) R.string.report_done_home else R.string.report_done_map))
         }
         OutlinedButton(onClick = onAnother) { Text(stringResource(R.string.report_done_another)) }
+        summary?.let { SaveSummary(it) }
         if (!positive) {
             Text(stringResource(R.string.report_done_help), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -358,4 +371,33 @@ private fun modeHint(mode: Mode) = when (mode) {
     Mode.APPROXIMATE -> R.string.mode_hint_APPROXIMATE
     Mode.EXACT -> R.string.mode_hint_EXACT
     Mode.AREA -> R.string.mode_hint_AREA
+}
+
+/** Writes the PDF summary where the user picks (the system file picker): the app keeps no copy. */
+@Composable
+private fun SaveSummary(summary: ReportSummary) {
+    val context = LocalContext.current
+    val lang = AppLanguage.current()
+    val scope = rememberCoroutineScope()
+    var saved by remember { mutableStateOf<Boolean?>(null) }
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { ReportSummaryPdf.write(context, summary, lang, it) }
+                }.isSuccess
+            }
+        }
+    }
+    OutlinedButton(onClick = { create.launch(ReportSummaryPdf.fileName(summary)) }) {
+        Icon(Icons.Default.Download, null)
+        Text(stringResource(R.string.summary_save), Modifier.padding(start = 8.dp))
+    }
+    Text(stringResource(R.string.summary_hint), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    saved?.let {
+        Text(stringResource(if (it) R.string.summary_saved else R.string.summary_failed),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+    }
 }

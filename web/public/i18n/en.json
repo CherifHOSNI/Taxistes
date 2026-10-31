@@ -529,5 +529,21 @@
     "updated": "Updated on {{date}}.",
     "unavailable": "This page is not available yet. In an emergency, call 197.",
     "toEmergency": "Emergency numbers"
+  },
+  "summary": {
+    "save": "Save the summary (PDF)",
+    "hint": "The PDF is made on your device: choose \"Save as PDF\" in the print window. Nothing is sent.",
+    "title": "Report summary",
+    "reference": "Reference",
+    "sentAt": "Sent on",
+    "type": "Problem",
+    "occurredAt": "Date and time of the events",
+    "plate": "Licence plate",
+    "taxiNumber": "Taxi number",
+    "place": "Place",
+    "description": "Description (as typed)",
+    "notGiven": "Not given",
+    "notComplaint": "This document sums up a report made on Taxistes. It is not a complaint: Taxistes sends nothing to the authorities. To file a complaint, go to the police (197) or the National Guard (193); you can attach this document. The published description may differ: contact details are removed from it.",
+    "generated": "Document made on {{date}} on the reporter's device."
   }
 }

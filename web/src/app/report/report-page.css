@@ -109,6 +109,18 @@ legend + * {
   color: #fff;
 }
 
+.summary-action {
+  margin-block-start: 20px;
+}
+
+.summary-action .btn {
+  gap: 8px;
+}
+
+.summary-action p {
+  margin: 6px 0 0;
+}
+
 .help-links {
   margin-block-start: 20px;
 }

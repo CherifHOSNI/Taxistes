@@ -348,6 +348,9 @@ struct ReportDoneView: View {
     let result: ReportFlowView.Result
     let draft: ReportDraft
     @State private var help: HelpPage?
+    @State private var summaryFile: PDFFile?
+    @State private var summaryName = ""
+    @State private var summarySaved: Bool?
 
     var body: some View {
         ScrollView {
@@ -391,7 +394,22 @@ struct ReportDoneView: View {
                         }
                         .buttonStyle(.secondary)
                     }
-                    if case .sent = result, !draft.positive {
+                    if case .sent(let created) = result, !draft.positive {
+                        Button {
+                            let summary = ReportSummary(created: created, draft: draft,
+                                typeLabel: app.reference.label(draft.incidentType ?? ""), language: l.language)
+                            summaryFile = PDFFile(data: ReportSummaryPDF.data(summary, l))
+                            summaryName = summary.fileName
+                            summarySaved = nil
+                        } label: {
+                            Label(l.t("summary.save"), systemImage: "arrow.down.doc")
+                        }
+                        .buttonStyle(.secondary)
+                        .accessibilityIdentifier("report.summary")
+                        Text(l.t("summary.hint")).font(.footnote).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
+                        if let summarySaved {
+                            Text(l.t(summarySaved ? "summary.saved" : "summary.failed")).font(.footnote).foregroundStyle(Theme.ink)
+                        }
                         Text(l.t("report.done.help")).font(.footnote).foregroundStyle(Theme.secondary).padding(.top, 8)
                         HStack(spacing: 12) {
                             Button(l.t("help.emergency")) { help = .emergency }.buttonStyle(.secondary)
@@ -405,6 +423,12 @@ struct ReportDoneView: View {
             .padding(.top, 40)
         }
         .accessibilityIdentifier("report.result")
+        // the PDF exists only in memory until the user picks where to save it
+        .fileExporter(isPresented: Binding(get: { summaryFile != nil }, set: { if !$0 { summaryFile = nil } }),
+                      document: summaryFile, contentType: .pdf, defaultFilename: summaryName) { outcome in
+            if case .failure(let error as CocoaError) = outcome, error.code == .userCancelled { return }
+            summarySaved = (try? outcome.get()) != nil
+        }
         .sheet(item: $help) { page in
             NavigationStack {
                 switch page {

@@ -250,4 +250,22 @@
     <string name="rights_updated">آخر تبديل: %1$s.</string>
     <string name="rights_unavailable">الصفحة هاذي مازالت موش متوفّرة. كان فما حالة مستعجلة، عيّط لـ197.</string>
     <string name="rights_to_emergency">نومروات الطوارئ</string>
+
+    <!-- Phase 9: PDF summary of a sent report -->
+    <string name="summary_save">سجّل الملخّص (PDF)</string>
+    <string name="summary_hint">الـPDF يتعمل في التليفون هذا ويتسجّل وين تحبّ. حتى شي ما يتبعث.</string>
+    <string name="summary_saved">الملخّص تسجّل.</string>
+    <string name="summary_failed">ما نجمناش نسجّلو الملخّص.</string>
+    <string name="summary_title">ملخّص البلاغ</string>
+    <string name="summary_reference">المرجع</string>
+    <string name="summary_sent_at">تبعث نهار</string>
+    <string name="summary_type">المشكلة</string>
+    <string name="summary_occurred_at">نهار ووقت الحادثة</string>
+    <string name="summary_plate">الماتريكيلة</string>
+    <string name="summary_taxi_number">نومرو التاكسي</string>
+    <string name="summary_place">البلاصة</string>
+    <string name="summary_description">الوصف (كيف ما كتبتو)</string>
+    <string name="summary_not_given">موش محدّد</string>
+    <string name="summary_not_complaint">الوثيقة هاذي تلخّص بلاغ عملتو على Taxistes. هاذي موش شكاية: Taxistes ما يبعث حتى شي للسلط. باش تقدّم شكاية، إمشي للبوليس (197) ولا للحرس الوطني (193)؛ تنجم تزيد معاها الوثيقة هاذي. الوصف المنشور ينجم يكون مختلف: تتنحّى منو وسائل الإتصال.</string>
+    <string name="summary_generated">وثيقة تعملت نهار %1$s في تليفون صاحب البلاغ.</string>
 </resources>

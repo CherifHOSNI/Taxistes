@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,11 +7,14 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AreaItem, CreateReportRequest, LocationMode, Polarity, PublicApi, ReportCreated } from '../api/api';
 import { Session } from '../account/session';
 import { ErrorMessage } from '../core/error-message';
+import { LanguageService } from '../core/language';
 import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
+import { formatPlate } from '../shared/plate';
 import { Turnstile } from '../shared/turnstile';
 import { AreaPicker } from './area-picker';
 import { LatLon, LocationPicker } from './location-picker';
+import { ReportSummary, ReportSummaryDocument } from './report-summary';
 
 /** Value for `<input type="datetime-local">` in the browser's time zone. */
 export function toLocalInput(date: Date): string {
@@ -61,7 +65,7 @@ const DESCRIPTION_MAX = 1000;
 
 @Component({
   selector: 'app-report-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, AreaPicker, ErrorMessage, Icon, LocationPicker, Turnstile],
+  imports: [FormsModule, RouterLink, TranslocoPipe, AreaPicker, ErrorMessage, Icon, LocationPicker, ReportSummaryDocument, Turnstile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './report-page.html',
   styleUrl: './report-page.css',
@@ -70,6 +74,8 @@ export class ReportPage {
   private readonly api = inject(PublicApi);
   protected readonly ref = inject(ReferenceData);
   protected readonly session = inject(Session);
+  protected readonly lang = inject(LanguageService).current;
+  private readonly document = inject(DOCUMENT);
 
   /** NEGATIVE: report a problem. POSITIVE: praise a good taxi (`/report?kind=positive`). */
   protected readonly kind = signal<Polarity>(
@@ -92,6 +98,8 @@ export class ReportPage {
   protected readonly sending = signal(false);
   protected readonly error = signal<unknown>(null);
   protected readonly created = signal<ReportCreated | null>(null);
+  /** What was sent, for the PDF summary; taken when the server accepts the report. */
+  protected readonly summary = signal<ReportSummary | null>(null);
   protected readonly captcha = signal<string | null>(null);
   private readonly turnstile = viewChild(Turnstile);
 
@@ -130,6 +138,7 @@ export class ReportPage {
       next: (created) => {
         this.sending.set(false);
         this.created.set(created);
+        this.summary.set(this.summaryOf(created));
         window.scrollTo({ top: 0 });
       },
       error: (e: unknown) => {
@@ -158,6 +167,34 @@ export class ReportPage {
     this.submitted.set(false);
     this.error.set(null);
     this.created.set(null);
+    this.summary.set(null);
     this.captcha.set(null);
+  }
+
+  /** Opens the print dialog on the summary; "Save as PDF" makes the file on the device. */
+  protected saveSummary(): void {
+    const summary = this.summary();
+    if (!summary) return;
+    // the browser names the PDF after the page title
+    const title = this.document.title;
+    this.document.title = `taxistes-${summary.id.slice(0, 8)}`;
+    this.document.defaultView?.addEventListener('afterprint', () => (this.document.title = title), { once: true });
+    this.document.defaultView?.print();
+  }
+
+  private summaryOf(created: ReportCreated): ReportSummary {
+    const names = [created.area?.name, created.governorate?.name].filter((n): n is string => !!n);
+    return {
+      id: created.id!,
+      sentAt: created.createdAt ?? new Date().toISOString(),
+      typeLabel: this.ref.typeLabel(this.incidentType()),
+      occurredAt: new Date(this.occurredAt()).toISOString(),
+      // "123 tu 4567" → 123TU4567, shown as on the plate ("123 تونس 4567" in Arabic)
+      plate: formatPlate(this.plate().replace(/\s+/g, '').toUpperCase(), this.lang()),
+      taxiNumber: this.taxiNumber().trim(),
+      place: names.length ? [...new Set(names)].join(', ') : null,
+      locationMode: created.locationMode ?? null,
+      description: this.description().trim(),
+    };
   }
 }

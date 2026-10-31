@@ -529,5 +529,21 @@
     "updated": "Mis à jour le {{date}}.",
     "unavailable": "Cette page n'est pas encore disponible. En cas d'urgence, appelez le 197.",
     "toEmergency": "Numéros d'urgence"
+  },
+  "summary": {
+    "save": "Enregistrer le récapitulatif (PDF)",
+    "hint": "Le PDF est créé sur votre appareil : choisissez « Enregistrer au format PDF » dans la fenêtre d'impression. Rien n'est envoyé.",
+    "title": "Récapitulatif de signalement",
+    "reference": "Référence",
+    "sentAt": "Envoyé le",
+    "type": "Problème",
+    "occurredAt": "Date et heure des faits",
+    "plate": "Plaque",
+    "taxiNumber": "Numéro du taxi",
+    "place": "Lieu",
+    "description": "Description (telle que saisie)",
+    "notGiven": "Non précisé",
+    "notComplaint": "Ce document récapitule un signalement fait sur Taxistes. Ce n'est pas une plainte : Taxistes ne transmet rien aux autorités. Pour porter plainte, adressez-vous à la police (197) ou à la Garde nationale (193) ; vous pouvez y joindre ce document. La description publiée peut différer : les coordonnées en sont retirées.",
+    "generated": "Document créé le {{date}} sur l'appareil de l'auteur du signalement."
   }
 }

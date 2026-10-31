@@ -30,6 +30,15 @@
           <a class="btn" routerLink="/account">{{ 'report.done.myReports' | transloco }}</a>
         }
       </div>
+      @if (kind() !== 'POSITIVE' && summary(); as s) {
+        <div class="summary-action">
+          <button type="button" class="btn" (click)="saveSummary()">
+            <app-icon name="download" />{{ 'summary.save' | transloco }}
+          </button>
+          <p class="small muted">{{ 'summary.hint' | transloco }}</p>
+        </div>
+        <app-report-summary [summary]="s" [lang]="lang()" />
+      }
       @if (kind() !== 'POSITIVE') {
         <p class="small help-links">
           {{ 'report.done.help' | transloco }}

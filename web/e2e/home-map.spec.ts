@@ -13,7 +13,8 @@ test('the home page lands on the best and worst taxis', async ({ page }) => {
     await expect(page).toHaveURL(/\/taxi\?/);
     await expect(page.locator('.card.taxi')).toBeVisible();
   } else {
-    await expect(empty).toHaveCount(2);
+    // nobody praised yet; the worst list may already hold taxis reported by other tests
+    await expect(page.locator('.ranking.best').getByText('Pas encore assez de signalements')).toBeVisible();
   }
 });
 
