@@ -5,6 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { OwnReport } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
+import { PlateView } from '../shared/plate-view';
 import { ReferenceData } from '../core/reference-data';
 import { ReliabilityBadge } from '../shared/reliability-badge';
 import { AccountApi } from './account-api';
@@ -14,7 +15,7 @@ const PAGE_SIZE = 20;
 /** The signed-in user's own reports, exactly as submitted. Only ever shown to their author. */
 @Component({
   selector: 'app-my-reports',
-  imports: [DatePipe, TranslocoPipe, ErrorMessage, ReliabilityBadge],
+  imports: [DatePipe, TranslocoPipe, ErrorMessage, ReliabilityBadge, PlateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
@@ -34,7 +35,7 @@ const PAGE_SIZE = 20;
             <div class="muted small">
               {{ r.occurredAt | date: 'medium' : undefined : lang() }}
               @if (r.area?.name) { · {{ r.area!.name }} }
-              @if (r.plate) { · <span class="ltr-input">{{ r.plate }}</span> }
+              @if (r.plate) { · <app-plate [plate]="r.plate" [lang]="lang()" /> }
               @if (r.taxiNumber) { · {{ 'taxi.numberShort' | transloco: { number: r.taxiNumber } }} }
               · {{ 'locationMode.' + r.locationMode | transloco }}
             </div>

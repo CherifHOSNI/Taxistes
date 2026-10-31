@@ -9,7 +9,7 @@ import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
-import { formatPlate } from '../shared/plate';
+import { PlateView } from '../shared/plate-view';
 
 type Criteria = 'plate' | 'number';
 
@@ -19,7 +19,7 @@ type Criteria = 'plate' | 'number';
  */
 @Component({
   selector: 'app-taxi-page',
-  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, PlateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './taxi-page.html',
   styleUrl: './taxi-page.css',
@@ -85,10 +85,6 @@ export class TaxiPage {
   /** The list page gets the plate and number too, only to title itself. */
   protected listParams(taxi: TaxiSummary, polarity: Polarity | 'ALL'): Record<string, string | undefined> {
     return { polarity, plate: taxi.plate, number: taxi.taxiNumber };
-  }
-
-  protected plateOf(plate: string | undefined): string {
-    return formatPlate(plate, this.lang());
   }
 
   protected typeRows(taxi: TaxiSummary): { code: string; label: string; count: number; color: string; share: number }[] {

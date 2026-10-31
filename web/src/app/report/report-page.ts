@@ -10,7 +10,6 @@ import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
-import { formatPlate } from '../shared/plate';
 import { Turnstile } from '../shared/turnstile';
 import { AreaPicker } from './area-picker';
 import { LatLon, LocationPicker } from './location-picker';
@@ -189,8 +188,8 @@ export class ReportPage {
       sentAt: created.createdAt ?? new Date().toISOString(),
       typeLabel: this.ref.typeLabel(this.incidentType()),
       occurredAt: new Date(this.occurredAt()).toISOString(),
-      // "123 tu 4567" → 123TU4567, shown as on the plate ("123 تونس 4567" in Arabic)
-      plate: formatPlate(this.plate().replace(/\s+/g, '').toUpperCase(), this.lang()),
+      // "123 tu 4567" → 123TU4567, which app-plate shows as on the car
+      plate: this.plate().replace(/\s+/g, '').toUpperCase(),
       taxiNumber: this.taxiNumber().trim(),
       place: names.length ? [...new Set(names)].join(', ') : null,
       locationMode: created.locationMode ?? null,

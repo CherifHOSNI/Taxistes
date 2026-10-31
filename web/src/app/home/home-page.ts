@@ -8,12 +8,12 @@ import { API, Ranking, TaxiSummary } from '../api/api';
 import { LanguageService } from '../core/language';
 import { ErrorMessage } from '../core/error-message';
 import { Icon } from '../shared/icon';
-import { formatPlate } from '../shared/plate';
+import { PlateView } from '../shared/plate-view';
 
 /** Landing page: the 3 best and the 3 worst taxis, a plate search and the two ways to report. */
 @Component({
   selector: 'app-home-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon],
+  imports: [FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, PlateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
@@ -31,10 +31,6 @@ export class HomePage {
   protected searchPlate(): void {
     const plate = this.plate().trim();
     if (plate) void this.router.navigate(['/taxi'], { queryParams: { plate } });
-  }
-
-  protected plateOf(taxi: TaxiSummary): string {
-    return formatPlate(taxi.plate, this.lang());
   }
 
   /** Share of positive reports, in percent. */

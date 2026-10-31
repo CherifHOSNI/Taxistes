@@ -44,7 +44,7 @@
                   <span class="rank">{{ i + 1 }}</span>
                   <span class="who">
                     @if (taxi.plate) {
-                      <span class="plate ltr-input">{{ plateOf(taxi) }}</span>
+                      <app-plate class="plate" [plate]="taxi.plate" [lang]="lang()" />
                     } @else {
                       <span class="plate">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>
                     }

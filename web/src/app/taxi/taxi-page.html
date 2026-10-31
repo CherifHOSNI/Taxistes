@@ -58,7 +58,7 @@
           <header class="taxi-head">
             <div>
               @if (taxi.plate) {
-                <span class="plate ltr-input">{{ plateOf(taxi.plate) }}</span>
+                <app-plate class="plate" [plate]="taxi.plate" [lang]="lang()" />
               }
               @if (taxi.taxiNumber) {
                 <span class="chip">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>

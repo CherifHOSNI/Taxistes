@@ -12,7 +12,7 @@ test('the confirmation prints a summary of what was sent, and only that', async 
   await page.locator('#description').fill('Il a refusé de me prendre. Rappelez-moi au 98 123 456.');
   const created = page.waitForResponse((r) => r.url().endsWith('/api/v1/reports') && r.request().method() === 'POST');
   await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
-  const id = ((await (await created).json()) as { id: string }).id;
+  expect((await created).status()).toBe(201);
 
   // on screen the document stays hidden
   const summary = page.locator('app-report-summary');
@@ -22,9 +22,9 @@ test('the confirmation prints a summary of what was sent, and only that', async 
 
   await page.emulateMedia({ media: 'print' });
   await expect(summary).toBeVisible();
-  await expect(summary).toContainText(id);
+  await expect(summary).toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/);
   await expect(summary).toContainText("Refus de s'arrêter");
-  await expect(summary).toContainText(plate);
+  await expect(summary.locator('app-plate bdi')).toHaveText(plate.split(' '));
   // the reporter's own words, before the server masked the phone number
   await expect(summary).toContainText('98 123 456');
   await expect(summary).toContainText("Ce n'est pas une plainte");

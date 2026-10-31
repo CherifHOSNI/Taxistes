@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LocationMode } from '../api/api';
+import { PlateView } from '../shared/plate-view';
 
 /**
  * What the reporter sent, kept as typed: the description is the reporter's own text, before the server removed
@@ -13,6 +14,7 @@ export interface ReportSummary {
   sentAt: string;
   typeLabel: string;
   occurredAt: string;
+  /** Normalised (`123TU4567`) when it has the usual form. */
   plate: string;
   taxiNumber: string;
   place: string | null;
@@ -26,7 +28,7 @@ export interface ReportSummary {
  */
 @Component({
   selector: 'app-report-summary',
-  imports: [DatePipe, TranslocoPipe],
+  imports: [DatePipe, TranslocoPipe, PlateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'print-summary' },
   template: `
@@ -47,8 +49,7 @@ export interface ReportSummary {
       <dt>{{ 'summary.plate' | transloco }}</dt>
       <dd>
         @if (s.plate) {
-          <!-- each part isolated: digits after "تونس" would otherwise join the Arabic run and swap sides -->
-          <span dir="ltr">@for (part of s.plate.split(' '); track $index) {<bdi>{{ part }}</bdi>{{ $last ? '' : ' ' }}}</span>
+          <app-plate [plate]="s.plate" [lang]="lang()" />
         } @else {
           {{ 'summary.notGiven' | transloco }}
         }
