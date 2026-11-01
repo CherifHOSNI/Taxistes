@@ -58,6 +58,8 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: Your position is only used to place a report, and never leaves the phone unless you send it.
+        NSMicrophoneUsageDescription: The microphone is only used to dictate a description, recognised on this phone.
+        NSSpeechRecognitionUsageDescription: Dictation is recognised on this phone; the audio is never sent.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         TaxistesAPIBaseURL: $(TAXISTES_API_BASE_URL)

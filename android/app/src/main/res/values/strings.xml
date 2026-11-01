@@ -264,4 +264,14 @@
     <string name="summary_not_given">Not given</string>
     <string name="summary_not_complaint">This document sums up a report made on Taxistes. It is not a complaint: Taxistes sends nothing to the authorities. To file a complaint, go to the police (197) or the National Guard (193); you can attach this document. The published description may differ: contact details are removed from it.</string>
     <string name="summary_generated">Document made on %1$s on the reporter\'s phone.</string>
+
+    <!-- Phase 9: on-device dictation -->
+    <string name="dictation_start">Dictate</string>
+    <string name="dictation_stop">Stop</string>
+    <string name="dictation_hint">Speech is recognised on this phone: the audio is never sent.</string>
+    <string name="dictation_listening">Listening…</string>
+    <string name="dictation_nothing">Nothing heard. Try again closer to the phone.</string>
+    <string name="dictation_language">Dictation is not available in this language on this phone.</string>
+    <string name="dictation_permission">Dictation needs the microphone: allow it in the phone settings.</string>
+    <string name="dictation_failed">Dictation stopped. Try again or type the text.</string>
 </resources>

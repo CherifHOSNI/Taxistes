@@ -66,6 +66,9 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
     the user chooses: it is never uploaded and the app keeps no copy. It holds the description as the
     user typed it, contact data included, since it is the user's own document; it never holds the
     account or pseudonym. No QR code or signature (user decision, 2026-10-31).
+    Dictation of the description uses on-device recognition only: Android's on-device recognizer (12+),
+    iOS with `requiresOnDeviceRecognition`, and on the web only Google Chrome when `processLocally` is
+    `available`. Where it is not, there is no microphone button, never a fallback to an online service.
 
 ## Legal notes to validate before public launch
 

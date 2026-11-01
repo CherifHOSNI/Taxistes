@@ -545,5 +545,14 @@
     "notGiven": "Not given",
     "notComplaint": "This document sums up a report made on Taxistes. It is not a complaint: Taxistes sends nothing to the authorities. To file a complaint, go to the police (197) or the National Guard (193); you can attach this document. The published description may differ: contact details are removed from it.",
     "generated": "Document made on {{date}} on the reporter's device."
+  },
+  "dictation": {
+    "start": "Dictate",
+    "stop": "Stop",
+    "hint": "Your browser recognises your voice on this device: the audio is not sent.",
+    "listening": "Listening…",
+    "nothing": "Nothing heard. Try again.",
+    "permission": "Dictation needs the microphone: allow it for this site.",
+    "failed": "Dictation stopped. Try again or type the text."
   }
 }

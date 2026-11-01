@@ -262,4 +262,14 @@
     <string name="summary_not_given">Non précisé</string>
     <string name="summary_not_complaint">Ce document récapitule un signalement fait sur Taxistes. Ce n\'est pas une plainte : Taxistes ne transmet rien aux autorités. Pour porter plainte, adressez-vous à la police (197) ou à la Garde nationale (193) ; vous pouvez y joindre ce document. La description publiée peut différer : les coordonnées en sont retirées.</string>
     <string name="summary_generated">Document créé le %1$s sur le téléphone de l\'auteur du signalement.</string>
+
+    <!-- Phase 9: on-device dictation -->
+    <string name="dictation_start">Dicter</string>
+    <string name="dictation_stop">Arrêter</string>
+    <string name="dictation_hint">La voix est reconnue sur ce téléphone : le son n\'est jamais envoyé.</string>
+    <string name="dictation_listening">J\'écoute…</string>
+    <string name="dictation_nothing">Rien entendu. Réessayez plus près du téléphone.</string>
+    <string name="dictation_language">La dictée n\'est pas disponible dans cette langue sur ce téléphone.</string>
+    <string name="dictation_permission">La dictée a besoin du micro : autorisez-le dans les réglages du téléphone.</string>
+    <string name="dictation_failed">La dictée s\'est arrêtée. Réessayez ou tapez le texte.</string>
 </resources>

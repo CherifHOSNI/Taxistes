@@ -66,6 +66,11 @@ struct WhereStepView: View {
                 Text(verbatim: "\(draft.details.count)/\(ReportDraft.detailsLimit)").font(.caption.monospacedDigit())
                     .foregroundStyle(draft.details.count > ReportDraft.detailsLimit ? Theme.error : Theme.secondary)
             }
+            DictationButton { said in
+                let text = [draft.details.trimmingCharacters(in: .whitespacesAndNewlines), said].filter { !$0.isEmpty }
+                    .joined(separator: " ")
+                draft.details = String(text.prefix(ReportDraft.detailsLimit))
+            }
         }
     }
 

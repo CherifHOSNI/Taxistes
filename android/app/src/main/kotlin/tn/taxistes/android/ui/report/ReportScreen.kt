@@ -287,6 +287,9 @@ private fun SendStep(ui: ReportUi, vm: ReportViewModel) {
         supportingText = { Text(stringResource(R.string.report_details_hint) + " · ${d.description.length}/1000") },
     )
     if (ui.showErrors && ui.descriptionMissing) Text(stringResource(R.string.report_details_required), color = MaterialTheme.colorScheme.error)
+    DictationButton(lang) { said ->
+        vm.edit { it.copy(description = listOf(it.description.trimEnd(), said).filter(String::isNotEmpty).joinToString(" ").take(1000)) }
+    }
 
     SectionCard {
         Text(stringResource(R.string.report_summary), style = MaterialTheme.typography.titleMedium)

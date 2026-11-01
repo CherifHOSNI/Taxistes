@@ -12,6 +12,7 @@ import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
 import { Turnstile } from '../shared/turnstile';
 import { AreaPicker } from './area-picker';
+import { Dictation } from './dictation';
 import { LatLon, LocationPicker } from './location-picker';
 import { ReportSummary, ReportSummaryDocument } from './report-summary';
 
@@ -64,7 +65,10 @@ const DESCRIPTION_MAX = 1000;
 
 @Component({
   selector: 'app-report-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, AreaPicker, ErrorMessage, Icon, LocationPicker, ReportSummaryDocument, Turnstile],
+  imports: [
+    FormsModule, RouterLink, TranslocoPipe, AreaPicker, Dictation, ErrorMessage, Icon, LocationPicker, ReportSummaryDocument,
+    Turnstile,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './report-page.html',
   styleUrl: './report-page.css',
@@ -168,6 +172,12 @@ export class ReportPage {
     this.created.set(null);
     this.summary.set(null);
     this.captcha.set(null);
+  }
+
+  /** Adds what was dictated after the text already typed. */
+  protected appendDescription(said: string): void {
+    const text = [this.description().trimEnd(), said].filter(Boolean).join(' ');
+    this.description.set(text.slice(0, DESCRIPTION_MAX));
   }
 
   /** Opens the print dialog on the summary; "Save as PDF" makes the file on the device. */

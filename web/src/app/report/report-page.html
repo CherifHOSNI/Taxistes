@@ -167,6 +167,7 @@
           @if (submitted() && errors().description) {
             <span class="field-error">{{ 'report.details.required' | transloco }}</span>
           }
+          <app-dictation [lang]="lang()" (heard)="appendDescription($event)" />
         </div>
       </fieldset>
 

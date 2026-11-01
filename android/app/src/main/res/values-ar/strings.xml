@@ -268,4 +268,14 @@
     <string name="summary_not_given">موش محدّد</string>
     <string name="summary_not_complaint">الوثيقة هاذي تلخّص بلاغ عملتو على Taxistes. هاذي موش شكاية: Taxistes ما يبعث حتى شي للسلط. باش تقدّم شكاية، إمشي للبوليس (197) ولا للحرس الوطني (193)؛ تنجم تزيد معاها الوثيقة هاذي. الوصف المنشور ينجم يكون مختلف: تتنحّى منو وسائل الإتصال.</string>
     <string name="summary_generated">وثيقة تعملت نهار %1$s في تليفون صاحب البلاغ.</string>
+
+    <!-- Phase 9: on-device dictation -->
+    <string name="dictation_start">إحكي</string>
+    <string name="dictation_stop">وقّف</string>
+    <string name="dictation_hint">الصوت يتعرف عليه في التليفون هذا: عمرو ما يتبعث.</string>
+    <string name="dictation_listening">نسمع فيك…</string>
+    <string name="dictation_nothing">ما سمعنا شي. عاود قرّب من التليفون.</string>
+    <string name="dictation_language">الإملاء موش متوفّر باللغة هاذي في التليفون هذا.</string>
+    <string name="dictation_permission">الإملاء يحتاج الميكرو: سمحلو في إعدادات التليفون.</string>
+    <string name="dictation_failed">الإملاء وقف. عاود جرّب ولا أكتب النص.</string>
 </resources>

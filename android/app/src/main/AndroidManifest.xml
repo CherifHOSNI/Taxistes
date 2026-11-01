@@ -7,6 +7,8 @@
     <!-- Optional: a GPS fix to drop the pin, or to find the area on the phone in AREA mode. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- dictation of the description, with the on-device recognizer only (Phase 9) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
