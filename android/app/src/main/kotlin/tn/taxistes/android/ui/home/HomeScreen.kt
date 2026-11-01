@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -59,7 +60,7 @@ import tn.taxistes.api.models.TaxiSummaryDto
 /** Landing tab: the 3 best and the 3 worst taxis, and the two ways to report. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onReportProblem: () -> Unit, onPraise: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
+fun HomeScreen(onReportProblem: () -> Unit, onPraise: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit, onStats: () -> Unit) {
     val c = container()
     val lang = AppLanguage.current()
     var ranking by remember { mutableStateOf<Ranking?>(null) }
@@ -93,6 +94,10 @@ fun HomeScreen(onReportProblem: () -> Unit, onPraise: () -> Unit, onEmergency: (
                 Text(stringResource(R.string.help_emergency), Modifier.padding(start = 8.dp))
             }
             TextButton(onClick = onRights) { Text(stringResource(R.string.help_rights)) }
+        }
+        OutlinedButton(onClick = onStats, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Schedule, null)
+            Text(stringResource(R.string.stats_link), Modifier.padding(start = 8.dp))
         }
 
         error?.let { ErrorCard(it, onRetry = { attempt++ }) }

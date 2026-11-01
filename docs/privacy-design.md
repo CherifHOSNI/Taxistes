@@ -69,6 +69,10 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
     Dictation of the description uses on-device recognition only: Android's on-device recognizer (12+),
     iOS with `requiresOnDeviceRecognition`, and on the web only Google Chrome when `processLocally` is
     `available`. Where it is not, there is no microphone button, never a fallback to an online service.
+15. **Time statistics by zone, never by taxi.** ✅ (Phase 10) `GET /stats/times` counts published problems of the
+    last 12 months by weekday and 3-hour slot, for Tunisia, a governorate, a délégation or a municipality (never a
+    quartier, never a taxi). A count under 5 is withheld (`<5` on screen): too few to mean anything. Each report is
+    already on the map, so this is about not over-reading noise rather than secrecy.
 
 ## Legal notes to validate before public launch
 

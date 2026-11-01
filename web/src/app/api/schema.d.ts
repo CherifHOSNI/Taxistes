@@ -500,6 +500,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * When problems happen in a zone
+         * @description Published problem reports of the last 12 months by weekday and 3-hour slot, in Tunis time, for the whole country or one governorate, delegation or municipality. Never per taxi; counts below minCount are null. Includes AREA reports, counted in their area and its ancestors.
+         */
+        get: operations["timeStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stats/areas": {
         parameters: {
             query?: never;
@@ -569,6 +589,26 @@ export interface paths {
          * @description Cell size follows `zoom` (1/16 of a tile) but never goes below the privacy grid.
          */
         get: operations["heatmap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Points of interest for the map layer
+         * @description Names follow `Accept-Language`. Changes only with a new data release: send the ETag back as `If-None-Match` and expect `304`.
+         */
+        get: operations["pois"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1242,6 +1282,89 @@ export interface components {
         LookupResponse: {
             matches?: components["schemas"]["TaxiSummaryDto"][];
         };
+        SlotCount: {
+            /** Format: int32 */
+            slot?: number;
+            /**
+             * Format: int64
+             * @description null below minCount
+             */
+            count?: number;
+        };
+        TimeCell: {
+            /**
+             * Format: int32
+             * @description ISO weekday, 1 = Monday
+             */
+            weekday?: number;
+            /**
+             * Format: int32
+             * @description 0 to 7, see slotStarts
+             */
+            slot?: number;
+            /**
+             * Format: int64
+             * @description null below minCount
+             */
+            count?: number;
+        };
+        /** @description Problems reported in a zone by day of the week and time of day, in Tunis time. Never per taxi. A count below minCount is null: too few reports to mean anything. */
+        TimeStats: {
+            /** @description The zone; null for the whole of Tunisia */
+            area?: components["schemas"]["AreaDto"];
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /**
+             * Format: int64
+             * @description Published problem reports in the zone and period
+             */
+            total?: number;
+            /**
+             * Format: int32
+             * @example 5
+             */
+            minCount?: number;
+            /**
+             * @description First hour of each 3-hour slot, slot 0 to 7
+             * @example [
+             *       0,
+             *       3,
+             *       6,
+             *       9,
+             *       12,
+             *       15,
+             *       18,
+             *       21
+             *     ]
+             */
+            slotStarts?: number[];
+            /** @description One cell per weekday and slot (7 × 8) */
+            cells?: components["schemas"]["TimeCell"][];
+            byWeekday?: components["schemas"]["WeekdayCount"][];
+            bySlot?: components["schemas"]["SlotCount"][];
+            /** @description The most reported problem types, at least minCount each, most frequent first */
+            topTypes?: components["schemas"]["TypeCount"][];
+        };
+        TypeCount: {
+            /** @example REFUSED_TO_STOP */
+            code?: string;
+            /** Format: int64 */
+            count?: number;
+        };
+        WeekdayCount: {
+            /**
+             * Format: int32
+             * @description ISO weekday, 1 = Monday
+             */
+            weekday?: number;
+            /**
+             * Format: int64
+             * @description null below minCount
+             */
+            count?: number;
+        };
         /** @description Published reports counted per area, AREA reports included */
         AreaStat: {
             /** @example TN-12-51 */
@@ -1315,6 +1438,29 @@ export interface components {
             /** Format: double */
             cellSizeDeg?: number;
             cells?: components["schemas"]["HeatmapCell"][];
+        };
+        Poi: {
+            /** @example OSM-W94666415 */
+            id?: string;
+            /** @enum {string} */
+            kind?: "AIRPORT" | "TRAIN_STATION" | "BUS_STATION" | "FERRY_TERMINAL" | "TAXI_RANK";
+            /** @description Null for an unnamed taxi rank */
+            name?: string;
+            /** Format: double */
+            lat?: number;
+            /** Format: double */
+            lon?: number;
+        };
+        /** @description Points of interest, named in the caller's language */
+        PoiBundle: {
+            /**
+             * @description Date of the OpenStreetMap extract
+             * @example 2026-10-29
+             */
+            version?: string;
+            /** @example © OpenStreetMap contributors (ODbL) */
+            attribution?: string;
+            pois?: components["schemas"]["Poi"][];
         };
         /** @description One of the caller's own reports, as submitted (only ever shown to its author). */
         OwnReportDto: {
@@ -2489,6 +2635,32 @@ export interface operations {
             };
         };
     };
+    timeStats: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Area code (GOVERNORATE, DELEGATION or MUNICIPALITY); none for all of Tunisia
+                 * @example TN-11
+                 */
+                area?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeStats"];
+                };
+            };
+        };
+    };
     areaStats: {
         parameters: {
             query?: {
@@ -2598,6 +2770,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HeatmapResponse"];
                 };
+            };
+        };
+    };
+    pois: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The points */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoiBundle"];
+                };
+            };
+            /** @description Unchanged since the ETag sent in If-None-Match */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

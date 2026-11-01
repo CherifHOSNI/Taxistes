@@ -43,6 +43,11 @@ struct HomeView: View {
                     .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.border, lineWidth: 1.5))
                     .accessibilityIdentifier("home.rights")
                 }
+                NavigationLink { StatsView() } label: {
+                    Label(l.t("stats.link"), systemImage: "clock").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.secondary)
+                .accessibilityIdentifier("home.stats")
 
                 if let error {
                     ErrorBanner(message: l.message(for: error)) { Task { await load() } }

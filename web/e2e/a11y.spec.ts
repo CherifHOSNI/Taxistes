@@ -27,6 +27,7 @@ const PAGES: { path: string; ready: (page: Page) => Promise<void> }[] = [
   { path: '/about', ready: (page) => expect(page.locator('h1').first()).toBeVisible() },
   { path: '/emergency', ready: (page) => expect(page.locator('a[href^="tel:"]').first()).toBeVisible() },
   { path: '/rights', ready: (page) => expect(page.locator('section h2').first()).toBeVisible() },
+  { path: '/stats', ready: (page) => expect(page.locator('table.grid tbody tr')).toHaveCount(7) },
   { path: '/admin/login', ready: (page) => expect(page.locator('input[type=email]')).toBeVisible() },
 ];
 

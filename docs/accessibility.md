@@ -7,9 +7,9 @@ Phase 8.
 
 | Client | Tool | Where | Run |
 |---|---|---|---|
-| Web | axe-core (`@axe-core/playwright`), WCAG 2.0 → 2.2 A/AA rules | `web/e2e/a11y.spec.ts`: every public page in French and Tunisian (RTL), including `/emergency` and `/rights` (Phase 9), the report form with its errors, the confirmation | `npm run e2e` against a backend (see `web/README.md`) |
-| Android | Accessibility Test Framework through `enableAccessibilityChecks()`; contrast warnings count as failures | `android/app/src/androidTest/.../AccessibilityTest.kt`: every tab and the emergency and rights screens, in French and Tunisian | `./gradlew :app:connectedDebugAndroidTest` on an emulator |
-| iOS | `XCUIApplication.performAccessibilityAudit()` | `ios/TaxistesUITests/AccessibilityAuditUITests.swift`: every tab, every step of the report flow, and the emergency and rights screens, French and Tunisian | `TEST_RUNNER_TAXISTES_IT_BASE_URL=… xcodebuild … test` |
+| Web | axe-core (`@axe-core/playwright`), WCAG 2.0 → 2.2 A/AA rules | `web/e2e/a11y.spec.ts`: every public page in French and Tunisian (RTL), including `/emergency`, `/rights` (Phase 9) and `/stats` (Phase 10), the report form with its errors, the confirmation | `npm run e2e` against a backend (see `web/README.md`) |
+| Android | Accessibility Test Framework through `enableAccessibilityChecks()`; contrast warnings count as failures | `android/app/src/androidTest/.../AccessibilityTest.kt`: every tab, the emergency and rights screens and the statistics, in French and Tunisian | `./gradlew :app:connectedDebugAndroidTest` on an emulator |
+| iOS | `XCUIApplication.performAccessibilityAudit()` | `ios/TaxistesUITests/AccessibilityAuditUITests.swift`: every tab, every step of the report flow, the emergency and rights screens, the statistics and the places layer, French and Tunisian | `TEST_RUNNER_TAXISTES_IT_BASE_URL=… xcodebuild … test` |
 
 What the checks deliberately ignore, and why:
 - the base map drawn by MapLibre (its tiles, logo, attribution and compass);
@@ -58,6 +58,9 @@ notice keeps the ink colour, with the orange in its icon only.
 | The Cancel/Back button | System navigation bar button (iOS 26 glass). |
 | Text cut by the bottom of the report flow's scrolling area | Hidden under the floating "Continue" bar until scrolled. |
 | Contrast of text sliding under the tab bar | Partly hidden until scrolled (emergency and rights screens, Phase 9). |
+| Contrast of statistics grid text outside its visible part | The 7 × 8 grid scrolls sideways: cut cells and headers are hidden until scrolled (Phase 10). |
+| Contrast on the map with the places layer | Same MapLibre measurement problem as the map tab. |
+| The map filters sheet (not audited) | A system half-height sheet over the map (iOS 26 glass): the audit measures its rows against the map behind and reports its system Done button. To check by hand with VoiceOver and AX5. |
 | The system date and time picker | Dark text on light grey, readable; reported in Arabic only. |
 | "Text clipped" on the plate fields | "4567" fits with room to spare. |
 

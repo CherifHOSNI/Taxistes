@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.BoundingBox;
 import tn.taxistes.report.ReportDtos.AreaStatsResponse;
+import tn.taxistes.report.ReportDtos.TimeStats;
 
 @RestController
 @RequestMapping("/api/v1/stats")
@@ -23,9 +24,11 @@ import tn.taxistes.report.ReportDtos.AreaStatsResponse;
 class AreaStatsController {
 
 	private final ReportService service;
+	private final TimeStatsService timeStats;
 
-	AreaStatsController(ReportService service) {
+	AreaStatsController(ReportService service, TimeStatsService timeStats) {
 		this.service = service;
+		this.timeStats = timeStats;
 	}
 
 	@GetMapping("/areas")
@@ -39,5 +42,17 @@ class AreaStatsController {
 			@Parameter(description = "Comma-separated incident type codes") @RequestParam(required = false) List<String> types,
 			Locale locale) {
 		return service.areaStats(level, bbox == null ? null : BoundingBox.parse(bbox), since, types, locale);
+	}
+
+	@GetMapping("/times")
+	@Operation(summary = "When problems happen in a zone",
+			description = "Published problem reports of the last 12 months by weekday and 3-hour slot, in Tunis time, for "
+					+ "the whole country or one governorate, delegation or municipality. Never per taxi; counts below "
+					+ "minCount are null. Includes AREA reports, counted in their area and its ancestors.")
+	TimeStats timeStats(
+			@Parameter(description = "Area code (GOVERNORATE, DELEGATION or MUNICIPALITY); none for all of Tunisia",
+					example = "TN-11") @RequestParam(required = false) String area,
+			Locale locale) {
+		return timeStats.timeStats(area, locale);
 	}
 }

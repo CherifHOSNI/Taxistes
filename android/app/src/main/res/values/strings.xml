@@ -274,4 +274,29 @@
     <string name="dictation_language">Dictation is not available in this language on this phone.</string>
     <string name="dictation_permission">Dictation needs the microphone: allow it in the phone settings.</string>
     <string name="dictation_failed">Dictation stopped. Try again or type the text.</string>
+
+    <!-- Phase 10: when problems happen -->
+    <string name="stats_link">When do problems happen?</string>
+    <string name="stats_title">When problems happen</string>
+    <string name="stats_lead">Problem reports of the last 12 months, by day and 3-hour slot (Tunis time). By zone only, never by taxi.</string>
+    <string name="stats_zone">Zone</string>
+    <string name="stats_all_tunisia">All of Tunisia</string>
+    <string name="stats_all_tunisia_shown">All of Tunisia.</string>
+    <string name="stats_pick_zone">Pick a zone</string>
+    <string name="stats_period">%1$d problem reports from %2$s to %3$s.</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_fewer">fewer than 5</string>
+    <string name="stats_legend">&lt;%1$d: fewer than %1$d reports, too few to draw a conclusion. The redder the cell, the more reports.</string>
+    <string name="stats_top_types">Most reported problems</string>
+    <string name="stats_for_area">When do problems happen in %1$s?</string>
+
+    <!-- Phase 10: points of interest -->
+    <string name="map_pois">Places</string>
+    <string name="map_pois_hint">Airports, stations, louage and taxi ranks · © OpenStreetMap</string>
+    <string name="poi_AIRPORT">Airport</string>
+    <string name="poi_TRAIN_STATION">Train station</string>
+    <string name="poi_BUS_STATION">Bus / louage station</string>
+    <string name="poi_FERRY_TERMINAL">Ferry port</string>
+    <string name="poi_TAXI_RANK">Taxi rank</string>
+    <string name="map_area_stats">When?</string>
 </resources>

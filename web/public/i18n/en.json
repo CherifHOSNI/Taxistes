@@ -62,7 +62,8 @@
     "countTruncated": "More than {{count}} reports: zoom in to see them all",
     "legend": "Legend",
     "severity": "Severity",
-    "openReport": "Open report"
+    "openReport": "Open report",
+    "pois": "Show places: airports, stations, louage and taxi ranks"
   },
   "taxi": {
     "title": "Look up a taxi",
@@ -554,5 +555,30 @@
     "nothing": "Nothing heard. Try again.",
     "permission": "Dictation needs the microphone: allow it for this site.",
     "failed": "Dictation stopped. Try again or type the text."
+  },
+  "stats": {
+    "link": "When do problems happen?",
+    "title": "When problems happen",
+    "lead": "Problem reports of the last 12 months, by day and 3-hour slot (Tunis time). By zone only, never by taxi.",
+    "zone": "Zone",
+    "allTunisia": "All of Tunisia",
+    "allTunisiaShown": "All of Tunisia.",
+    "pickZone": "Pick a zone (governorate, delegation or municipality)",
+    "period": "{{total}} problem reports from {{from}} to {{to}}.",
+    "tableLabel": "Reports by day and hour",
+    "caption": "Problem reports by weekday (rows) and 3-hour slot (columns)",
+    "day": "Day",
+    "total": "Total",
+    "fewer": "fewer than 5",
+    "legend": "<{{min}}: fewer than {{min}} reports, too few to draw a conclusion. The redder the cell, the more reports.",
+    "topTypes": "Most reported problems",
+    "forArea": "When do problems happen in {{name}}?"
+  },
+  "poi": {
+    "AIRPORT": "Airport",
+    "TRAIN_STATION": "Train station",
+    "BUS_STATION": "Bus / louage station",
+    "FERRY_TERMINAL": "Ferry port",
+    "TAXI_RANK": "Taxi rank"
   }
 }

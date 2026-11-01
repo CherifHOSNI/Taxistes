@@ -11,12 +11,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 
-import { MapQuery, PublicApi, ReportFeatureCollection } from '../api/api';
+import { MapQuery, PoiKind, PublicApi, ReportFeatureCollection } from '../api/api';
 import { APP_CONFIG } from '../core/config';
 import { LanguageService } from '../core/language';
 import { ReferenceData, SEVERITY_COLORS, typeColor } from '../core/reference-data';
@@ -29,9 +29,18 @@ type Mode = 'points' | 'heatmap';
 const EMPTY: ReportFeatureCollection = { type: 'FeatureCollection', features: [] };
 const MAX_POINTS = 500; // server default limit of GET /reports
 
+/** Kinds of the points-of-interest layer and their dot colour (distinct from the severity scale). */
+const POI_KINDS: { kind: PoiKind; color: string }[] = [
+  { kind: 'AIRPORT', color: '#1b1f2a' },
+  { kind: 'TRAIN_STATION', color: '#0369a1' },
+  { kind: 'BUS_STATION', color: '#7c3aed' },
+  { kind: 'FERRY_TERMINAL', color: '#0f766e' },
+  { kind: 'TAXI_RANK', color: '#a16207' },
+];
+
 @Component({
   selector: 'app-map-page',
-  imports: [TranslocoPipe, Icon],
+  imports: [RouterLink, TranslocoPipe, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './map-page.html',
   styleUrl: './map-page.css',
@@ -57,6 +66,10 @@ export class MapPage {
   protected readonly period = signal<Period>('year');
   protected readonly selectedTypes = signal<ReadonlySet<string>>(new Set());
   protected readonly filtersOpen = signal(false);
+  /** The points-of-interest layer (Phase 10), off until asked for. */
+  protected readonly showPois = signal(false);
+  protected readonly poiKinds = POI_KINDS;
+  private poisLoaded: string | null = null;
   protected readonly count = signal<number | null>(null);
   protected readonly loadError = signal(false);
 
@@ -81,6 +94,7 @@ export class MapPage {
       this.selectedTypes();
       this.reload$.next();
     });
+    effect(() => this.applyPois(this.showPois(), this.lang()));
     // Colour by severity needs the taxonomy; the label in popups follows the language.
     effect(() => {
       this.ref.incidentTypes.value();
@@ -172,6 +186,42 @@ export class MapPage {
       });
       this.applySeverityColors();
 
+      // points of interest under the reports, labelled from street zoom on
+      map.addSource('pois', { type: 'geojson', data: EMPTY });
+      map.addLayer(
+        {
+          id: 'pois',
+          type: 'circle',
+          source: 'pois',
+          layout: { visibility: 'none' },
+          paint: {
+            'circle-color': [
+              'match', ['get', 'kind'], ...POI_KINDS.flatMap((k) => [k.kind, k.color]), '#4b5563',
+            ] as unknown as ExpressionSpecification,
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 3, 13, 7],
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1.5,
+          },
+        },
+        'heat',
+      );
+      map.addLayer({
+        id: 'poi-labels',
+        type: 'symbol',
+        source: 'pois',
+        minzoom: 12,
+        layout: {
+          visibility: 'none',
+          'text-field': ['coalesce', ['get', 'name'], ''],
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 12,
+          'text-offset': [0, 1.1],
+          'text-anchor': 'top',
+          'text-optional': true,
+        },
+        paint: { 'text-color': '#1b1f2a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
+      });
+
       map.on('click', 'clusters', (e) => void this.zoomIntoCluster(e));
       map.on('click', 'report', (e) => this.openReport(e));
       for (const layer of ['clusters', 'report']) {
@@ -184,7 +234,29 @@ export class MapPage {
       });
       this.rememberView(map); // the opening view, restored above, is in the URL before any move
       this.ready = true;
+      this.applyPois(this.showPois(), this.lang());
       this.reload$.next();
+    });
+  }
+
+  /** Shows or hides the points of interest; they are fetched once per language. */
+  private applyPois(show: boolean, lang: string): void {
+    const map = this.map;
+    if (!map || !this.ready) return;
+    for (const layer of ['pois', 'poi-labels']) map.setLayoutProperty(layer, 'visibility', show ? 'visible' : 'none');
+    if (!show || this.poisLoaded === lang) return;
+    this.poisLoaded = lang;
+    this.api.pois(lang).subscribe({
+      next: (bundle) =>
+        (map.getSource('pois') as GeoJSONSource).setData({
+          type: 'FeatureCollection',
+          features: (bundle.pois ?? []).map((p) => ({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [p.lon!, p.lat!] },
+            properties: { kind: p.kind, name: p.name ?? null },
+          })),
+        }),
+      error: () => (this.poisLoaded = null),
     });
   }
 

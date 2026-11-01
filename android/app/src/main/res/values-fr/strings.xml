@@ -272,4 +272,29 @@
     <string name="dictation_language">La dictée n\'est pas disponible dans cette langue sur ce téléphone.</string>
     <string name="dictation_permission">La dictée a besoin du micro : autorisez-le dans les réglages du téléphone.</string>
     <string name="dictation_failed">La dictée s\'est arrêtée. Réessayez ou tapez le texte.</string>
+
+    <!-- Phase 10: when problems happen -->
+    <string name="stats_link">Quand ont lieu les problèmes ?</string>
+    <string name="stats_title">Quand ont lieu les problèmes</string>
+    <string name="stats_lead">Signalements de problèmes des 12 derniers mois, par jour et par tranche de 3 heures (heure de Tunis). Par zone seulement, jamais par taxi.</string>
+    <string name="stats_zone">Zone</string>
+    <string name="stats_all_tunisia">Toute la Tunisie</string>
+    <string name="stats_all_tunisia_shown">Toute la Tunisie.</string>
+    <string name="stats_pick_zone">Choisir une zone</string>
+    <string name="stats_period">%1$d signalements de problèmes du %2$s au %3$s.</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_fewer">moins de 5</string>
+    <string name="stats_legend">&lt;%1$d : moins de %1$d signalements, trop peu pour en tirer une conclusion. Plus la case est rouge, plus il y a de signalements.</string>
+    <string name="stats_top_types">Problèmes les plus signalés</string>
+    <string name="stats_for_area">Quand ont lieu les problèmes à %1$s ?</string>
+
+    <!-- Phase 10: points of interest -->
+    <string name="map_pois">Lieux</string>
+    <string name="map_pois_hint">Aéroports, gares, stations de louages et de taxis · © OpenStreetMap</string>
+    <string name="poi_AIRPORT">Aéroport</string>
+    <string name="poi_TRAIN_STATION">Gare</string>
+    <string name="poi_BUS_STATION">Gare routière / louages</string>
+    <string name="poi_FERRY_TERMINAL">Port (ferry)</string>
+    <string name="poi_TAXI_RANK">Station de taxis</string>
+    <string name="map_area_stats">Quand ?</string>
 </resources>

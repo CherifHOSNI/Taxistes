@@ -278,4 +278,29 @@
     <string name="dictation_language">الإملاء موش متوفّر باللغة هاذي في التليفون هذا.</string>
     <string name="dictation_permission">الإملاء يحتاج الميكرو: سمحلو في إعدادات التليفون.</string>
     <string name="dictation_failed">الإملاء وقف. عاود جرّب ولا أكتب النص.</string>
+
+    <!-- Phase 10: when problems happen -->
+    <string name="stats_link">وقتاش يصيرو المشاكل؟</string>
+    <string name="stats_title">وقتاش يصيرو المشاكل</string>
+    <string name="stats_lead">بلاغات المشاكل في الـ12 شهر اللي فاتو، حسب النهار وكل 3 سوايع (بتوقيت تونس). حسب المنطقة برك، عمرو ما حسب التاكسي.</string>
+    <string name="stats_zone">المنطقة</string>
+    <string name="stats_all_tunisia">تونس الكل</string>
+    <string name="stats_all_tunisia_shown">تونس الكل.</string>
+    <string name="stats_pick_zone">إختار منطقة</string>
+    <string name="stats_period">%1$d بلاغ على مشاكل من %2$s لـ%3$s.</string>
+    <string name="stats_total">المجموع</string>
+    <string name="stats_fewer">أقل من 5</string>
+    <string name="stats_legend">&lt;%1$d: أقل من %1$d بلاغات، قليل برشا باش نستنتجو حاجة. كل ما الخانة حمرا أكثر، كل ما البلاغات أكثر.</string>
+    <string name="stats_top_types">المشاكل الأكثر تبليغ</string>
+    <string name="stats_for_area">وقتاش يصيرو المشاكل في %1$s؟</string>
+
+    <!-- Phase 10: points of interest -->
+    <string name="map_pois">البلايص</string>
+    <string name="map_pois_hint">المطارات، المحطات، محطات اللواجات والتاكسيات · © OpenStreetMap</string>
+    <string name="poi_AIRPORT">مطار</string>
+    <string name="poi_TRAIN_STATION">محطة تران</string>
+    <string name="poi_BUS_STATION">محطة كيران / لواجات</string>
+    <string name="poi_FERRY_TERMINAL">ميناء (باتو)</string>
+    <string name="poi_TAXI_RANK">محطة تاكسيات</string>
+    <string name="map_area_stats">وقتاش؟</string>
 </resources>

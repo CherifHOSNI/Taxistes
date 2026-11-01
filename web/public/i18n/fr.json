@@ -62,7 +62,8 @@
     "countTruncated": "Plus de {{count}} signalements : zoomez pour tout voir",
     "legend": "Légende",
     "severity": "Gravité",
-    "openReport": "Voir le signalement"
+    "openReport": "Voir le signalement",
+    "pois": "Afficher les lieux : aéroports, gares, stations de louages et de taxis"
   },
   "taxi": {
     "title": "Chercher un taxi",
@@ -554,5 +555,30 @@
     "nothing": "Rien entendu. Réessayez.",
     "permission": "La dictée a besoin du micro : autorisez-le pour ce site.",
     "failed": "La dictée s'est arrêtée. Réessayez ou tapez le texte."
+  },
+  "stats": {
+    "link": "Quand ont lieu les problèmes ?",
+    "title": "Quand ont lieu les problèmes",
+    "lead": "Signalements de problèmes des 12 derniers mois, par jour et par tranche de 3 heures (heure de Tunis). Par zone seulement, jamais par taxi.",
+    "zone": "Zone",
+    "allTunisia": "Toute la Tunisie",
+    "allTunisiaShown": "Toute la Tunisie.",
+    "pickZone": "Choisir une zone (gouvernorat, délégation ou municipalité)",
+    "period": "{{total}} signalements de problèmes du {{from}} au {{to}}.",
+    "tableLabel": "Signalements par jour et par heure",
+    "caption": "Signalements de problèmes par jour de la semaine (lignes) et par tranche de 3 heures (colonnes)",
+    "day": "Jour",
+    "total": "Total",
+    "fewer": "moins de 5",
+    "legend": "<{{min}} : moins de {{min}} signalements, trop peu pour en tirer une conclusion. Plus la case est rouge, plus il y a de signalements.",
+    "topTypes": "Problèmes les plus signalés",
+    "forArea": "Quand ont lieu les problèmes à {{name}} ?"
+  },
+  "poi": {
+    "AIRPORT": "Aéroport",
+    "TRAIN_STATION": "Gare",
+    "BUS_STATION": "Gare routière / louages",
+    "FERRY_TERMINAL": "Port (ferry)",
+    "TAXI_RANK": "Station de taxis"
   }
 }

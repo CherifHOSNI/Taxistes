@@ -895,6 +895,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LookupResponse"
+  /api/v1/stats/times:
+    get:
+      tags:
+      - Reports
+      summary: When problems happen in a zone
+      description: "Published problem reports of the last 12 months by weekday and\
+        \ 3-hour slot, in Tunis time, for the whole country or one governorate, delegation\
+        \ or municipality. Never per taxi; counts below minCount are null. Includes\
+        \ AREA reports, counted in their area and its ancestors."
+      operationId: timeStats
+      parameters:
+      - name: area
+        in: query
+        description: "Area code (GOVERNORATE, DELEGATION or MUNICIPALITY); none for\
+          \ all of Tunisia"
+        required: false
+        schema:
+          type: string
+        example: TN-11
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeStats"
   /api/v1/stats/areas:
     get:
       tags:
@@ -1030,6 +1056,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HeatmapResponse"
+  /api/v1/pois:
+    get:
+      tags:
+      - Areas
+      summary: Points of interest for the map layer
+      description: "Names follow `Accept-Language`. Changes only with a new data release:\
+        \ send the ETag back as `If-None-Match` and expect `304`."
+      operationId: pois
+      responses:
+        "200":
+          description: The points
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoiBundle"
+        "304":
+          description: Unchanged since the ETag sent in If-None-Match
   /api/v1/me/reports:
     get:
       tags:
@@ -2201,6 +2244,108 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaxiSummaryDto"
+    SlotCount:
+      type: object
+      properties:
+        slot:
+          type: integer
+          format: int32
+        count:
+          type: integer
+          format: int64
+          description: null below minCount
+    TimeCell:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          format: int32
+          description: "ISO weekday, 1 = Monday"
+        slot:
+          type: integer
+          format: int32
+          description: "0 to 7, see slotStarts"
+        count:
+          type: integer
+          format: int64
+          description: null below minCount
+    TimeStats:
+      type: object
+      description: "Problems reported in a zone by day of the week and time of day,\
+        \ in Tunis time. Never per taxi. A count below minCount is null: too few reports\
+        \ to mean anything."
+      properties:
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: The zone; null for the whole of Tunisia
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        total:
+          type: integer
+          format: int64
+          description: Published problem reports in the zone and period
+        minCount:
+          type: integer
+          format: int32
+          example: 5
+        slotStarts:
+          type: array
+          description: "First hour of each 3-hour slot, slot 0 to 7"
+          example:
+          - 0
+          - 3
+          - 6
+          - 9
+          - 12
+          - 15
+          - 18
+          - 21
+          items:
+            type: integer
+            format: int32
+        cells:
+          type: array
+          description: One cell per weekday and slot (7 × 8)
+          items:
+            $ref: "#/components/schemas/TimeCell"
+        byWeekday:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekdayCount"
+        bySlot:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlotCount"
+        topTypes:
+          type: array
+          description: "The most reported problem types, at least minCount each, most\
+            \ frequent first"
+          items:
+            $ref: "#/components/schemas/TypeCount"
+    TypeCount:
+      type: object
+      properties:
+        code:
+          type: string
+          example: REFUSED_TO_STOP
+        count:
+          type: integer
+          format: int64
+    WeekdayCount:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          format: int32
+          description: "ISO weekday, 1 = Monday"
+        count:
+          type: integer
+          format: int64
+          description: null below minCount
     AreaStat:
       type: object
       description: "Published reports counted per area, AREA reports included"
@@ -2338,6 +2483,44 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/HeatmapCell"
+    Poi:
+      type: object
+      properties:
+        id:
+          type: string
+          example: OSM-W94666415
+        kind:
+          type: string
+          enum:
+          - AIRPORT
+          - TRAIN_STATION
+          - BUS_STATION
+          - FERRY_TERMINAL
+          - TAXI_RANK
+        name:
+          type: string
+          description: Null for an unnamed taxi rank
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+    PoiBundle:
+      type: object
+      description: "Points of interest, named in the caller's language"
+      properties:
+        version:
+          type: string
+          description: Date of the OpenStreetMap extract
+          example: 2026-10-29
+        attribution:
+          type: string
+          example: © OpenStreetMap contributors (ODbL)
+        pois:
+          type: array
+          items:
+            $ref: "#/components/schemas/Poi"
     OwnReportDto:
       type: object
       description: "One of the caller's own reports, as submitted (only ever shown\

@@ -25,7 +25,7 @@ import tn.taxistes.android.ui.AppLanguage
 import tn.taxistes.android.ui.MainActivity
 
 /**
- * Accessibility Test Framework checks (Phase 8) on every tab and the help screens (Phase 9), in French and in Tunisian
+ * Accessibility Test Framework checks (Phase 8) on every tab, the help screens (Phase 9) and the statistics (Phase 10), in French and in Tunisian
  * (right to left): touch target size, content descriptions, contrast, duplicate labels. Every click also runs
  * them. No backend needed: screens that fail to load still have to be accessible.
  */
@@ -92,8 +92,8 @@ class AccessibilityTest {
     }
 
     @Test
-    fun everyTabInFrench() = everyTab("fr", listOf("Carte", "Signaler", "Taxis", "Compte", "Accueil", "Urgence", "Vos droits"))
+    fun everyTabInFrench() = everyTab("fr", listOf("Carte", "Signaler", "Taxis", "Compte", "Accueil", "Quand ont lieu les problèmes ?", "Accueil", "Urgence", "Vos droits"))
 
     @Test
-    fun everyTabInTunisian() = everyTab("ar-TN", listOf("الخريطة", "بلّغ", "التاكسيات", "الحساب", "الرئيسية", "طوارئ", "حقوقك"))
+    fun everyTabInTunisian() = everyTab("ar-TN", listOf("الخريطة", "بلّغ", "التاكسيات", "الحساب", "الرئيسية", "وقتاش يصيرو المشاكل؟", "الرئيسية", "طوارئ", "حقوقك"))
 }

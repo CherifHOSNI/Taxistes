@@ -1,6 +1,7 @@
 package tn.taxistes.report;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -108,5 +109,37 @@ public final class ReportDtos {
 	}
 
 	public record AreaStatsResponse(AdminAreaLevel level, List<AreaStat> areas) {
+	}
+
+	@Schema(description = "Problems reported in a zone by day of the week and time of day, in Tunis time. Never per taxi. "
+			+ "A count below minCount is null: too few reports to mean anything.")
+	public record TimeStats(
+			@Schema(description = "The zone; null for the whole of Tunisia") AreaDto area,
+			LocalDate from,
+			LocalDate to,
+			@Schema(description = "Published problem reports in the zone and period") long total,
+			@Schema(example = "5") int minCount,
+			@Schema(description = "First hour of each 3-hour slot, slot 0 to 7", example = "[0, 3, 6, 9, 12, 15, 18, 21]")
+			List<Integer> slotStarts,
+			@Schema(description = "One cell per weekday and slot (7 × 8)") List<TimeCell> cells,
+			List<WeekdayCount> byWeekday,
+			List<SlotCount> bySlot,
+			@Schema(description = "The most reported problem types, at least minCount each, most frequent first")
+			List<TypeCount> topTypes) {
+	}
+
+	public record TimeCell(@Schema(description = "ISO weekday, 1 = Monday") int weekday,
+			@Schema(description = "0 to 7, see slotStarts") int slot,
+			@Schema(description = "null below minCount") Long count) {
+	}
+
+	public record WeekdayCount(@Schema(description = "ISO weekday, 1 = Monday") int weekday,
+			@Schema(description = "null below minCount") Long count) {
+	}
+
+	public record SlotCount(int slot, @Schema(description = "null below minCount") Long count) {
+	}
+
+	public record TypeCount(@Schema(example = "REFUSED_TO_STOP") String code, long count) {
 	}
 }

@@ -41,6 +41,25 @@ final class MapModel {
     @ObservationIgnored private var reloadTask: Task<Void, Never>?
     @ObservationIgnored private let api: APIClient
 
+    /// The points-of-interest layer (Phase 10), off until asked for; fetched once per language.
+    private(set) var showPois = false
+    private(set) var pois: [PoiBundle.Poi] = []
+    @ObservationIgnored private var poisLanguage: AppLanguage?
+
+    func setPois(_ show: Bool, language: AppLanguage) {
+        showPois = show
+        guard show, poisLanguage != language else { return }
+        poisLanguage = language
+        Task {
+            do {
+                pois = try await api.pois().pois
+            } catch {
+                poisLanguage = nil
+                self.error = error
+            }
+        }
+    }
+
     init(api: APIClient) {
         self.api = api
         #if DEBUG
@@ -108,6 +127,8 @@ final class MapModel {
 
     func content(reference: ReferenceData, gazetteer: Gazetteer?) -> MapContent {
         var content = MapContent(mode: mode)
+        content.showPois = showPois
+        content.pois = pois.map { MapContent.PoiPoint(id: $0.id, kind: $0.kind, name: $0.name, coordinate: LatLon(lat: $0.lat, lon: $0.lon)) }
         content.points = features.map { feature in
             MapContent.Point(id: feature.properties.id,
                              coordinate: LatLon(lat: feature.geometry.coordinates[1], lon: feature.geometry.coordinates[0]),
@@ -133,5 +154,32 @@ final class MapModel {
         if let polygons = area.polygons { return polygons }
         let parts = gazetteer.children(of: code).filter { $0.level == .delegation }.compactMap(\.polygons).flatMap { $0 }
         return parts.isEmpty ? nil : parts
+    }
+}
+
+/// `GET /pois`: airports, stations and taxi ranks, named in the app language.
+nonisolated struct PoiBundle: Codable, Sendable {
+    nonisolated struct Poi: Codable, Sendable, Equatable {
+        var id: String
+        var kind: String
+        var name: String?
+        var lat: Double
+        var lon: Double
+    }
+
+    var version: String
+    var attribution: String
+    var pois: [Poi]
+
+    /// Kinds of the layer and their dot colour (distinct from the severity scale), as on the web and Android.
+    static let kinds: [(kind: String, color: UInt32)] = [
+        ("AIRPORT", 0x1B1F2A), ("TRAIN_STATION", 0x0369A1), ("BUS_STATION", 0x7C3AED),
+        ("FERRY_TERMINAL", 0x0F766E), ("TAXI_RANK", 0xA16207),
+    ]
+}
+
+extension APIClient {
+    func pois() async throws -> PoiBundle {
+        try await send(APIRequest(path: "api/v1/pois"))
     }
 }

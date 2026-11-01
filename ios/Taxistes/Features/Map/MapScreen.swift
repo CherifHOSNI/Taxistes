@@ -11,6 +11,9 @@ struct MapScreen: View {
     @State private var selectedZone: String?
     @State private var showFilters = false
     @State private var showRecent = false
+    @State private var statsArea: StatsArea?
+
+    struct StatsArea: Identifiable { let id: String }
 
     struct SelectedReport: Identifiable { let id: UUID }
 
@@ -37,6 +40,9 @@ struct MapScreen: View {
         .sheet(item: $selectedReport) { selection in
             NavigationStack { ReportCardView(id: selection.id) }
                 .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $statsArea) { area in
+            NavigationStack { StatsView(areaCode: area.id) }
         }
         .sheet(isPresented: $showFilters) {
             if let model { MapFilterSheet(model: model).presentationDetents([.medium, .large]) }
@@ -86,7 +92,15 @@ struct MapScreen: View {
                 notice(l.t("map.countTruncated", MapModel.pointLimit))
             }
             if let code = selectedZone, let zone = zoneSummary(code, model) {
-                notice(zone).onTapGesture { selectedZone = nil }
+                HStack(spacing: 8) {
+                    notice(zone).onTapGesture { selectedZone = nil }
+                    Button(l.t("map.zoneStats")) { statsArea = StatsArea(id: code) }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 14).frame(minHeight: 44)
+                        .background(Theme.surface, in: .capsule)
+                        .accessibilityIdentifier("map.zoneStats")
+                }
             }
             Spacer()
             bottomPanel(model)
@@ -206,6 +220,23 @@ struct MapFilterSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Toggle(l.t("map.pois"), isOn: Binding(get: { model.showPois },
+                                                         set: { model.setPois($0, language: l.language) }))
+                        .accessibilityIdentifier("map.pois")
+                    if model.showPois {
+                        // the legend lives here, not over the map, where it would squeeze the panels
+                        ForEach(PoiBundle.kinds, id: \.kind) { kind in
+                            Label {
+                                Text(l.t("poi.\(kind.kind)")).foregroundStyle(Theme.ink)
+                            } icon: {
+                                Circle().fill(Color(hex: kind.color)).frame(width: 12, height: 12)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text(l.t("map.poisHint")).foregroundStyle(Theme.secondary)
+                }
                 Section(l.t("map.mode")) {
                     Picker(l.t("map.mode"), selection: $model.mode) {
                         ForEach(MapMode.allCases, id: \.self) { Text(l.t("map.modes.\($0.rawValue)")).tag($0) }

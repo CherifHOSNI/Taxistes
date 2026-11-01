@@ -48,6 +48,7 @@ import tn.taxistes.android.R
 import tn.taxistes.android.ui.about.AboutScreen
 import tn.taxistes.android.ui.help.EmergencyScreen
 import tn.taxistes.android.ui.help.RightsScreen
+import tn.taxistes.android.ui.stats.StatsScreen
 import tn.taxistes.android.ui.account.AccountScreen
 import tn.taxistes.android.ui.account.languageName
 import tn.taxistes.android.ui.card.ReportCardSheet
@@ -102,7 +103,8 @@ private fun App() {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = entry?.destination?.route?.substringBefore('?') == tab.route,
-                        onClick = { go(tab.route) },
+                        // a screen opened on top of this tab (stats, emergency, rights) closes back to it
+                        onClick = { if (!nav.popBackStack(tab.route, inclusive = false)) go(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) },
                         label = { Text(stringResource(tab.label)) },
                     )
@@ -117,10 +119,12 @@ private fun App() {
                     onPraise = { go("${Tab.REPORT.route}?kind=positive") },
                     onEmergency = { nav.navigate("emergency") },
                     onRights = { nav.navigate("rights") },
+                    onStats = { nav.navigate("stats") },
                 )
             }
             composable(Tab.MAP.route) {
-                MapScreen(onSearch = { go(Tab.TAXI.route) }, onReport = { go(Tab.REPORT.route) }, onOpenReport = { openReport = it })
+                MapScreen(onSearch = { go(Tab.TAXI.route) }, onReport = { go(Tab.REPORT.route) }, onOpenReport = { openReport = it },
+                    onStats = { area -> nav.navigate("stats?area=$area") })
             }
             composable(
                 "${Tab.REPORT.route}?kind={kind}",
@@ -157,6 +161,12 @@ private fun App() {
             }
             composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }, onRights = { nav.navigate("rights") }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
+            composable(
+                "stats?area={area}",
+                arguments = listOf(navArgument("area") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) { e ->
+                StatsScreen(initialArea = e.arguments?.getString("area"), onBack = { nav.popBackStack() })
+            }
             composable("emergency") {
                 EmergencyScreen(onBack = { nav.popBackStack() }, onRights = { nav.navigate("rights") }, onReport = { go(Tab.REPORT.route) })
             }
@@ -165,7 +175,9 @@ private fun App() {
             }
         }
     }
-    openReport?.let { id -> ReportCardSheet(id) { openReport = null } }
+    openReport?.let { id ->
+        ReportCardSheet(id, onDismiss = { openReport = null }, onStats = { area -> openReport = null; nav.navigate("stats?area=$area") })
+    }
 }
 
 @Composable

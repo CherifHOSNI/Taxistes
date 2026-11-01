@@ -12,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +39,7 @@ import java.util.UUID
 /** Anonymised public card: type, date, area (never a quartier), precision. Never free text or reporter. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
+fun ReportCardSheet(id: UUID, onDismiss: () -> Unit, onStats: (String) -> Unit = {}) {
     val c = container()
     val lang = AppLanguage.current()
     var card by remember { mutableStateOf<ReportCardDto?>(null) }
@@ -79,6 +80,11 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
                     else -> R.string.location_mode_none
                 }))
                 Text(stringResource(R.string.card_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // the statistics stop at the municipality: a quartier's card points to its governorate
+                val statsArea = if (r.area?.level?.value in setOf("NEIGHBOURHOOD", "SECTOR")) r.governorate else r.area ?: r.governorate
+                if (statsArea?.code != null && statsArea.name != null) {
+                    TextButton(onClick = { onStats(statsArea.code!!) }) { Text(stringResource(R.string.stats_for_area, statsArea.name!!)) }
+                }
             }
             if (card == null && error == null) Text(stringResource(R.string.common_loading))
         }

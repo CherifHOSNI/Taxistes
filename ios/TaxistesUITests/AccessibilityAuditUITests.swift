@@ -1,6 +1,6 @@
 import XCTest
 
-/// Xcode's accessibility audit (Phase 8) on every tab, the report flow and the help screens (Phase 9), in French and in Tunisian (right
+/// Xcode's accessibility audit (Phase 8) on every tab, the report flow, the help screens (Phase 9) and the statistics (Phase 10), in French and in Tunisian (right
 /// to left): contrast, element descriptions, hit regions, clipped text and Dynamic Type. Against the backend given
 /// in `TAXISTES_IT_BASE_URL`, like `ReportFlowUITests`. Skipped without it.
 final class AccessibilityAuditUITests: XCTestCase {
@@ -40,6 +40,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         let visibleBottom = footer.exists ? app.scrollViews.firstMatch.frame.maxY : nil
         let tabBar = app.tabBars.firstMatch
         let tabBarTop = tabBar.exists ? tabBar.frame.minY : nil
+        let grid = app.scrollViews["stats.grid"]
+        let gridFrame = grid.exists ? grid.frame : nil
         let picker = app.datePickers.firstMatch
         let pickerFrame = picker.exists ? picker.frame : nil
         try app.performAccessibilityAudit(for: XCUIAccessibilityAuditType.all.subtracting(ignoring)) { issue in
@@ -52,7 +54,11 @@ final class AccessibilityAuditUITests: XCTestCase {
             let underTabBar = issue.auditType == .contrast && tabBarTop.map { top in (element?.frame.maxY ?? 0) > top } ?? false
             let inPicker = pickerFrame.map { frame in element.map { frame.contains($0.frame) } ?? false } ?? false
             let plateClipped = issue.auditType == .textClipped && element?.identifier.hasPrefix("plate.") == true
-            let ignored = inMap || underFooter || underTabBar || inPicker || plateClipped || element?.identifier == "report.back"
+            // text of the side-scrolling statistics grid that sticks out of its visible part until scrolled
+            let offScreen = issue.auditType == .contrast && gridFrame.map { frame in
+                element.map { (frame.minY...frame.maxY).contains($0.frame.midY) && !frame.contains($0.frame) } ?? false
+            } ?? false
+            let ignored = inMap || underFooter || underTabBar || offScreen || inPicker || plateClipped || element?.identifier == "report.back"
             if !ignored {
                 print("a11y[\(screen)] \(issue.auditType): \(issue.compactDescription) — \(element?.debugDescription.prefix(160) ?? "no element")")
             }
@@ -98,6 +104,39 @@ final class AccessibilityAuditUITests: XCTestCase {
             try audit(app, "\(language) rights")
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testTheStatisticsPassTheAudit() throws {
+        for language in ["fr", "ar"] {
+            let app = launch(language: language)
+            let stats = app.buttons["home.stats"]
+            XCTAssertTrue(stats.waitForExistence(timeout: 10))
+            stats.tap()
+            XCTAssertTrue(app.buttons["stats.pick"].waitForExistence(timeout: 10))
+            sleep(2) // the grid loads from the backend
+            try audit(app, "\(language) stats")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testThePlacesLayerShowsItsLegend() throws {
+        let app = launch(language: "fr")
+        let tabs = app.tabBars.buttons
+        XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10))
+        tabs.element(boundBy: 1).tap()
+        app.buttons["map.filters"].tap()
+        let toggle = app.switches["map.pois"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        toggle.switches.firstMatch.tap()
+        // the legend is listed in the filters sheet; the sheet itself is a system sheet over the map (see docs)
+        XCTAssertTrue(app.staticTexts["Gare routière / louages"].waitForExistence(timeout: 5))
+        app.swipeDown(velocity: .fast)
+        sleep(3) // the points load and draw
+        // the map itself is MapLibre's (ignored by the audit): the screen around it must still pass
+        try audit(app, "fr places", ignoring: .contrast)
+        app.terminate()
     }
 
     @MainActor

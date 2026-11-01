@@ -63,6 +63,15 @@ struct ReportCardView: View {
         }
         Label(l.t("card.privacy"), systemImage: "lock.shield")
             .font(.footnote).foregroundStyle(Theme.secondary)
+        // the statistics stop at the municipality: a quartier's card points to its governorate
+        let statsArea = card.area?.level == .neighbourhood || card.area?.level == .sector ? card.governorate : card.area ?? card.governorate
+        if let statsArea {
+            NavigationLink { StatsView(areaCode: statsArea.code) } label: {
+                Label(l.t("stats.forArea", statsArea.name), systemImage: "clock")
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("card.stats")
+        }
     }
 
     private func place(_ card: ReportCard) -> String {
