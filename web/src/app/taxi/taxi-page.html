@@ -43,6 +43,26 @@
 
   <app-error [error]="error()" />
 
+  @if (qr() && (plate() || number())) {
+    <section class="card in-taxi" aria-labelledby="in-taxi-title">
+      <h2 id="in-taxi-title">{{ 'taxi.actions.title' | transloco }}</h2>
+      <p>{{ 'taxi.actions.checkPlate' | transloco }}</p>
+      @if (plate(); as p) {
+        <app-plate class="plate big" [plate]="p" [lang]="lang()" />
+      } @else {
+        <span class="chip">{{ 'taxi.numberShort' | transloco: { number: number() } }}</span>
+      }
+      <p class="actions">
+        <a class="btn btn-good" routerLink="/report" [queryParams]="reportParams(matches()?.[0] ?? null, true)">
+          <app-icon name="thumb" [size]="18" />{{ 'taxi.actions.praise' | transloco }}
+        </a>
+        <a class="btn btn-primary" routerLink="/report" [queryParams]="reportParams(matches()?.[0] ?? null, false)">
+          <app-icon name="report" [size]="18" />{{ 'taxi.actions.report' | transloco }}
+        </a>
+      </p>
+    </section>
+  }
+
   <div aria-live="polite">
     @if (searching()) {
       <p class="muted">{{ 'common.loading' | transloco }}</p>
@@ -65,6 +85,9 @@
               }
               @if (taxi.governorate?.name) {
                 <span class="chip">{{ taxi.governorate!.name }}</span>
+              }
+              @if (taxi.liked) {
+                <app-liked-badge />
               }
             </div>
             <div class="total">
@@ -96,9 +119,24 @@
             }
           </ul>
 
-          <a class="btn btn-small see-all" [routerLink]="['/taxi', taxi.id, 'reports']" [queryParams]="listParams(taxi, 'ALL')">
-            {{ 'taxi.seeAll' | transloco }}
-          </a>
+          <p class="taxi-actions">
+            <a class="btn btn-small" [routerLink]="['/taxi', taxi.id, 'reports']" [queryParams]="listParams(taxi, 'ALL')">
+              {{ 'taxi.seeAll' | transloco }}
+            </a>
+            @if (!qr()) {
+              <a class="btn btn-small" routerLink="/report" [queryParams]="reportParams(taxi, true)">
+                <app-icon name="thumb" [size]="16" />{{ 'taxi.actions.praise' | transloco }}
+              </a>
+              <a class="btn btn-small" routerLink="/report" [queryParams]="reportParams(taxi, false)">
+                <app-icon name="report" [size]="16" />{{ 'taxi.actions.report' | transloco }}
+              </a>
+            }
+            @if (qrParams(taxi); as params) {
+              <a class="btn btn-small" routerLink="/taxi/qr" [queryParams]="params">
+                <app-icon name="qr" [size]="16" />{{ 'taxi.actions.qr' | transloco }}
+              </a>
+            }
+          </p>
 
           <p class="muted small">
             {{ 'taxi.period' | transloco: {

@@ -8,12 +8,13 @@ import { API, Ranking, TaxiSummary } from '../api/api';
 import { LanguageService } from '../core/language';
 import { ErrorMessage } from '../core/error-message';
 import { Icon } from '../shared/icon';
+import { LikedBadge } from '../shared/liked-badge';
 import { PlateView } from '../shared/plate-view';
 
 /** Landing page: the 3 best and the 3 worst taxis, a plate search and the two ways to report. */
 @Component({
   selector: 'app-home-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, PlateView],
+  imports: [FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, LikedBadge, PlateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',

@@ -220,6 +220,10 @@
     <string name="taxi_reports_empty">No published reports in this category.</string>
     <string name="taxi_reports_more">Show more</string>
     <string name="taxi_see_all">See the reports and reviews</string>
+    <string name="taxi_liked">Liked by passengers</string>
+    <string name="taxi_liked_hint" formatted="false">At least 8 positive reports from 5 different people over the last 12 months, at least 80 % positive, and no serious problem reported in that time.</string>
+    <string name="taxi_praise">Praise this taxi</string>
+    <string name="taxi_report">Report a problem</string>
     <string name="taxi_disclaimer">These figures summarise passenger reports. They don\'t prove wrongdoing and don\'t identify anyone.</string>
 
     <!-- Phase 9: passenger help -->

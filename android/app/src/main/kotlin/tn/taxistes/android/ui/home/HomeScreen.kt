@@ -50,6 +50,7 @@ import tn.taxistes.android.ui.AppLanguage
 import tn.taxistes.android.ui.common.ErrorCard
 import tn.taxistes.android.ui.common.SectionCard
 import tn.taxistes.android.ui.common.container
+import tn.taxistes.android.ui.taxi.LikedBadge
 import tn.taxistes.android.ui.taxi.TaxiCard
 import tn.taxistes.android.ui.theme.Tokens
 import tn.taxistes.android.ui.theme.taxiButton
@@ -131,6 +132,7 @@ private fun RankingCard(title: Int, hint: Int, color: Color, taxis: List<TaxiSum
                     Column(Modifier.weight(1f)) {
                         Text(plateOf(taxi, lang), style = MaterialTheme.typography.titleMedium)
                         taxi.governorate?.name?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (taxi.liked == true) LikedBadge()
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         ShareBar(taxi)

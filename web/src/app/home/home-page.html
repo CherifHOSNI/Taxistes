@@ -52,6 +52,9 @@
                     @if (taxi.governorate?.name) {
                       <span class="muted small">{{ taxi.governorate!.name }}</span>
                     }
+                    @if (taxi.liked) {
+                      <app-liked-badge />
+                    }
                   </span>
                   <span class="score">
                     <span class="meter" [attr.aria-label]="'home.share' | transloco: { share: positiveShare(taxi) }">

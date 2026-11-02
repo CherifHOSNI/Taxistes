@@ -108,5 +108,18 @@ class ReportViewModel(private val c: AppContainer, positive: Boolean) : ViewMode
         if (it.positive == positive) it else it.copy(positive = positive, draft = it.draft.copy(incidentType = null), showErrors = false)
     }
 
+    private var prefilled = false
+
+    /** `123TU4567` → series 123 and number 4567, as the plate fields take it; a taxi number alone otherwise. */
+    fun prefillTaxi(plate: String?, taxiNumber: String?) {
+        if (prefilled) return // once: a recreated screen keeps what the user changed since
+        prefilled = true
+        val match = plate?.let { Regex("^(\\d+)TU(\\d+)$").find(it) }
+        when {
+            match != null -> edit { it.copy(plateSeries = match.groupValues[1], plateNumber = match.groupValues[2], taxiNumber = "") }
+            !taxiNumber.isNullOrBlank() -> edit { it.copy(plateSeries = "", plateNumber = "", taxiNumber = taxiNumber) }
+        }
+    }
+
     fun reset() = _ui.update { ReportUi(positive = it.positive, types = it.types) }
 }

@@ -73,6 +73,12 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
     last 12 months by weekday and 3-hour slot, for Tunisia, a governorate, a délégation or a municipality (never a
     quartier, never a taxi). A count under 5 is withheld (`<5` on screen): too few to mean anything. Each report is
     already on the map, so this is about not over-reading noise rather than secrecy.
+16. **A badge for the vehicle, a QR code that only opens a public page.** ✅ (Phase 11) "Liked by passengers"
+    (`TaxiSummaryDto.liked`) is computed from the published reports of the last 12 months: at least 8 praise reports
+    from 5 devices, 80 % positive weighted by reliability, and no published problem of severity 4 or more
+    (`taxistes.taxis.badge.*`). Like the rest of the summary it describes a vehicle, not a driver. Anyone can print a
+    taxi's QR code (`/taxi/qr` on the web): it encodes only `/taxi?plate=…&qr=1`, a public page, and the passenger is
+    asked to check the plate before reporting, so a code stuck in the wrong car cannot file a report by itself.
 
 ## Legal notes to validate before public launch
 

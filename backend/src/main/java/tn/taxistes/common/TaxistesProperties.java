@@ -76,7 +76,15 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	 * devices among them. Below it a lookup answers exactly as for a taxi nobody reported.
 	 * {@code rankingCache}: how long the order of the best / worst ranking is reused.
 	 */
-	public record Taxis(int minReports, int minDistinctDevices, Duration rankingCache) {
+	public record Taxis(int minReports, int minDistinctDevices, Duration rankingCache, Badge badge) {
+
+		/**
+		 * The "liked by passengers" badge (Phase 11), over the reports of the last {@code window}: at least
+		 * {@code minPraise} praise reports from {@code minDevices} devices, a reliability-weighted positive share of
+		 * {@code minShare}, and no published problem of severity {@code cancelSeverity} or more.
+		 */
+		public record Badge(int minPraise, int minDevices, double minShare, int cancelSeverity, Duration window) {
+		}
 	}
 
 	/**

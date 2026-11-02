@@ -20,6 +20,9 @@ public record TaxiSummaryDto(
 		@Schema(description = "Share of positive reports (0 to 1) where a report weighs 1, 2 or 3 by its reliability")
 		double weightedPositiveShare,
 		@Schema(description = "Report count per incident type code") Map<String, Long> byIncidentType,
+		@Schema(description = "\"Liked by passengers\" badge: enough praise from several devices over the last 12 "
+				+ "months, a high reliability-weighted positive share, and no serious problem reported in that time")
+		boolean liked,
 		Instant firstReportedAt,
 		Instant lastReportedAt) {
 

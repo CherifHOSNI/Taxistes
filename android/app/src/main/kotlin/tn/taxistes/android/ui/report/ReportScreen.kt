@@ -83,11 +83,14 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 @Composable
-fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
+fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit,
+                 plate: String? = null, taxiNumber: String? = null) {
     val c = container()
     val vm: ReportViewModel = viewModel { ReportViewModel(c, startPositive) }
     val ui by vm.ui.collectAsStateWithLifecycle()
     LaunchedEffect(startPositive) { vm.setPositive(startPositive) }
+    // opened from a taxi's page: the taxi is already known
+    LaunchedEffect(plate, taxiNumber) { vm.prefillTaxi(plate, taxiNumber) }
     // praise is not on the incident map: it counts in the taxi's summary and in the ranking
     val leave = if (ui.positive) onDoneToHome else onDoneToMap
 

@@ -102,8 +102,11 @@ struct HomeView: View {
             Text("\(rank)").font(.subheadline.bold()).foregroundStyle(Theme.ink)
                 .frame(width: 30, height: 30).background(color.opacity(0.15), in: .circle)
             VStack(alignment: .leading, spacing: 2) {
-                Text(TaxiDetailView.title(taxi, l)).font(.headline.monospaced()).foregroundStyle(Theme.ink)
-                    .environment(\.layoutDirection, .leftToRight)
+                HStack(spacing: 6) {
+                    Text(TaxiDetailView.title(taxi, l)).font(.headline.monospaced()).foregroundStyle(Theme.ink)
+                        .environment(\.layoutDirection, .leftToRight)
+                    if taxi.liked == true { LikedBadge(compact: true) }
+                }
                 if let governorate = taxi.governorate {
                     Text(governorate.name).font(.footnote).foregroundStyle(Theme.secondary)
                 }

@@ -224,6 +224,10 @@
     <string name="taxi_reports_empty">ما فماش بلاغات منشورة في هالصنف.</string>
     <string name="taxi_reports_more">زيد ورّي</string>
     <string name="taxi_see_all">شوف البلاغات والآراء</string>
+    <string name="taxi_liked">محبوب عند الركّاب</string>
+    <string name="taxi_liked_hint" formatted="false">على الأقل 8 آراء باهية من 5 عباد مختلفين في الـ12 شهر اللي فاتو، 80 % آراء باهية على الأقل، وحتى مشكل خطير ما تسجّل في الوقت هذا.</string>
+    <string name="taxi_praise">اشكر التاكسي هذا</string>
+    <string name="taxi_report">بلّغ على مشكل</string>
     <string name="taxi_disclaimer">هالأرقام تلخّص بلاغات الركّاب. ما تثبتش غلطة وما تسمّي حتى حد.</string>
 
     <!-- Phase 9: passenger help -->

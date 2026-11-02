@@ -80,16 +80,16 @@ export class ReportPage {
   protected readonly lang = inject(LanguageService).current;
   private readonly document = inject(DOCUMENT);
 
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** NEGATIVE: report a problem. POSITIVE: praise a good taxi (`/report?kind=positive`). */
-  protected readonly kind = signal<Polarity>(
-    inject(ActivatedRoute).snapshot.queryParamMap.get('kind') === 'positive' ? 'POSITIVE' : 'NEGATIVE',
-  );
+  protected readonly kind = signal<Polarity>(this.query.get('kind') === 'positive' ? 'POSITIVE' : 'NEGATIVE');
   protected readonly types = computed(() =>
     this.kind() === 'POSITIVE' ? this.ref.positiveTypes() : this.ref.negativeTypes(),
   );
   protected readonly incidentType = signal('');
-  protected readonly plate = signal('');
-  protected readonly taxiNumber = signal('');
+  /** `?plate=` or `?number=`: from a taxi's page, or the QR code stuck in it. */
+  protected readonly plate = signal(this.query.get('plate') ?? '');
+  protected readonly taxiNumber = signal(this.query.get('number') ?? '');
   protected readonly occurredAt = signal(toLocalInput(new Date()));
   protected readonly mode = signal<LocationMode>('APPROXIMATE');
   protected readonly point = signal<LatLon | null>(null);

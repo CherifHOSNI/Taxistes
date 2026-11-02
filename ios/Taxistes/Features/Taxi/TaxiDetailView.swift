@@ -22,6 +22,7 @@ struct TaxiDetailView: View {
                         .environment(\.layoutDirection, .leftToRight)
                         .frame(maxWidth: .infinity, alignment: l.language == .ar ? .trailing : .leading)
                     Text(subtitle).font(.subheadline).foregroundStyle(Theme.secondary)
+                    if taxi.liked == true { LikedBadge() }
                 }
                 // each count opens the matching list of reports
                 HStack(spacing: 12) {
@@ -112,5 +113,31 @@ struct TaxiDetailView: View {
             Text(value).font(.largeTitle.bold()).foregroundStyle(color)
             Text(label).font(.subheadline).foregroundStyle(Theme.secondary)
         }
+    }
+}
+
+/// "Liked by passengers" (Phase 11); VoiceOver reads the rule behind it after the label. [compact] keeps only the
+/// heart, for the narrow ranking rows (the label is still read out).
+struct LikedBadge: View {
+    @Environment(Localizer.self) private var l
+    var compact = false
+
+    var body: some View {
+        Group {
+            if compact {
+                Image(systemName: "heart.fill").font(.subheadline).foregroundStyle(Theme.good)
+                    .accessibilityLabel(l.t("taxi.liked"))
+            } else {
+                Label(l.t("taxi.liked"), systemImage: "heart.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Theme.good)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(Theme.good.opacity(0.12), in: .capsule)
+                    .accessibilityElement(children: .combine)
+            }
+        }
+        .accessibilityHint(l.t("taxi.liked.hint"))
+        .accessibilityIdentifier("taxi.liked")
     }
 }

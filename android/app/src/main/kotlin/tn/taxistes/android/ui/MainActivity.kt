@@ -127,11 +127,15 @@ private fun App() {
                     onStats = { area -> nav.navigate("stats?area=$area") })
             }
             composable(
-                "${Tab.REPORT.route}?kind={kind}",
-                arguments = listOf(navArgument("kind") { type = NavType.StringType; nullable = true; defaultValue = null }),
+                "${Tab.REPORT.route}?kind={kind}&plate={plate}&number={number}",
+                arguments = listOf("kind", "plate", "number").map { name ->
+                    navArgument(name) { type = NavType.StringType; nullable = true; defaultValue = null }
+                },
             ) { e ->
                 ReportScreen(
                     startPositive = e.arguments?.getString("kind") == "positive",
+                    plate = e.arguments?.getString("plate"),
+                    taxiNumber = e.arguments?.getString("number"),
                     onDoneToMap = { go(Tab.MAP.route) },
                     onDoneToHome = { go(Tab.HOME.route) },
                     onEmergency = { nav.navigate("emergency") },
@@ -139,9 +143,16 @@ private fun App() {
                 )
             }
             composable(Tab.TAXI.route) {
-                TaxiScreen(onOpenList = { taxi, filter ->
-                    nav.navigate("taxi/${taxi.id}/reports?polarity=${filter.name}&title=${Uri.encode(taxi.title())}")
-                })
+                TaxiScreen(
+                    onOpenList = { taxi, filter ->
+                        nav.navigate("taxi/${taxi.id}/reports?polarity=${filter.name}&title=${Uri.encode(taxi.title())}")
+                    },
+                    // a fresh form for this taxi, not the draft kept under the report tab
+                    onReport = { taxi, positive ->
+                        val who = taxi.plate?.let { "plate=${Uri.encode(it)}" } ?: "number=${Uri.encode(taxi.taxiNumber.orEmpty())}"
+                        nav.navigate("${Tab.REPORT.route}?kind=${if (positive) "positive" else "negative"}&$who")
+                    },
+                )
             }
             composable(
                 "taxi/{id}/reports?polarity={polarity}&title={title}",

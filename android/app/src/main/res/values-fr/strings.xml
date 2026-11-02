@@ -218,6 +218,10 @@
     <string name="taxi_reports_empty">Aucun signalement publié dans cette catégorie.</string>
     <string name="taxi_reports_more">Voir plus</string>
     <string name="taxi_see_all">Voir les signalements et retours</string>
+    <string name="taxi_liked">Apprécié par les passagers</string>
+    <string name="taxi_liked_hint" formatted="false">Au moins 8 retours positifs de 5 personnes différentes sur les 12 derniers mois, au moins 80 % d\'avis positifs, et aucun problème grave signalé pendant cette période.</string>
+    <string name="taxi_praise">Féliciter ce taxi</string>
+    <string name="taxi_report">Signaler un problème</string>
     <string name="taxi_disclaimer">Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne.</string>
 
     <!-- Phase 9: passenger help -->

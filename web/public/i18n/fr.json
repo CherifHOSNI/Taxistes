@@ -91,7 +91,28 @@
     "negative": "{{count}} problème(s)",
     "reliability": "Fiabilité : {{high}} élevée · {{medium}} moyenne · {{low}} faible",
     "weightedShare": "{{share}} % positif en pondérant par la fiabilité",
-    "seeAll": "Voir les signalements et retours"
+    "seeAll": "Voir les signalements et retours",
+    "liked": {
+      "label": "Apprécié par les passagers",
+      "hint": "Au moins 8 retours positifs de 5 personnes différentes sur les 12 derniers mois, au moins 80 % d'avis positifs, et aucun problème grave signalé pendant cette période."
+    },
+    "actions": {
+      "title": "Vous êtes dans ce taxi ?",
+      "checkPlate": "Vérifiez que la plaque ci-dessous est bien celle du taxi : le QR code a pu être collé dans un autre véhicule.",
+      "report": "Signaler un problème",
+      "praise": "Féliciter ce taxi",
+      "qr": "QR code à afficher dans ce taxi"
+    },
+    "qr": {
+      "title": "QR code du taxi",
+      "lead": "Imprimez cette feuille et collez-la à l'intérieur du taxi. Les passagers qui la scannent arrivent sur la fiche de ce taxi, d'où ils peuvent le féliciter ou signaler un problème.",
+      "print": "Imprimer",
+      "back": "Retour à la fiche",
+      "sheetTitle": "Comment était votre course ?",
+      "sheetBody": "Scannez pour féliciter ce taxi ou signaler un problème. Anonyme et gratuit.",
+      "missing": "Indiquez une plaque, ou un numéro et un gouvernorat.",
+      "alt": "QR code menant à la fiche du taxi {{taxi}}"
+    }
   },
   "report": {
     "title": "Signaler un incident",

@@ -1274,6 +1274,8 @@ export interface components {
             byIncidentType?: {
                 [key: string]: number;
             };
+            /** @description "Liked by passengers" badge: enough praise from several devices over the last 12 months, a high reliability-weighted positive share, and no serious problem reported in that time */
+            liked?: boolean;
             /** Format: date-time */
             firstReportedAt?: string;
             /** Format: date-time */

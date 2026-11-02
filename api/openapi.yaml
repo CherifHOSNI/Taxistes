@@ -2231,6 +2231,11 @@ components:
             type: integer
             format: int64
           description: Report count per incident type code
+        liked:
+          type: boolean
+          description: "\"Liked by passengers\" badge: enough praise from several\
+            \ devices over the last 12 months, a high reliability-weighted positive\
+            \ share, and no serious problem reported in that time"
         firstReportedAt:
           type: string
           format: date-time

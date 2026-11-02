@@ -181,6 +181,6 @@ public class TaxiService {
 		return stats.statsFor(taxi.getId()).map(s -> new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(),
 				taxi.getTaxiNumber(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.positive(),
 				s.total() - s.positive(), new TaxiSummaryDto.ReliabilityCounts(s.low(), s.medium(), s.high()),
-				s.weightedPositiveShare(), s.byIncidentType(), s.firstReportedAt(), s.lastReportedAt()));
+				s.weightedPositiveShare(), s.byIncidentType(), stats.liked(taxi.getId()), s.firstReportedAt(), s.lastReportedAt()));
 	}
 }

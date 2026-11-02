@@ -27,10 +27,12 @@ class TaxiStatsRepository {
 
 	private final JdbcClient jdbc;
 	private final TaxistesProperties.Taxis threshold;
+	private final TaxistesProperties.Taxis.Badge badge;
 
 	TaxiStatsRepository(JdbcClient jdbc, TaxistesProperties properties) {
 		this.jdbc = jdbc;
 		this.threshold = properties.taxis();
+		this.badge = properties.taxis().badge();
 	}
 
 	/**
@@ -73,6 +75,35 @@ class TaxiStatsRepository {
 				.list()
 				.forEach(e -> stats.byIncidentType().put(e.getKey(), e.getValue())));
 		return totals;
+	}
+
+	/**
+	 * The "liked by passengers" badge, over the published reports of the badge window: enough praise from enough
+	 * devices, a high reliability-weighted positive share, and no serious problem. A taxi with no report in the
+	 * window gets no badge (the aggregates are null, so the condition is not true).
+	 */
+	boolean liked(UUID taxiId) {
+		return jdbc.sql("""
+				SELECT coalesce(
+				       count(*) FILTER (WHERE t.polarity = 'POSITIVE') >= :minPraise
+				   AND count(DISTINCT COALESCE(r.reporter_user_id::text, r.anon_install_hash))
+				           FILTER (WHERE t.polarity = 'POSITIVE') >= :minDevices
+				   AND coalesce(sum(rr.weight) FILTER (WHERE t.polarity = 'POSITIVE'), 0)::float8 / sum(rr.weight) >= :minShare
+				   AND count(*) FILTER (WHERE t.polarity = 'NEGATIVE' AND t.severity >= :cancelSeverity) = 0,
+				       false)
+				FROM report r
+				JOIN incident_type t ON t.code = r.incident_type_code
+				JOIN report_reliability rr ON rr.report_id = r.id AND rr.taxi_id = :id
+				WHERE r.taxi_id = :id AND r.status = 'PUBLISHED' AND r.occurred_at >= now() - :window * interval '1 second'
+				""")
+				.param("id", taxiId)
+				.param("minPraise", badge.minPraise())
+				.param("minDevices", badge.minDevices())
+				.param("minShare", badge.minShare())
+				.param("cancelSeverity", badge.cancelSeverity())
+				.param("window", badge.window().toSeconds())
+				.query(Boolean.class)
+				.single();
 	}
 
 	/** Reports of one taxi weighted by reliability (1, 2 or 3 each): all of them, and the positive ones. */

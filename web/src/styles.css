@@ -740,4 +740,36 @@ dialog::backdrop {
     font-size: 9.5pt;
     color: #333;
   }
+
+  /* the taxi QR sheet: alone on the page, large enough to scan from the back seat */
+  .print-qr,
+  .print-qr * {
+    visibility: visible;
+  }
+
+  .print-qr {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    border: none;
+    box-shadow: none;
+    color: #000;
+    font-size: 16pt;
+  }
+
+  .print-qr svg.code {
+    width: 120mm;
+  }
+
+  .print-qr .sheet-brand {
+    font-size: 28pt;
+  }
+
+  .print-qr h2 {
+    font-size: 24pt;
+  }
+
+  .print-qr .plate {
+    font-size: 22pt;
+  }
 }

@@ -8028,6 +8028,52 @@
         }
       }
     },
+    "taxi.liked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liked by passengers"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apprécié par les passagers"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محبوب عند الركّاب"
+          }
+        }
+      }
+    },
+    "taxi.liked.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 8 positive reports from 5 different people over the last 12 months, at least 80 % positive, and no serious problem reported in that time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au moins 8 retours positifs de 5 personnes différentes sur les 12 derniers mois, au moins 80 % d'avis positifs, et aucun problème grave signalé pendant cette période."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الأقل 8 آراء باهية من 5 عباد مختلفين في الـ12 شهر اللي فاتو، 80 % آراء باهية على الأقل، وحتى مشكل خطير ما تسجّل في الوقت هذا."
+          }
+        }
+      }
+    },
     "taxi.noReports.body": {
       "extractionState": "manual",
       "localizations": {

@@ -9,17 +9,19 @@ import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, typeColor } from '../core/reference-data';
 import { Icon } from '../shared/icon';
+import { LikedBadge } from '../shared/liked-badge';
 import { PlateView } from '../shared/plate-view';
 
 type Criteria = 'plate' | 'number';
 
 /**
  * Public taxi information. The search criteria live in the URL (`?plate=` or `?number=&governorate=`)
- * so a result can be shared; the lookup itself is anonymous.
+ * so a result can be shared; the lookup itself is anonymous. `?qr=1` marks a visit from the QR code stuck in
+ * the car: the passenger is asked to check the plate before reporting or praising.
  */
 @Component({
   selector: 'app-taxi-page',
-  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, PlateView],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, Icon, LikedBadge, PlateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './taxi-page.html',
   styleUrl: './taxi-page.css',
@@ -29,6 +31,7 @@ export class TaxiPage {
   readonly plate = input<string>();
   readonly number = input<string>();
   readonly governorate = input<string>();
+  readonly qr = input<string>();
 
   private readonly api = inject(PublicApi);
   private readonly router = inject(Router);
@@ -80,6 +83,24 @@ export class TaxiPage {
   /** Share of praise where reliable reports weigh more, in percent. */
   protected weightedShare(taxi: TaxiSummary): number {
     return Math.round((taxi.weightedPositiveShare ?? 0) * 100);
+  }
+
+  /** The report form, filled with this taxi; `kind=positive` opens it as praise. */
+  protected reportParams(taxi: TaxiSummary | null, positive: boolean): Record<string, string | undefined> {
+    const plate = taxi ? taxi.plate : this.plate()?.trim();
+    return {
+      kind: positive ? 'positive' : undefined,
+      plate: plate || undefined,
+      number: plate ? undefined : (taxi?.taxiNumber ?? this.number()?.trim()) || undefined,
+    };
+  }
+
+  /** The printable QR sheet of this taxi; a number needs its governorate to name one car. */
+  protected qrParams(taxi: TaxiSummary): Record<string, string | undefined> | null {
+    if (taxi.plate) return { plate: taxi.plate };
+    return taxi.taxiNumber && taxi.governorate?.code
+      ? { number: taxi.taxiNumber, governorate: taxi.governorate.code }
+      : null;
   }
 
   /** The list page gets the plate and number too, only to title itself. */

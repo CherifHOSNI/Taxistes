@@ -213,6 +213,8 @@ nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
     /// Share of praise (0…1) where a report weighs 1, 2 or 3 by its reliability.
     var weightedPositiveShare: Double?
     var byIncidentType: [String: Int]
+    /// "Liked by passengers": enough praise from several devices over 12 months, and no serious problem.
+    var liked: Bool?
     var firstReportedAt: Date?
     var lastReportedAt: Date?
 }

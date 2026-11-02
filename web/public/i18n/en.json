@@ -91,7 +91,28 @@
     "negative": "{{count}} problem(s)",
     "reliability": "Reliability: {{high}} high · {{medium}} medium · {{low}} low",
     "weightedShare": "{{share}}% positive, weighted by reliability",
-    "seeAll": "See the reports and reviews"
+    "seeAll": "See the reports and reviews",
+    "liked": {
+      "label": "Liked by passengers",
+      "hint": "At least 8 positive reports from 5 different people over the last 12 months, at least 80 % positive, and no serious problem reported in that time."
+    },
+    "actions": {
+      "title": "Are you in this taxi?",
+      "checkPlate": "Check that the plate below is the one on the taxi: the QR code may have been stuck in another vehicle.",
+      "report": "Report a problem",
+      "praise": "Praise this taxi",
+      "qr": "QR code to display in this taxi"
+    },
+    "qr": {
+      "title": "Taxi QR code",
+      "lead": "Print this sheet and stick it inside the taxi. Passengers who scan it land on this taxi's page, where they can praise it or report a problem.",
+      "print": "Print",
+      "back": "Back to the taxi",
+      "sheetTitle": "How was your ride?",
+      "sheetBody": "Scan to praise this taxi or report a problem. Anonymous and free.",
+      "missing": "Give a plate, or a number and a governorate.",
+      "alt": "QR code leading to the page of taxi {{taxi}}"
+    }
   },
   "report": {
     "title": "Report an incident",
