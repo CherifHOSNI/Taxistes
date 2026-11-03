@@ -99,6 +99,18 @@ legend + * {
   margin-block-end: 16px;
 }
 
+/* taxi, taxi collectif, louage: above the types, which depend on it */
+.vehicle-switch {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block-end: 12px;
+}
+
+.vehicle-switch label {
+  flex: 1;
+  text-align: center;
+}
+
 .kind-switch label {
   flex: 1;
   text-align: center;
@@ -107,4 +119,20 @@ legend + * {
 .kind-switch .good input:checked + span {
   background: var(--good);
   color: #fff;
+}
+
+.summary-action {
+  margin-block-start: 20px;
+}
+
+.summary-action .btn {
+  gap: 8px;
+}
+
+.summary-action p {
+  margin: 6px 0 0;
+}
+
+.help-links {
+  margin-block-start: 20px;
 }

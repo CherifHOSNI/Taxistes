@@ -29,6 +29,8 @@ class ReportDraftTest {
         assertNull(r.location)
         assertNull(r.plate)
         assertNull(r.taxiNumber)
+        assertEquals(CreateReportRequest.VehicleKind.TAXI, r.vehicleKind)
+        assertEquals(CreateReportRequest.VehicleKind.LOUAGE, base.copy(vehicle = Vehicle.LOUAGE).toRequest().vehicleKind)
     }
 
     @Test
@@ -48,7 +50,7 @@ class ReportDraftTest {
         val r = base.copy(mode = Mode.AREA, area = area, lat = 36.80651, lon = 10.18149).toRequest(ZoneOffset.ofHours(1))
         assertEquals(ReportLocation(ReportLocation.Mode.AREA, areaCode = "TN-12-51"), r.location)
         val body = json(r)
-        assertEquals("""{"incidentType":"REFUSED_TO_STOP","occurredAt":"2026-10-29T14:05:00+01:00","location":{"mode":"AREA","areaCode":"TN-12-51"}}""", body)
+        assertEquals("""{"incidentType":"REFUSED_TO_STOP","occurredAt":"2026-10-29T14:05:00+01:00","location":{"mode":"AREA","areaCode":"TN-12-51"},"vehicleKind":"TAXI"}""", body)
         assertFalse(body, Regex("\"(lat|lon|point)\"|36\\.8|10\\.18").containsMatchIn(body))
     }
 

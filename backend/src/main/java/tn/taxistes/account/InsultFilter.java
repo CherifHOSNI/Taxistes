@@ -4,13 +4,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import tn.taxistes.common.Folding;
 
 /**
  * Refuses public names that contain an insult, in French, English or Tunisian derja (Arabizi or Arabic script).
@@ -65,13 +65,9 @@ final class InsultFilter {
 				.anyMatch(t -> !t.isEmpty() && WORDS.matcher(t).matches());
 	}
 
-	/** Lower case, no accents, harakat or tatweel; أ إ آ → ا, ة → ه, ى → ي. */
+	/** See {@link Folding#fold}. */
 	static String fold(String s) {
-		return Normalizer.normalize(s, Normalizer.Form.NFD)
-				.toLowerCase(Locale.ROOT)
-				.replaceAll("[\\p{M}\\u0640]", "")
-				.replace('ة', 'ه')
-				.replace('ى', 'ي');
+		return Folding.fold(s);
 	}
 
 	private static String leet(String s) {

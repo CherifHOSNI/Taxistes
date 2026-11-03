@@ -18,6 +18,6 @@ class IncidentTypes(private val api: TaxonomyApi, private val language: () -> St
 
     suspend fun get(): List<IncidentTypeDto> = mutex.withLock {
         val lang = language()
-        cached?.takeIf { it.first == lang }?.second ?: call { api.incidentTypes(polarity = "ALL") }.also { cached = lang to it }
+        cached?.takeIf { it.first == lang }?.second ?: call { api.incidentTypes(polarity = "ALL", vehicleKind = "ALL") }.also { cached = lang to it }
     }
 }

@@ -38,7 +38,7 @@ struct ProfileView: View {
             } else {
                 signedOut
             }
-            Section(l.t("profile.preferences")) {
+            Section {
                 Picker(selection: Binding(get: { l.language }, set: { language in
                     l.language = language
                     if session.isSignedIn { Task { try? await updateLocale(language) } }
@@ -49,6 +49,10 @@ struct ProfileView: View {
                 }
                 .accessibilityIdentifier("profile.language")
                 NavigationLink { AboutView() } label: { Label(l.t("nav.about"), systemImage: "lock.shield") }
+                NavigationLink { RightsView() } label: { Label(l.t("help.rights"), systemImage: "book.closed") }
+            } header: {
+                // the system header grey is too light for the audit
+                Text(l.t("profile.preferences")).foregroundStyle(Theme.secondary)
             }
             if session.isSignedIn {
                 Section {

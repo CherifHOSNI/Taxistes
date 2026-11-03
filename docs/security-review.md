@@ -40,12 +40,21 @@ built yet, see the open points.
 - The API sends `X-Frame-Options: DENY`, `nosniff` and `Cache-Control: no-store`. Staff accounts use password +
   TOTP, lock out after failed logins, and get 2 h tokens on their own filter chain.
 
+## Deployment (2026-11-03, `infra/prod`)
+
+Caddy is the TLS front end and the only published container. Run locally end to end (see its README):
+
+- HSTS (two years, subdomains), no `Server` header, `http` redirected to `https`.
+- One rate-limit bucket per visitor, through the web domain (Caddy → nginx → API) as through the API domain
+  (Caddy → API). A forged `X-Forwarded-For` is ignored, and another client keeps its own bucket.
+- Caddy's access log keeps neither the address nor the headers nor the query string. nginx's never had them.
+- `ADMIN_ALLOW` restricts `/api/v1/admin/*` at the proxy (everyone by default).
+- Backups: `pg_dump` encrypted with `age` for a key that never sits on the server, then copied off the VPS.
+- Found while running it: an empty `SPRING_MAIL_HOST` made Spring build an SMTP client for localhost, and the
+  mail health check then marked the API down. A blank host now counts as unset, and health ignores SMTP.
+
 ## Open points (in TODO.md)
 
-- **TLS front end** (Caddy, VPS deployment): HSTS, IP masking in its access log, and `set_real_ip_from` in the web
-  nginx so the API sees the visitor's address and not the proxy's.
-- **`/api/v1/admin/**`** is reachable from the internet (password + TOTP). Optionally restrict it by IP or VPN at
-  the proxy.
 - **Rate limits in memory**: one instance only (already listed).
 - **Key rotation** for the JWT, e-mail and pepper keys is impossible (already listed).
 - **Backups** of PostgreSQL: to define with the hosting (encrypted, off the VPS).

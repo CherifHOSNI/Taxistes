@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Size;
 import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
+import tn.taxistes.privacy.PersonalData;
 import tn.taxistes.report.ClientPlatform;
 import tn.taxistes.report.LocationMode;
 import tn.taxistes.report.ReportStatus;
@@ -103,7 +104,10 @@ public final class ModerationDtos {
 			+ "exact point.")
 	public record ModerationReportDto(UUID id, ReportStatus status, String incidentType, Instant occurredAt,
 			Instant createdAt, ClientPlatform platform, AttestationResult attestation, String language,
-			String description, String rawPlate, String rawTaxiNumber, LocationMode locationMode,
+			@Schema(description = "Contact data in it was already replaced when the report was sent") String description,
+			@Schema(description = "Words of the description that look like a first name, for the moderator to check: "
+					+ "a report must not name the driver") List<PersonalData.Span> nameHints,
+			String rawPlate, String rawTaxiNumber, LocationMode locationMode,
 			@Schema(description = "As stored: exact for EXACT, snapped for APPROXIMATE") LatLon point,
 			AreaDto area, AreaDto municipality, AreaDto delegation, AreaDto governorate,
 			@Schema(description = "Other reports from the same account or install, any status") long sameReporterReports,

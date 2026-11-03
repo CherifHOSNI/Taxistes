@@ -39,7 +39,8 @@ public final class PlateNormalizer {
 		return s.isEmpty() || s.length() > MAX_NUMBER ? Optional.empty() : Optional.of(s);
 	}
 
-	static String asciiDigits(String s) {
+	/** Arabic digits to ASCII, one char for one char, so indices in the result are indices in {@code s}. */
+	public static String asciiDigits(String s) {
 		StringBuilder out = new StringBuilder(s.length());
 		for (int i = 0; i < s.length(); i++) {
 			char c = s.charAt(i);

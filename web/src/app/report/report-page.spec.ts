@@ -2,6 +2,7 @@ import { ReportDraft, toLocalInput, toRequest } from './report-page';
 
 const blank: ReportDraft = {
   incidentType: 'REFUSED_TO_STOP',
+  vehicleKind: 'TAXI',
   plate: '',
   taxiNumber: '',
   occurredAt: '',
@@ -12,13 +13,25 @@ const blank: ReportDraft = {
 };
 
 describe('toRequest', () => {
-  it('sends only the incident type when nothing else is filled in', () => {
-    expect(toRequest(blank)).toEqual({ incidentType: 'REFUSED_TO_STOP' });
+  it('sends only the incident type and the vehicle when nothing else is filled in', () => {
+    expect(toRequest(blank)).toEqual({ incidentType: 'REFUSED_TO_STOP', vehicleKind: 'TAXI' });
+  });
+
+  it('sends the kind of vehicle', () => {
+    expect(toRequest({ ...blank, incidentType: 'OVERLOADED', vehicleKind: 'LOUAGE' })).toEqual({
+      incidentType: 'OVERLOADED',
+      vehicleKind: 'LOUAGE',
+    });
   });
 
   it('trims text and drops blank fields', () => {
     const request = toRequest({ ...blank, plate: '  123 TU 4567 ', taxiNumber: '   ', description: ' late ' });
-    expect(request).toEqual({ incidentType: 'REFUSED_TO_STOP', plate: '123 TU 4567', description: 'late' });
+    expect(request).toEqual({
+      incidentType: 'REFUSED_TO_STOP',
+      vehicleKind: 'TAXI',
+      plate: '123 TU 4567',
+      description: 'late',
+    });
   });
 
   it('snaps an approximate pin to the 100 m grid before sending it', () => {

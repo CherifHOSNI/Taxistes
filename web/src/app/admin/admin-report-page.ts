@@ -21,6 +21,25 @@ function actionsFor(status: ReportStatus | undefined, openFlags: number): Modera
   return actions;
 }
 
+export interface TextSegment {
+  text: string;
+  hint: boolean;
+}
+
+/** Cuts the text around the server's name hints (UTF-16 offsets, as in JavaScript), for <mark>. */
+export function segments(text: string, hints: readonly { start?: number; end?: number }[] = []): TextSegment[] {
+  const out: TextSegment[] = [];
+  let at = 0;
+  for (const { start = 0, end = 0 } of [...hints].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))) {
+    if (start < at || end <= start || end > text.length) continue;
+    if (start > at) out.push({ text: text.slice(at, start), hint: false });
+    out.push({ text: text.slice(start, end), hint: true });
+    at = end;
+  }
+  if (at < text.length) out.push({ text: text.slice(at), hint: false });
+  return out;
+}
+
 @Component({
   selector: 'app-admin-report-page',
   imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage],
@@ -64,7 +83,10 @@ function actionsFor(status: ReportStatus | undefined, openFlags: number): Modera
           </dl>
           <h2>{{ 'admin.report.description' | transloco }}</h2>
           @if (r.description) {
-            <blockquote [attr.lang]="r.language">{{ r.description }}</blockquote>
+            <blockquote [attr.lang]="r.language">@for (part of segments(r.description, r.nameHints); track $index) {@if (part.hint) {<mark>{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}</blockquote>
+            @if (r.nameHints?.length) {
+              <p class="muted">{{ 'admin.report.nameHints' | transloco }}</p>
+            }
           } @else {
             <p class="muted">{{ 'admin.report.noDescription' | transloco }}</p>
           }
@@ -144,6 +166,12 @@ function actionsFor(status: ReportStatus | undefined, openFlags: number): Modera
     .comment {
       overflow-wrap: anywhere;
     }
+    mark {
+      background: color-mix(in srgb, var(--warning) 30%, white);
+      color: inherit;
+      border-radius: 3px;
+      padding-inline: 2px;
+    }
   `,
 })
 export class AdminReportPage implements OnInit {
@@ -151,6 +179,7 @@ export class AdminReportPage implements OnInit {
   private readonly api = inject(AdminApi);
   protected readonly ref = inject(ReferenceData);
   protected readonly lang = inject(LanguageService).current;
+  protected readonly segments = segments;
 
   protected readonly report = signal<ModerationReport | null>(null);
   protected readonly note = signal('');

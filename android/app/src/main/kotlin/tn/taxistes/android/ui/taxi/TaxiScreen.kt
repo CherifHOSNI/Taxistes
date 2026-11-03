@@ -2,7 +2,18 @@ package tn.taxistes.android.ui.taxi
 
 import tn.taxistes.android.ui.common.typeColor
 import tn.taxistes.android.ui.theme.taxiButton
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,14 +72,16 @@ import tn.taxistes.api.models.LookupResponse
 import tn.taxistes.api.models.TaxiSummaryDto
 import java.text.DateFormat
 import java.util.Date
+import tn.taxistes.android.ui.common.vehicleLabel
 
 /**
  * Public taxi information, the same for everyone (§9.12). No account involved. [onOpenList] opens the list of a
- * taxi's reports, with the title to show over it.
+ * taxi's reports, with the title to show over it; [onReport] opens the report form filled with the taxi, as praise
+ * when its flag is true.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaxiScreen(onOpenList: (TaxiSummaryDto, ReportFilter) -> Unit) {
+fun TaxiScreen(onOpenList: (TaxiSummaryDto, ReportFilter) -> Unit, onReport: (TaxiSummaryDto, Boolean) -> Unit) {
     val c = container()
     val scope = rememberCoroutineScope()
     val lang = AppLanguage.current()
@@ -150,7 +163,8 @@ fun TaxiScreen(onOpenList: (TaxiSummaryDto, ReportFilter) -> Unit) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             val shown = r.matches.orEmpty().filter { (it.totalReports ?: 0) > 0 }
             if (shown.isEmpty()) Text(stringResource(R.string.taxi_none))
-            shown.forEach { TaxiCard(it, types, lang, onOpenList = { filter -> onOpenList(it, filter) }) }
+            shown.forEach { TaxiCard(it, types, lang, onOpenList = { filter -> onOpenList(it, filter) },
+                onReport = { positive -> onReport(it, positive) }) }
         }
 
         if (recent.isNotEmpty()) {
@@ -170,15 +184,22 @@ fun TaxiScreen(onOpenList: (TaxiSummaryDto, ReportFilter) -> Unit) {
     }
 }
 
-/** [onOpenList], when given, makes the problem and praise counts open the matching list of reports. */
+/**
+ * [onOpenList], when given, makes the problem and praise counts open the matching list of reports; [onReport] adds
+ * buttons to praise the taxi or report a problem with it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String, onOpenList: ((ReportFilter) -> Unit)? = null) {
+fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String, onOpenList: ((ReportFilter) -> Unit)? = null,
+             onReport: ((Boolean) -> Unit)? = null) {
     SectionCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            taxi.plate?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
+            taxi.plate?.let { Text(it, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.CenterVertically)) }
+            taxi.vehicleKind?.value?.takeIf { it != "TAXI" }?.let { AssistChip({}, { Text(stringResource(vehicleLabel(it))) }) }
             taxi.taxiNumber?.let { AssistChip({}, { Text("N° $it") }) }
             taxi.governorate?.name?.let { AssistChip({}, { Text(it) }) }
         }
+        if (taxi.liked == true) LikedBadge()
         Text((taxi.totalReports ?: 0).toInt().let { pluralStringResource(R.plurals.taxi_total, it, it) }, style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             val link = if (onOpenList != null) TextDecoration.Underline else null
@@ -205,6 +226,26 @@ fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String, o
                 Text(stringResource(R.string.taxi_see_all))
             }
         }
+        onReport?.let { report ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { report(true) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.taxi_praise)) }
+                OutlinedButton(onClick = { report(false) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.taxi_report)) }
+            }
+        }
+    }
+}
+
+/** "Liked by passengers" (Phase 11), with the rule behind it read out by TalkBack. */
+@Composable
+fun LikedBadge() {
+    val hint = stringResource(R.string.taxi_liked_hint)
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(Tokens.Good.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 4.dp)
+            .semantics(mergeDescendants = true) { stateDescription = hint },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Filled.Favorite, contentDescription = null, tint = Tokens.Good, modifier = Modifier.size(16.dp))
+        Text(stringResource(R.string.taxi_liked), color = Tokens.Good, style = MaterialTheme.typography.labelLarge)
     }
 }
 

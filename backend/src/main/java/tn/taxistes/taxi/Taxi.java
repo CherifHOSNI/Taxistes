@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -12,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import tn.taxistes.geo.AdminArea;
+import tn.taxistes.taxonomy.VehicleKind;
 
 /** A vehicle identity aggregated from reports. Identifies a car, never a person. */
 @Entity
@@ -36,6 +39,11 @@ public class Taxi {
 
 	@Column(name = "report_count")
 	private int reportCount;
+
+	/** The kind most of its live reports give; kept by {@link TaxiRepository#recomputeVehicleKind}. */
+	@Enumerated(EnumType.STRING)
+	@Column(name = "vehicle_kind", length = 16, insertable = false, updatable = false)
+	private VehicleKind vehicleKind;
 
 	protected Taxi() {
 	}
@@ -78,5 +86,9 @@ public class Taxi {
 
 	public int getReportCount() {
 		return reportCount;
+	}
+
+	public VehicleKind getVehicleKind() {
+		return vehicleKind == null ? VehicleKind.TAXI : vehicleKind;
 	}
 }

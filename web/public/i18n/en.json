@@ -13,7 +13,9 @@
     "language": "Language",
     "about": "Privacy & about",
     "home": "Home",
-    "taxiShort": "Taxis"
+    "taxiShort": "Taxis",
+    "emergency": "Emergency",
+    "rights": "Your rights"
   },
   "footer": {
     "tagline": "Anonymous reports, no ads, no trackers.",
@@ -29,7 +31,8 @@
     "backToMap": "Back to the map",
     "captcha": "Please complete the check above, which shows you are not a robot.",
     "close": "Close",
-    "save": "Save"
+    "save": "Save",
+    "retry": "Try again"
   },
   "errors": {
     "offline": "No connection. Check your network and try again.",
@@ -59,7 +62,8 @@
     "countTruncated": "More than {{count}} reports: zoom in to see them all",
     "legend": "Legend",
     "severity": "Severity",
-    "openReport": "Open report"
+    "openReport": "Open report",
+    "pois": "Show places: airports, stations, louage and taxi ranks"
   },
   "taxi": {
     "title": "Look up a taxi",
@@ -87,7 +91,28 @@
     "negative": "{{count}} problem(s)",
     "reliability": "Reliability: {{high}} high · {{medium}} medium · {{low}} low",
     "weightedShare": "{{share}}% positive, weighted by reliability",
-    "seeAll": "See the reports and reviews"
+    "seeAll": "See the reports and reviews",
+    "liked": {
+      "label": "Liked by passengers",
+      "hint": "At least 8 positive reports from 5 different people over the last 12 months, at least 80 % positive, and no serious problem reported in that time."
+    },
+    "actions": {
+      "title": "Are you in this taxi?",
+      "checkPlate": "Check that the plate below is the one on the taxi: the QR code may have been stuck in another vehicle.",
+      "report": "Report a problem",
+      "praise": "Praise this taxi",
+      "qr": "QR code to display in this taxi"
+    },
+    "qr": {
+      "title": "Taxi QR code",
+      "lead": "Print this sheet and stick it inside the taxi. Passengers who scan it land on this taxi's page, where they can praise it or report a problem.",
+      "print": "Print",
+      "back": "Back to the taxi",
+      "sheetTitle": "How was your ride?",
+      "sheetBody": "Scan to praise this taxi or report a problem. Anonymous and free.",
+      "missing": "Give a plate, or a number and a governorate.",
+      "alt": "QR code leading to the page of taxi {{taxi}}"
+    }
   },
   "report": {
     "title": "Report an incident",
@@ -133,7 +158,7 @@
     "details": {
       "title": "Details",
       "label": "Description",
-      "hint": "Never published: only moderators read it. Don't write names or phone numbers.",
+      "hint": "Never published: only moderators read it. Don't write names or phone numbers: numbers, e-mails and links are removed automatically.",
       "required": "Describe the incident when you choose “Other”."
     },
     "submit": {
@@ -156,7 +181,9 @@
       "area": "Placed in: {{name}}",
       "titlePositive": "Thanks for the feedback",
       "publishedPositive": "It already counts in this taxi’s summary and in the ranking.",
-      "toHome": "See the ranking"
+      "toHome": "See the ranking",
+      "masked": "To protect privacy, we removed the contact details your description contained (number, e-mail, link or account).",
+      "help": "Need help?"
     },
     "titlePositive": "Praise a good taxi",
     "leadPositive": "A decent driver deserves credit. No account needed.",
@@ -304,7 +331,7 @@
     },
     "noTrackers": {
       "title": "No trackers",
-      "body": "No audience analytics and no ads. During the test phase the base map comes from OpenFreeMap; it will be self-hosted before launch."
+      "body": "No audience analytics and no ads. The base map is served from our own servers: no third party sees which part of the map you look at. Only test builds still use OpenFreeMap."
     },
     "vehicle": {
       "title": "A taxi is a vehicle",
@@ -316,7 +343,8 @@
     },
     "rights": {
       "title": "Your rights",
-      "body": "You can withdraw your reports or delete your account at any time under “My account”. IP addresses are only used to limit abuse, as a fingerprint that changes every day."
+      "body": "You can withdraw your reports or delete your account at any time under “My account”. IP addresses are only used to limit abuse, as a fingerprint that changes every day.",
+      "passenger": "Your rights as a taxi passenger"
     },
     "credits": {
       "title": "Sources and licences",
@@ -419,7 +447,8 @@
       "noFlags": "No flags.",
       "history": "History",
       "noHistory": "No decision yet.",
-      "automatic": "automatic"
+      "automatic": "automatic",
+      "nameHints": "Highlighted words look like a first name. A report must not name the driver: hide it if it does."
     },
     "action": {
       "PUBLISH": "Publish",
@@ -486,5 +515,97 @@
     "count": "{{count}} published report(s), latest first",
     "empty": "No published reports in this category.",
     "more": "Show more"
+  },
+  "emergency": {
+    "title": "Emergency",
+    "lead": "Tap a number to call it. Your phone asks you to confirm the call.",
+    "police": {
+      "name": "Police",
+      "when": "Assault, threats, theft, in towns"
+    },
+    "nationalGuard": {
+      "name": "National Guard",
+      "when": "The same emergencies, outside towns and on the roads"
+    },
+    "samu": {
+      "name": "SAMU",
+      "when": "Injury, feeling unwell: medical emergency"
+    },
+    "civilProtection": {
+      "name": "Civil Protection",
+      "when": "Accident, fire, someone trapped"
+    },
+    "offline": "This page also works offline.",
+    "safety": {
+      "title": "If you are still in the taxi",
+      "getOut": "Ask to get out in a busy, well-lit place.",
+      "note": "Note the taxi number and plate if you can do so safely.",
+      "share": "Send your location to someone close to you."
+    },
+    "toRights": "Your rights",
+    "toReport": "Report it later"
+  },
+  "rights": {
+    "title": "Your rights",
+    "provisional": "Provisional text, being reviewed by a lawyer. This is not legal advice.",
+    "updated": "Updated on {{date}}.",
+    "unavailable": "This page is not available yet. In an emergency, call 197.",
+    "toEmergency": "Emergency numbers"
+  },
+  "summary": {
+    "save": "Save the summary (PDF)",
+    "hint": "The PDF is made on your device: choose \"Save as PDF\" in the print window. Nothing is sent.",
+    "title": "Report summary",
+    "reference": "Reference",
+    "sentAt": "Sent on",
+    "type": "Problem",
+    "occurredAt": "Date and time of the events",
+    "plate": "Licence plate",
+    "taxiNumber": "Taxi number",
+    "place": "Place",
+    "description": "Description (as typed)",
+    "notGiven": "Not given",
+    "notComplaint": "This document sums up a report made on Taxistes. It is not a complaint: Taxistes sends nothing to the authorities. To file a complaint, go to the police (197) or the National Guard (193); you can attach this document. The published description may differ: contact details are removed from it.",
+    "generated": "Document made on {{date}} on the reporter's device."
+  },
+  "dictation": {
+    "start": "Dictate",
+    "stop": "Stop",
+    "hint": "Your browser recognises your voice on this device: the audio is not sent.",
+    "listening": "Listening…",
+    "nothing": "Nothing heard. Try again.",
+    "permission": "Dictation needs the microphone: allow it for this site.",
+    "failed": "Dictation stopped. Try again or type the text."
+  },
+  "stats": {
+    "link": "When do problems happen?",
+    "title": "When problems happen",
+    "lead": "Problem reports of the last 12 months, by day and 3-hour slot (Tunis time). By zone only, never by taxi.",
+    "zone": "Zone",
+    "allTunisia": "All of Tunisia",
+    "allTunisiaShown": "All of Tunisia.",
+    "pickZone": "Pick a zone (governorate, delegation or municipality)",
+    "period": "{{total}} problem reports from {{from}} to {{to}}.",
+    "tableLabel": "Reports by day and hour",
+    "caption": "Problem reports by weekday (rows) and 3-hour slot (columns)",
+    "day": "Day",
+    "total": "Total",
+    "fewer": "fewer than 5",
+    "legend": "<{{min}}: fewer than {{min}} reports, too few to draw a conclusion. The redder the cell, the more reports.",
+    "topTypes": "Most reported problems",
+    "forArea": "When do problems happen in {{name}}?"
+  },
+  "poi": {
+    "AIRPORT": "Airport",
+    "TRAIN_STATION": "Train station",
+    "BUS_STATION": "Bus / louage station",
+    "FERRY_TERMINAL": "Ferry port",
+    "TAXI_RANK": "Taxi rank"
+  },
+  "vehicle": {
+    "label": "Vehicle",
+    "TAXI": "Taxi",
+    "COLLECTIVE": "Shared taxi",
+    "LOUAGE": "Louage"
   }
 }

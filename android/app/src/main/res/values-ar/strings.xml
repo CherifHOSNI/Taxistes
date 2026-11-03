@@ -71,7 +71,7 @@
     <string name="level_NEIGHBOURHOOD">حومة</string>
     <string name="report_details_title">التفاصيل</string>
     <string name="report_details_label">الوصف</string>
-    <string name="report_details_hint">ما يتنشرش: يقراه كان المراقبين. ما تكتبش أسامي ولا نومروات تليفون.</string>
+    <string name="report_details_hint">ما يتنشرش: يقراه كان المراقبين. ما تكتبش أسامي ولا نومروات تليفون: النومروات والإيمايلات والروابط يتنحّاو وحدهم.</string>
     <string name="report_details_required">وصّف شنوّة صار كي تختار \"حاجة أخرى\".</string>
     <string name="report_summary">الملخّص</string>
     <string name="report_send">إبعث البلاغ</string>
@@ -82,6 +82,7 @@
     <string name="report_done_published">توّا راهو على الخريطة.</string>
     <string name="report_done_pending">باش يظهر كي يثبّت فيه مراقب.</string>
     <string name="report_done_area">تحطّ في: %1$s</string>
+    <string name="report_done_masked">باش نحميو الحياة الخاصة، نحّينا من الوصف متاعك المعلومات اللي فيها (نومرو، إيمايل، رابط ولا حساب).</string>
     <string name="report_queued_title">تحفظ في التليفون</string>
     <string name="report_queued_body">ما ثمّاش كونكسيون. البلاغ متاعك باش يتبعث وحدو كي يرجع الريزو، حتى كان سكّرت التطبيقة.</string>
     <string name="report_done_another">بلّغ على حاجة أخرى</string>
@@ -223,5 +224,105 @@
     <string name="taxi_reports_empty">ما فماش بلاغات منشورة في هالصنف.</string>
     <string name="taxi_reports_more">زيد ورّي</string>
     <string name="taxi_see_all">شوف البلاغات والآراء</string>
+    <string name="taxi_liked">محبوب عند الركّاب</string>
+    <string name="taxi_liked_hint" formatted="false">على الأقل 8 آراء باهية من 5 عباد مختلفين في الـ12 شهر اللي فاتو، 80 % آراء باهية على الأقل، وحتى مشكل خطير ما تسجّل في الوقت هذا.</string>
+    <string name="taxi_praise">اشكر التاكسي هذا</string>
+    <string name="taxi_report">بلّغ على مشكل</string>
     <string name="taxi_disclaimer">هالأرقام تلخّص بلاغات الركّاب. ما تثبتش غلطة وما تسمّي حتى حد.</string>
+
+    <!-- Phase 9: passenger help -->
+    <string name="help_emergency">طوارئ</string>
+    <string name="help_rights">حقوقك</string>
+    <string name="report_done_help">تحتاج معاونة؟</string>
+    <string name="emergency_title">طوارئ</string>
+    <string name="emergency_lead">إنقر على نومرو باش يتحلّ في التليفون، حاضر باش تعيّط.</string>
+    <string name="emergency_police">البوليس</string>
+    <string name="emergency_police_when">إعتداء، تهديد، سرقة، في المدينة</string>
+    <string name="emergency_national_guard">الحرس الوطني</string>
+    <string name="emergency_national_guard_when">نفس الحالات، برّا المدن وفي الطرقات</string>
+    <string name="emergency_samu">السامو</string>
+    <string name="emergency_samu_when">جرح، تعب: حالة صحية مستعجلة</string>
+    <string name="emergency_civil_protection">الحماية المدنية</string>
+    <string name="emergency_civil_protection_when">حادث، حريق، واحد محصور</string>
+    <string name="emergency_offline">الشاشة هاذي تخدم حتى بلا كونكسيون.</string>
+    <string name="emergency_safety_title">كان مازلت في التاكسي</string>
+    <string name="emergency_safety_get_out">أطلب تهبط في بلاصة فيها الناس وضوء.</string>
+    <string name="emergency_safety_note">أكتب نومرو التاكسي والماتريكيلة كان تنجم من غير خطر.</string>
+    <string name="emergency_safety_share">إبعث البلاصة متاعك لواحد قريب ليك.</string>
+    <string name="emergency_to_report">بلّغ من بعد</string>
+    <string name="rights_provisional">نصّ مؤقت، قاعد يراجع فيه محامي. هذا موش رأي قانوني.</string>
+    <string name="rights_updated">آخر تبديل: %1$s.</string>
+    <string name="rights_unavailable">الصفحة هاذي مازالت موش متوفّرة. كان فما حالة مستعجلة، عيّط لـ197.</string>
+    <string name="rights_to_emergency">نومروات الطوارئ</string>
+
+    <!-- Phase 9: PDF summary of a sent report -->
+    <string name="summary_save">سجّل الملخّص (PDF)</string>
+    <string name="summary_hint">الـPDF يتعمل في التليفون هذا ويتسجّل وين تحبّ. حتى شي ما يتبعث.</string>
+    <string name="summary_saved">الملخّص تسجّل.</string>
+    <string name="summary_failed">ما نجمناش نسجّلو الملخّص.</string>
+    <string name="summary_title">ملخّص البلاغ</string>
+    <string name="summary_reference">المرجع</string>
+    <string name="summary_sent_at">تبعث نهار</string>
+    <string name="summary_type">المشكلة</string>
+    <string name="summary_occurred_at">نهار ووقت الحادثة</string>
+    <string name="summary_plate">الماتريكيلة</string>
+    <string name="summary_taxi_number">نومرو التاكسي</string>
+    <string name="summary_place">البلاصة</string>
+    <string name="summary_description">الوصف (كيف ما كتبتو)</string>
+    <string name="summary_not_given">موش محدّد</string>
+    <string name="summary_not_complaint">الوثيقة هاذي تلخّص بلاغ عملتو على Taxistes. هاذي موش شكاية: Taxistes ما يبعث حتى شي للسلط. باش تقدّم شكاية، إمشي للبوليس (197) ولا للحرس الوطني (193)؛ تنجم تزيد معاها الوثيقة هاذي. الوصف المنشور ينجم يكون مختلف: تتنحّى منو وسائل الإتصال.</string>
+    <string name="summary_generated">وثيقة تعملت نهار %1$s في تليفون صاحب البلاغ.</string>
+
+    <!-- Phase 9: on-device dictation -->
+    <string name="dictation_start">إحكي</string>
+    <string name="dictation_stop">وقّف</string>
+    <string name="dictation_hint">الصوت يتعرف عليه في التليفون هذا: عمرو ما يتبعث.</string>
+    <string name="dictation_listening">نسمع فيك…</string>
+    <string name="dictation_nothing">ما سمعنا شي. عاود قرّب من التليفون.</string>
+    <string name="dictation_language">الإملاء موش متوفّر باللغة هاذي في التليفون هذا.</string>
+    <string name="dictation_permission">الإملاء يحتاج الميكرو: سمحلو في إعدادات التليفون.</string>
+    <string name="dictation_failed">الإملاء وقف. عاود جرّب ولا أكتب النص.</string>
+
+    <!-- Phase 10: when problems happen -->
+    <string name="stats_link">وقتاش يصيرو المشاكل؟</string>
+    <string name="stats_title">وقتاش يصيرو المشاكل</string>
+    <string name="stats_lead">بلاغات المشاكل في الـ12 شهر اللي فاتو، حسب النهار وكل 3 سوايع (بتوقيت تونس). حسب المنطقة برك، عمرو ما حسب التاكسي.</string>
+    <string name="stats_zone">المنطقة</string>
+    <string name="stats_all_tunisia">تونس الكل</string>
+    <string name="stats_all_tunisia_shown">تونس الكل.</string>
+    <string name="stats_pick_zone">إختار منطقة</string>
+    <string name="stats_period">%1$d بلاغ على مشاكل من %2$s لـ%3$s.</string>
+    <string name="stats_total">المجموع</string>
+    <string name="stats_fewer">أقل من 5</string>
+    <string name="stats_legend">&lt;%1$d: أقل من %1$d بلاغات، قليل برشا باش نستنتجو حاجة. كل ما الخانة حمرا أكثر، كل ما البلاغات أكثر.</string>
+    <string name="stats_top_types">المشاكل الأكثر تبليغ</string>
+    <string name="stats_for_area">وقتاش يصيرو المشاكل في %1$s؟</string>
+
+    <!-- Phase 10: points of interest -->
+    <string name="map_pois">البلايص</string>
+    <string name="map_pois_hint">المطارات، المحطات، محطات اللواجات والتاكسيات · © OpenStreetMap</string>
+    <string name="poi_AIRPORT">مطار</string>
+    <string name="poi_TRAIN_STATION">محطة تران</string>
+    <string name="poi_BUS_STATION">محطة كيران / لواجات</string>
+    <string name="poi_FERRY_TERMINAL">ميناء (باتو)</string>
+    <string name="poi_TAXI_RANK">محطة تاكسيات</string>
+    <string name="map_area_stats">وقتاش؟</string>
+    <string name="flag_open">بلّغ المودراتور على المحتوى هذا</string>
+    <string name="flag_title">شنوّة المشكل في البلاغ هذا؟</string>
+    <string name="flag_reason_FALSE_INFORMATION">غالط ولا يغلّط</string>
+    <string name="flag_reason_PERSONAL_DATA">يعرّف بشخص (اسم، نومرو، تصويرة…)</string>
+    <string name="flag_reason_OFFENSIVE">فيه سبّ</string>
+    <string name="flag_reason_SPAM">سبام ولا تفدليك</string>
+    <string name="flag_reason_OTHER">حاجة أخرى</string>
+    <string name="flag_comment">تفاصيل للمودراتور</string>
+    <string name="flag_hint">كان المودراتور يقراوه. برشا تنبيهات يخبّيو البلاغ حتى يشوفوه.</string>
+    <string name="flag_pick_reason">اختار سبب.</string>
+    <string name="flag_send">ابعث للمودراتور</string>
+    <string name="flag_done">يعيشك. المودراتور باش يشوفو البلاغ هذا.</string>
+    <string name="flag_need_account">باش تنبّه على محتوى، لازمك حساب مجهول.</string>
+    <string name="flag_to_account">اعمل واحد</string>
+    <string name="vehicle_label">الكرهبة</string>
+    <string name="vehicle_TAXI">تاكسي</string>
+    <string name="vehicle_COLLECTIVE">تاكسي جماعي</string>
+    <string name="vehicle_LOUAGE">لواج</string>
 </resources>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Icon, IconName } from '../shared/icon';
@@ -6,7 +7,7 @@ import { Icon, IconName } from '../shared/icon';
 /** Privacy commitments, in the words of `docs/privacy-design.md`. */
 @Component({
   selector: 'app-about-page',
-  imports: [TranslocoPipe, Icon],
+  imports: [RouterLink, TranslocoPipe, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page page-narrow">
@@ -26,6 +27,7 @@ import { Icon, IconName } from '../shared/icon';
       <section class="card">
         <h2>{{ 'about.rights.title' | transloco }}</h2>
         <p>{{ 'about.rights.body' | transloco }}</p>
+        <p><a routerLink="/rights">{{ 'about.rights.passenger' | transloco }}</a></p>
       </section>
 
       <section class="card small muted">

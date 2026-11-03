@@ -10,9 +10,9 @@ export class ReferenceData {
   private readonly lang = inject(LanguageService).current;
 
   // The header makes the request differ per language, so switching language re-fetches.
-  /** Every type: problems (NEGATIVE) and praise for good taxis (POSITIVE). */
+  /** Every type: problems (NEGATIVE) and praise for good taxis (POSITIVE), for every kind of vehicle. */
   readonly incidentTypes = httpResource<IncidentType[]>(
-    () => ({ url: `${API}/incident-types`, params: { polarity: 'ALL' }, headers: { 'Accept-Language': this.lang() } }),
+    () => ({ url: `${API}/incident-types`, params: { polarity: 'ALL', vehicleKind: 'ALL' }, headers: { 'Accept-Language': this.lang() } }),
     { defaultValue: [] },
   );
 

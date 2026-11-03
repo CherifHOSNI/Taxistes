@@ -20,6 +20,10 @@ management:
     health:
       show-details: never
       show-components: never
+  health:
+    # an SMTP outage only affects e-mail recovery: it must not mark the API down and get it restarted
+    mail:
+      enabled: false
 
 spring:
   lifecycle:
@@ -36,6 +40,9 @@ taxistes:
     trust-proxy: ${TAXISTES_TRUST_PROXY:true}
   attestation:
     required: ${TAXISTES_ATTESTATION_REQUIRED:true}
+  rights:
+    # set true once a lawyer has validated the text of resources/content/rights.*.json
+    published: ${TAXISTES_RIGHTS_PUBLISHED:false}
 
 logging:
   level:

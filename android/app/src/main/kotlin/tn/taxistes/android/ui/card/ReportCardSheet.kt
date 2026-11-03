@@ -3,6 +3,20 @@ package tn.taxistes.android.ui.card
 import tn.taxistes.android.ui.common.typeColor
 import tn.taxistes.android.ui.common.ReliabilityChip
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
+import tn.taxistes.api.models.FlagRequest
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tn.taxistes.android.R
@@ -34,11 +50,12 @@ import tn.taxistes.android.ui.theme.Tokens
 import tn.taxistes.api.models.IncidentTypeDto
 import tn.taxistes.api.models.ReportCardDto
 import java.util.UUID
+import tn.taxistes.android.ui.common.vehicleLabel
 
 /** Anonymised public card: type, date, area (never a quartier), precision. Never free text or reporter. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
+fun ReportCardSheet(id: UUID, onDismiss: () -> Unit, onStats: (String) -> Unit = {}, onAccount: () -> Unit = {}) {
     val c = container()
     val lang = AppLanguage.current()
     var card by remember { mutableStateOf<ReportCardDto?>(null) }
@@ -67,6 +84,7 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
                 ReliabilityChip(r.reliability?.value)
                 Text(stringResource(R.string.reliability_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LabelValue(stringResource(R.string.vehicle_label), stringResource(vehicleLabel(r.vehicleKind?.value)))
                 LabelValue(stringResource(R.string.card_when), formatDateTime(r.occurredAt, lang))
                 val where = r.area?.name ?: stringResource(R.string.card_unknown_place)
                 val gov = r.governorate?.name?.takeIf { r.area?.level?.value != "GOVERNORATE" && it != r.area?.name }
@@ -79,8 +97,92 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit) {
                     else -> R.string.location_mode_none
                 }))
                 Text(stringResource(R.string.card_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // the statistics stop at the municipality: a quartier's card points to its governorate
+                val statsArea = if (r.area?.level?.value in setOf("NEIGHBOURHOOD", "SECTOR")) r.governorate else r.area ?: r.governorate
+                if (statsArea?.code != null && statsArea.name != null) {
+                    TextButton(onClick = { onStats(statsArea.code!!) }) { Text(stringResource(R.string.stats_for_area, statsArea.name!!)) }
+                }
+                HorizontalDivider()
+                FlagSection(id, signedIn = c.session.signedIn, onAccount = onAccount)
             }
             if (card == null && error == null) Text(stringResource(R.string.common_loading))
         }
     }
 }
+
+private val FLAG_REASONS = listOf(
+    FlagRequest.Reason.FALSE_INFORMATION to R.string.flag_reason_FALSE_INFORMATION,
+    FlagRequest.Reason.PERSONAL_DATA to R.string.flag_reason_PERSONAL_DATA,
+    FlagRequest.Reason.OFFENSIVE to R.string.flag_reason_OFFENSIVE,
+    FlagRequest.Reason.SPAM to R.string.flag_reason_SPAM,
+    FlagRequest.Reason.OTHER to R.string.flag_reason_OTHER,
+)
+
+/** Flagging for moderators (§9.12): signed-in accounts only, attested like a report. Always 204 on a repeat. */
+@Composable
+private fun FlagSection(id: UUID, signedIn: Boolean, onAccount: () -> Unit) {
+    val c = container()
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    var reason by remember { mutableStateOf<FlagRequest.Reason?>(null) }
+    var comment by remember { mutableStateOf("") }
+    var tried by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<Throwable?>(null) }
+
+    when {
+        done -> Text(stringResource(R.string.flag_done), color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        !signedIn -> Column {
+            Text(stringResource(R.string.flag_need_account), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onAccount) { Text(stringResource(R.string.flag_to_account)) }
+        }
+        !open -> TextButton(onClick = { open = true }, modifier = Modifier.testTag("flag-open")) { Text(stringResource(R.string.flag_open)) }
+        else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.flag_title), style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.selectableGroup()) {
+                FLAG_REASONS.forEach { (value, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().selectable(selected = reason == value, role = Role.RadioButton,
+                            onClick = { reason = value }).padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = reason == value, onClick = null)
+                        Text(stringResource(label), Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+            OutlinedTextField(comment, { comment = it.take(FLAG_COMMENT_MAX) }, Modifier.fillMaxWidth(), minLines = 2,
+                label = { Text(stringResource(R.string.flag_comment) + " (" + stringResource(R.string.common_optional) + ")") })
+            Text(stringResource(R.string.flag_hint), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (tried && reason == null) {
+                Text(stringResource(R.string.flag_pick_reason), color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            error?.let { ErrorCard(it) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !sending, modifier = Modifier.testTag("flag-send"), onClick = {
+                    tried = true
+                    val r = reason ?: return@Button
+                    sending = true
+                    error = null
+                    scope.launch {
+                        try {
+                            call { c.reportsApi.flag(id, FlagRequest(r, comment.trim().ifEmpty { null })) }
+                            done = true
+                        } catch (e: Exception) {
+                            error = e
+                        } finally {
+                            sending = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.flag_send)) }
+                OutlinedButton(onClick = { open = false }) { Text(stringResource(R.string.common_cancel)) }
+            }
+        }
+    }
+}
+
+private const val FLAG_COMMENT_MAX = 500

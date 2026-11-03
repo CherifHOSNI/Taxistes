@@ -53,6 +53,8 @@ struct ReportCardView: View {
         }
         Text(l.t("reliability.hint")).font(.footnote).foregroundStyle(Theme.secondary)
         Card {
+            row(l.t("vehicle.label"), l.t("vehicle.\(card.vehicleKind ?? VehicleKind.taxi.rawValue)"))
+            Divider()
             row(l.t("card.when"), card.occurredAt.map(l.dateTime) ?? "—")
             Divider()
             row(l.t("card.where"), place(card))
@@ -63,6 +65,17 @@ struct ReportCardView: View {
         }
         Label(l.t("card.privacy"), systemImage: "lock.shield")
             .font(.footnote).foregroundStyle(Theme.secondary)
+        // the statistics stop at the municipality: a quartier's card points to its governorate
+        let statsArea = card.area?.level == .neighbourhood || card.area?.level == .sector ? card.governorate : card.area ?? card.governorate
+        if let statsArea {
+            NavigationLink { StatsView(areaCode: statsArea.code) } label: {
+                Label(l.t("stats.forArea", statsArea.name), systemImage: "clock")
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("card.stats")
+        }
+        Divider()
+        FlagSection(reportId: id) { dismiss() }
     }
 
     private func place(_ card: ReportCard) -> String {
@@ -82,6 +95,98 @@ struct ReportCardView: View {
         do {
             card = try await app.api.report(id: id)
             error = nil
+        } catch {
+            self.error = error
+        }
+    }
+}
+
+/// Flagging for moderators (§9.12): signed-in accounts only, attested like a report.
+private struct FlagSection: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Localizer.self) private var l
+    let reportId: UUID
+    /// Closes the card, so the profile tab can be shown.
+    let close: () -> Void
+
+    @State private var open = false
+    @State private var reason: FlagRequest.Reason?
+    @State private var comment = ""
+    @State private var tried = false
+    @State private var sending = false
+    @State private var done = false
+    @State private var error: Error?
+
+    private static let commentMax = 500
+
+    var body: some View {
+        if done {
+            Label(l.t("flag.done"), systemImage: "checkmark.circle")
+                .font(.subheadline).foregroundStyle(Theme.good)
+                .accessibilityIdentifier("flag.done")
+        } else if !app.session.isSignedIn {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(l.t("flag.needAccount")).font(.subheadline).foregroundStyle(Theme.secondary)
+                Button(l.t("flag.toAccount")) { app.tab = .profile; close() }
+            }
+        } else if !open {
+            Button { open = true } label: { Label(l.t("flag.open"), systemImage: "flag") }
+                .accessibilityIdentifier("flag.open")
+        } else {
+            form
+        }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(l.t("flag.title")).font(.headline).foregroundStyle(Theme.ink)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(FlagRequest.Reason.allCases, id: \.self) { r in
+                    Button { reason = r } label: {
+                        HStack {
+                            Image(systemName: reason == r ? "largecircle.fill.circle" : "circle")
+                                .foregroundStyle(reason == r ? Theme.ink : Theme.secondary)
+                            Text(l.t("flag.reason.\(r.rawValue)")).foregroundStyle(Theme.ink)
+                            Spacer()
+                        }
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(reason == r ? [.isSelected] : [])
+                    .accessibilityIdentifier("flag.reason.\(r.rawValue)")
+                }
+            }
+            Text("\(l.t("flag.comment")) (\(l.t("common.optional")))").font(.subheadline).foregroundStyle(Theme.secondary)
+            TextField("", text: $comment, axis: .vertical)
+                .lineLimit(2...5)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel(l.t("flag.comment"))
+                .onChange(of: comment) { _, new in if new.count > Self.commentMax { comment = String(new.prefix(Self.commentMax)) } }
+            Text(l.t("flag.hint")).font(.footnote).foregroundStyle(Theme.secondary)
+            if tried && reason == nil {
+                Text(l.t("flag.pickReason")).font(.footnote).foregroundStyle(Theme.errorText)
+            }
+            if let error { ErrorBanner(message: l.message(for: error)) }
+            HStack {
+                Button(l.t("flag.send")) { Task { await send() } }
+                    .buttonStyle(.primary).disabled(sending)
+                    .accessibilityIdentifier("flag.send")
+                Button(l.t("common.cancel")) { open = false }.buttonStyle(.secondary)
+            }
+        }
+    }
+
+    private func send() async {
+        tried = true
+        guard let reason, !sending else { return }
+        sending = true
+        defer { sending = false }
+        let text = comment.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            try await app.api.flagReport(id: reportId, FlagRequest(reason: reason, comment: text.isEmpty ? nil : text))
+            error = nil
+            done = true
         } catch {
             self.error = error
         }

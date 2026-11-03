@@ -29,8 +29,11 @@ data class ReportUi(
     /** No network: the report waits in the outbox and is sent automatically. */
     val queued: Boolean = false,
 ) {
-    /** The types of the chosen kind: problems or praise. */
-    val shownTypes: List<IncidentTypeDto> get() = types.filter { it.isPositive == positive }
+    /** The types of the chosen kind (problems or praise) that apply to the chosen vehicle. */
+    val shownTypes: List<IncidentTypeDto>
+        get() = types.filter { t ->
+            t.isPositive == positive && (t.vehicleKinds == null || t.vehicleKinds!!.any { it.value == draft.vehicle.name })
+        }
     /** Praise only counts for an identified taxi (the server also wants a place with a number alone). */
     val taxiMissing: Boolean get() = positive && draft.plate.isEmpty() && draft.taxiNumber.isBlank()
     val needsDescription: Boolean get() = draft.incidentType == "OTHER"
@@ -106,6 +109,26 @@ class ReportViewModel(private val c: AppContainer, positive: Boolean) : ViewMode
     /** Switching between a problem and praise drops the type picked for the other kind. */
     fun setPositive(positive: Boolean) = _ui.update {
         if (it.positive == positive) it else it.copy(positive = positive, draft = it.draft.copy(incidentType = null), showErrors = false)
+    }
+
+    /** A type of another vehicle (a meter in a louage) is dropped when the vehicle changes. */
+    fun setVehicle(vehicle: Vehicle) = _ui.update { ui ->
+        val moved = ui.copy(draft = ui.draft.copy(vehicle = vehicle))
+        if (moved.shownTypes.any { it.code == ui.draft.incidentType }) moved else moved.copy(draft = moved.draft.copy(incidentType = null))
+    }
+
+    private var prefilled = false
+
+    /** `123TU4567` → series 123 and number 4567, as the plate fields take it; a taxi number alone otherwise. */
+    fun prefillTaxi(plate: String?, taxiNumber: String?, vehicle: String? = null) {
+        if (prefilled) return // once: a recreated screen keeps what the user changed since
+        prefilled = true
+        Vehicle.entries.firstOrNull { it.name == vehicle }?.let(::setVehicle)
+        val match = plate?.let { Regex("^(\\d+)TU(\\d+)$").find(it) }
+        when {
+            match != null -> edit { it.copy(plateSeries = match.groupValues[1], plateNumber = match.groupValues[2], taxiNumber = "") }
+            !taxiNumber.isNullOrBlank() -> edit { it.copy(plateSeries = "", plateNumber = "", taxiNumber = taxiNumber) }
+        }
     }
 
     fun reset() = _ui.update { ReportUi(positive = it.positive, types = it.types) }

@@ -28,8 +28,11 @@ class IncidentTypeController {
 	List<IncidentTypeDto> incidentTypes(
 			@Parameter(description = "NEGATIVE (default, the problems), POSITIVE (praise) or ALL")
 			@RequestParam(defaultValue = "NEGATIVE") String polarity,
+			@Parameter(description = "TAXI (default), COLLECTIVE, LOUAGE, or ALL with `vehicleKinds` on each type")
+			@RequestParam(defaultValue = "TAXI") String vehicleKind,
 			Locale locale) {
-		// NEGATIVE by default: app versions that predate positive reports keep listing problems only
-		return service.listActive(locale, Polarity.parseFilter(polarity));
+		// NEGATIVE by default: app versions that predate positive reports keep listing problems only.
+		// TAXI by default: versions that predate louages never offer a type they would then send for a taxi.
+		return service.listActive(locale, Polarity.parseFilter(polarity), VehicleKind.parseFilter(vehicleKind));
 	}
 }

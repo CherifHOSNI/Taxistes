@@ -23,7 +23,15 @@ struct MapContent: Equatable {
         let intensity: Double
     }
 
+    struct PoiPoint: Equatable {
+        let id: String
+        let kind: String
+        let name: String?
+        let coordinate: LatLon
+    }
     var mode: MapMode = .points
+    var showPois = false
+    var pois: [PoiPoint] = []
     var points: [Point] = []
     var heat: [HeatCell] = []
     var zones: [Zone] = []
@@ -97,6 +105,8 @@ struct ReportsMapView: UIViewRepresentable {
         private var pointsSource: MLNShapeSource?
         private var heatSource: MLNShapeSource?
         private var zonesSource: MLNShapeSource?
+        private var poisSource: MLNShapeSource?
+        private static let poiLayers = PoiBundle.kinds.map { "pois-\($0.kind)" } + ["poi-labels"]
 
         private static let pointLayers = (1...5).map { "points-\($0)" }
         private static let clusterLayer = "clusters"
@@ -119,6 +129,34 @@ struct ReportsMapView: UIViewRepresentable {
             fill.fillOpacity = NSExpression(forKeyPath: "opacity")
             fill.fillOutlineColor = NSExpression(forConstantValue: UIColor(hex: 0xC2410C))
             style.addLayer(fill)
+
+            // points of interest under the reports, labelled from street zoom on
+            let pois = MLNShapeSource(identifier: "pois", shape: nil, options: nil)
+            style.addSource(pois)
+            for (kind, color) in PoiBundle.kinds {
+                let layer = MLNCircleStyleLayer(identifier: "pois-\(kind)", source: pois)
+                layer.predicate = NSPredicate(format: "kind == %@", kind)
+                layer.circleColor = NSExpression(forConstantValue: UIColor(hex: color))
+                layer.circleRadius = NSExpression(forConstantValue: 5)
+                layer.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+                layer.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+                layer.isVisible = false
+                style.addLayer(layer)
+            }
+            let labels = MLNSymbolStyleLayer(identifier: "poi-labels", source: pois)
+            labels.minimumZoomLevel = 12
+            labels.text = NSExpression(forKeyPath: "name")
+            labels.textFontSize = NSExpression(forConstantValue: 12)
+            labels.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
+            labels.textColor = NSExpression(forConstantValue: UIColor(hex: 0x1B1F2A))
+            labels.textHaloColor = NSExpression(forConstantValue: UIColor.white)
+            labels.textHaloWidth = NSExpression(forConstantValue: 1.5)
+            labels.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.1)))
+            labels.textAnchor = NSExpression(forConstantValue: "top")
+            labels.textOptional = NSExpression(forConstantValue: true)
+            labels.isVisible = false
+            style.addLayer(labels)
+            poisSource = pois
 
             let heatmap = MLNHeatmapStyleLayer(identifier: "heatmap", source: heat)
             heatmap.heatmapWeight = NSExpression(forKeyPath: "weight")
@@ -202,6 +240,15 @@ struct ReportsMapView: UIViewRepresentable {
             }
             style.layer(withIdentifier: "heatmap")?.isVisible = content.mode == .heatmap
             style.layer(withIdentifier: Self.zoneLayer)?.isVisible = content.mode == .zones
+            if content.pois != rendered?.pois, let poisSource {
+                poisSource.shape = MLNShapeCollectionFeature(shapes: content.pois.map { poi in
+                    let feature = MLNPointFeature()
+                    feature.coordinate = CLLocationCoordinate2D(latitude: poi.coordinate.lat, longitude: poi.coordinate.lon)
+                    feature.attributes = ["kind": poi.kind, "name": poi.name ?? ""]
+                    return feature
+                })
+            }
+            for id in Self.poiLayers { style.layer(withIdentifier: id)?.isVisible = content.showPois }
             rendered = content
         }
 

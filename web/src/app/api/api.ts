@@ -19,7 +19,13 @@ export type TaxiSummary = Schemas['TaxiSummaryDto'];
 export type LookupResponse = Schemas['LookupResponse'];
 export type Ranking = Schemas['Ranking'];
 export type TaxiReportPage = Schemas['TaxiReportPage'];
+export type Rights = Schemas['RightsDto'];
+export type TimeStats = Schemas['TimeStats'];
+export type PoiBundle = Schemas['PoiBundle'];
+export type PoiKind = NonNullable<Schemas['Poi']['kind']>;
 export type Polarity = NonNullable<IncidentType['polarity']>;
+export type VehicleKind = NonNullable<CreateReportRequest['vehicleKind']>;
+export const VEHICLE_KINDS: VehicleKind[] = ['TAXI', 'COLLECTIVE', 'LOUAGE'];
 export type Reliability = NonNullable<ReportCard['reliability']>;
 export type IdentityDocumentType = NonNullable<Schemas['IdentityDocumentRequest']['type']>;
 export type ChallengeResponse = Schemas['ChallengeResponse'];
@@ -128,6 +134,11 @@ export class PublicApi {
       if (value) params = params.set(key, value);
     }
     return this.http.get<LookupResponse>(`${API}/taxis/lookup`, { params });
+  }
+
+  /** Airports, stations and taxi ranks for the map layer; names in the language sent. */
+  pois(lang: string): Observable<PoiBundle> {
+    return this.http.get<PoiBundle>(`${API}/pois`, { headers: { 'Accept-Language': lang } });
   }
 
   /** Public cards of one taxi's reports, latest first; 404 below the visibility threshold. */

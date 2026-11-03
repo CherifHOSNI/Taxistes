@@ -46,3 +46,5 @@ infra/gazetteer/.work/
 ### Base map build (downloaded inputs and output) ###
 infra/tiles/.work/
 infra/tiles/dist/
+infra/poi/.work/
+infra/prod/.smoke/

@@ -17,11 +17,12 @@ struct TaxiDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(Self.title(taxi, l))
-                        .font(.system(size: 32, weight: .bold, design: .monospaced))
+                        .font(.system(.largeTitle, design: .monospaced, weight: .bold))
                         .foregroundStyle(Theme.ink)
                         .environment(\.layoutDirection, .leftToRight)
                         .frame(maxWidth: .infinity, alignment: l.language == .ar ? .trailing : .leading)
                     Text(subtitle).font(.subheadline).foregroundStyle(Theme.secondary)
+                    if taxi.liked == true { LikedBadge() }
                 }
                 // each count opens the matching list of reports
                 HStack(spacing: 12) {
@@ -76,14 +77,15 @@ struct TaxiDetailView: View {
                 Label(l.t("taxi.disclaimer"), systemImage: "info.circle")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                 Button {
-                    app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil))
+                    app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil,
+                                                  vehicle: vehicle))
                 } label: {
                     Label(l.t("taxi.reportThis"), systemImage: "plus")
                 }
                 .buttonStyle(.primary)
                 Button {
                     app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil,
-                                                  governorate: taxi.governorate?.code, positive: true))
+                                                  governorate: taxi.governorate?.code, positive: true, vehicle: vehicle))
                 } label: {
                     Label(l.t("taxi.praiseThis"), systemImage: "hand.thumbsup")
                 }
@@ -95,8 +97,11 @@ struct TaxiDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private var vehicle: VehicleKind? { taxi.vehicleKind.flatMap(VehicleKind.init(rawValue:)) }
+
     private var subtitle: String {
         var parts: [String] = []
+        if let kind = taxi.vehicleKind, kind != VehicleKind.taxi.rawValue { parts.append(l.t("vehicle.\(kind)")) }
         if let governorate = taxi.governorate { parts.append(governorate.name) }
         if let number = taxi.taxiNumber, taxi.plate != nil { parts.append(l.t("taxi.numberShort", number)) }
         if let first = taxi.firstReportedAt { parts.append(l.t("taxi.firstSeen", l.monthYear(first))) }
@@ -109,8 +114,34 @@ struct TaxiDetailView: View {
 
     private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
         Card {
-            Text(value).font(.system(size: 34, weight: .bold)).foregroundStyle(color)
+            Text(value).font(.largeTitle.bold()).foregroundStyle(color)
             Text(label).font(.subheadline).foregroundStyle(Theme.secondary)
         }
+    }
+}
+
+/// "Liked by passengers" (Phase 11); VoiceOver reads the rule behind it after the label. [compact] keeps only the
+/// heart, for the narrow ranking rows (the label is still read out).
+struct LikedBadge: View {
+    @Environment(Localizer.self) private var l
+    var compact = false
+
+    var body: some View {
+        Group {
+            if compact {
+                Image(systemName: "heart.fill").font(.subheadline).foregroundStyle(Theme.good)
+                    .accessibilityLabel(l.t("taxi.liked"))
+            } else {
+                Label(l.t("taxi.liked"), systemImage: "heart.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Theme.good)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(Theme.good.opacity(0.12), in: .capsule)
+                    .accessibilityElement(children: .combine)
+            }
+        }
+        .accessibilityHint(l.t("taxi.liked.hint"))
+        .accessibilityIdentifier("taxi.liked")
     }
 }

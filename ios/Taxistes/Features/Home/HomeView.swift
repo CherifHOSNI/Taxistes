@@ -25,6 +25,29 @@ struct HomeView: View {
                 .foregroundStyle(.white)
                 .font(.body.weight(.semibold))
                 .accessibilityIdentifier("home.praise")
+                HStack(spacing: 10) {
+                    Button { app.showEmergency = true } label: {
+                        Label(l.t("help.emergency"), systemImage: "phone.fill").frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, 12)
+                    .foregroundStyle(Theme.errorText)
+                    .font(.body.weight(.semibold))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.error, lineWidth: 1.5))
+                    .accessibilityIdentifier("home.emergency")
+                    NavigationLink { RightsView() } label: {
+                        Label(l.t("help.rights"), systemImage: "book.closed").frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, 12)
+                    .foregroundStyle(Theme.ink)
+                    .font(.body.weight(.semibold))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).stroke(Theme.border, lineWidth: 1.5))
+                    .accessibilityIdentifier("home.rights")
+                }
+                NavigationLink { StatsView() } label: {
+                    Label(l.t("stats.link"), systemImage: "clock").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.secondary)
+                .accessibilityIdentifier("home.stats")
 
                 if let error {
                     ErrorBanner(message: l.message(for: error)) { Task { await load() } }
@@ -37,6 +60,9 @@ struct HomeView: View {
         }
         .background(Theme.background)
         .navigationDestination(for: TaxiSummary.self) { TaxiDetailView(taxi: $0) }
+        .navigationDestination(isPresented: Binding(get: { app.showEmergency }, set: { app.showEmergency = $0 })) {
+            EmergencyView(onReport: { app.startReport() })
+        }
         .refreshable { await load() }
         .task(id: l.language) { await load() }
     }
@@ -72,11 +98,15 @@ struct HomeView: View {
 
     private func row(_ rank: Int, _ taxi: TaxiSummary, _ color: Color) -> some View {
         HStack(spacing: 12) {
-            Text("\(rank)").font(.subheadline.bold()).foregroundStyle(color)
+            // ink on the light tint: the tint's own colour on it stays below the iOS audit's threshold
+            Text("\(rank)").font(.subheadline.bold()).foregroundStyle(Theme.ink)
                 .frame(width: 30, height: 30).background(color.opacity(0.15), in: .circle)
             VStack(alignment: .leading, spacing: 2) {
-                Text(TaxiDetailView.title(taxi, l)).font(.headline.monospaced()).foregroundStyle(Theme.ink)
-                    .environment(\.layoutDirection, .leftToRight)
+                HStack(spacing: 6) {
+                    Text(TaxiDetailView.title(taxi, l)).font(.headline.monospaced()).foregroundStyle(Theme.ink)
+                        .environment(\.layoutDirection, .leftToRight)
+                    if taxi.liked == true { LikedBadge(compact: true) }
+                }
                 if let governorate = taxi.governorate {
                     Text(governorate.name).font(.footnote).foregroundStyle(Theme.secondary)
                 }

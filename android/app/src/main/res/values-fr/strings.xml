@@ -71,7 +71,7 @@
     <string name="level_NEIGHBOURHOOD">Quartier</string>
     <string name="report_details_title">Détails</string>
     <string name="report_details_label">Description</string>
-    <string name="report_details_hint">Jamais publiée : seuls les modérateurs la lisent. N’écrivez ni nom ni numéro de téléphone.</string>
+    <string name="report_details_hint">Jamais publiée : seuls les modérateurs la lisent. N’écrivez ni nom ni numéro de téléphone : les numéros, e-mails et liens sont retirés automatiquement.</string>
     <string name="report_details_required">Décrivez l’incident quand vous choisissez « Autre ».</string>
     <string name="report_summary">Récapitulatif</string>
     <string name="report_send">Envoyer le signalement</string>
@@ -82,6 +82,7 @@
     <string name="report_done_published">Il est maintenant sur la carte.</string>
     <string name="report_done_pending">Il apparaîtra après vérification par un modérateur.</string>
     <string name="report_done_area">Placé dans : %1$s</string>
+    <string name="report_done_masked">Pour protéger la vie privée, nous avons retiré de votre description les coordonnées qu’elle contenait (numéro, e-mail, lien ou compte).</string>
     <string name="report_queued_title">Enregistré sur ce téléphone</string>
     <string name="report_queued_body">Pas de connexion. Votre signalement sera envoyé automatiquement dès que le téléphone retrouvera le réseau, même si vous fermez l’application.</string>
     <string name="report_done_another">Faire un autre signalement</string>
@@ -217,5 +218,105 @@
     <string name="taxi_reports_empty">Aucun signalement publié dans cette catégorie.</string>
     <string name="taxi_reports_more">Voir plus</string>
     <string name="taxi_see_all">Voir les signalements et retours</string>
+    <string name="taxi_liked">Apprécié par les passagers</string>
+    <string name="taxi_liked_hint" formatted="false">Au moins 8 retours positifs de 5 personnes différentes sur les 12 derniers mois, au moins 80 % d\'avis positifs, et aucun problème grave signalé pendant cette période.</string>
+    <string name="taxi_praise">Féliciter ce taxi</string>
+    <string name="taxi_report">Signaler un problème</string>
     <string name="taxi_disclaimer">Ces chiffres résument des signalements de passagers. Ils ne prouvent pas une faute et ne désignent aucune personne.</string>
+
+    <!-- Phase 9: passenger help -->
+    <string name="help_emergency">Urgence</string>
+    <string name="help_rights">Vos droits</string>
+    <string name="report_done_help">Besoin d\'aide ?</string>
+    <string name="emergency_title">Urgence</string>
+    <string name="emergency_lead">Touchez un numéro pour l\'ouvrir dans le téléphone, prêt à appeler.</string>
+    <string name="emergency_police">Police</string>
+    <string name="emergency_police_when">Agression, menace, vol, en ville</string>
+    <string name="emergency_national_guard">Garde nationale</string>
+    <string name="emergency_national_guard_when">Les mêmes urgences, hors des villes et sur les routes</string>
+    <string name="emergency_samu">SAMU</string>
+    <string name="emergency_samu_when">Blessure, malaise : urgence médicale</string>
+    <string name="emergency_civil_protection">Protection civile</string>
+    <string name="emergency_civil_protection_when">Accident, incendie, personne coincée</string>
+    <string name="emergency_offline">Cet écran fonctionne aussi sans connexion.</string>
+    <string name="emergency_safety_title">Si vous êtes encore dans le taxi</string>
+    <string name="emergency_safety_get_out">Demandez à descendre dans un endroit fréquenté et éclairé.</string>
+    <string name="emergency_safety_note">Notez le numéro du taxi et la plaque si vous le pouvez sans risque.</string>
+    <string name="emergency_safety_share">Envoyez votre position à un proche.</string>
+    <string name="emergency_to_report">Signaler plus tard</string>
+    <string name="rights_provisional">Texte provisoire, en cours de relecture par un juriste. Ce n\'est pas un avis juridique.</string>
+    <string name="rights_updated">Mis à jour le %1$s.</string>
+    <string name="rights_unavailable">Cette page n\'est pas encore disponible. En cas d\'urgence, appelez le 197.</string>
+    <string name="rights_to_emergency">Numéros d\'urgence</string>
+
+    <!-- Phase 9: PDF summary of a sent report -->
+    <string name="summary_save">Enregistrer le récapitulatif (PDF)</string>
+    <string name="summary_hint">Le PDF est créé sur ce téléphone et enregistré où vous voulez. Rien n\'est envoyé.</string>
+    <string name="summary_saved">Récapitulatif enregistré.</string>
+    <string name="summary_failed">Le récapitulatif n\'a pas pu être enregistré.</string>
+    <string name="summary_title">Récapitulatif de signalement</string>
+    <string name="summary_reference">Référence</string>
+    <string name="summary_sent_at">Envoyé le</string>
+    <string name="summary_type">Problème</string>
+    <string name="summary_occurred_at">Date et heure des faits</string>
+    <string name="summary_plate">Plaque</string>
+    <string name="summary_taxi_number">Numéro du taxi</string>
+    <string name="summary_place">Lieu</string>
+    <string name="summary_description">Description (telle que saisie)</string>
+    <string name="summary_not_given">Non précisé</string>
+    <string name="summary_not_complaint">Ce document récapitule un signalement fait sur Taxistes. Ce n\'est pas une plainte : Taxistes ne transmet rien aux autorités. Pour porter plainte, adressez-vous à la police (197) ou à la Garde nationale (193) ; vous pouvez y joindre ce document. La description publiée peut différer : les coordonnées en sont retirées.</string>
+    <string name="summary_generated">Document créé le %1$s sur le téléphone de l\'auteur du signalement.</string>
+
+    <!-- Phase 9: on-device dictation -->
+    <string name="dictation_start">Dicter</string>
+    <string name="dictation_stop">Arrêter</string>
+    <string name="dictation_hint">La voix est reconnue sur ce téléphone : le son n\'est jamais envoyé.</string>
+    <string name="dictation_listening">J\'écoute…</string>
+    <string name="dictation_nothing">Rien entendu. Réessayez plus près du téléphone.</string>
+    <string name="dictation_language">La dictée n\'est pas disponible dans cette langue sur ce téléphone.</string>
+    <string name="dictation_permission">La dictée a besoin du micro : autorisez-le dans les réglages du téléphone.</string>
+    <string name="dictation_failed">La dictée s\'est arrêtée. Réessayez ou tapez le texte.</string>
+
+    <!-- Phase 10: when problems happen -->
+    <string name="stats_link">Quand ont lieu les problèmes ?</string>
+    <string name="stats_title">Quand ont lieu les problèmes</string>
+    <string name="stats_lead">Signalements de problèmes des 12 derniers mois, par jour et par tranche de 3 heures (heure de Tunis). Par zone seulement, jamais par taxi.</string>
+    <string name="stats_zone">Zone</string>
+    <string name="stats_all_tunisia">Toute la Tunisie</string>
+    <string name="stats_all_tunisia_shown">Toute la Tunisie.</string>
+    <string name="stats_pick_zone">Choisir une zone</string>
+    <string name="stats_period">%1$d signalements de problèmes du %2$s au %3$s.</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_fewer">moins de 5</string>
+    <string name="stats_legend">&lt;%1$d : moins de %1$d signalements, trop peu pour en tirer une conclusion. Plus la case est rouge, plus il y a de signalements.</string>
+    <string name="stats_top_types">Problèmes les plus signalés</string>
+    <string name="stats_for_area">Quand ont lieu les problèmes à %1$s ?</string>
+
+    <!-- Phase 10: points of interest -->
+    <string name="map_pois">Lieux</string>
+    <string name="map_pois_hint">Aéroports, gares, stations de louages et de taxis · © OpenStreetMap</string>
+    <string name="poi_AIRPORT">Aéroport</string>
+    <string name="poi_TRAIN_STATION">Gare</string>
+    <string name="poi_BUS_STATION">Gare routière / louages</string>
+    <string name="poi_FERRY_TERMINAL">Port (ferry)</string>
+    <string name="poi_TAXI_RANK">Station de taxis</string>
+    <string name="map_area_stats">Quand ?</string>
+    <string name="flag_open">Signaler ce contenu aux modérateurs</string>
+    <string name="flag_title">Quel est le problème avec ce signalement ?</string>
+    <string name="flag_reason_FALSE_INFORMATION">Il est faux ou trompeur</string>
+    <string name="flag_reason_PERSONAL_DATA">Il identifie une personne (nom, téléphone, photo…)</string>
+    <string name="flag_reason_OFFENSIVE">Il est injurieux</string>
+    <string name="flag_reason_SPAM">C\'est du spam ou une blague</string>
+    <string name="flag_reason_OTHER">Autre chose</string>
+    <string name="flag_comment">Précisions pour les modérateurs</string>
+    <string name="flag_hint">Seuls les modérateurs le lisent. Plusieurs alertes masquent le signalement jusqu\'à leur examen.</string>
+    <string name="flag_pick_reason">Choisissez une raison.</string>
+    <string name="flag_send">Envoyer aux modérateurs</string>
+    <string name="flag_done">Merci. Les modérateurs vont examiner ce signalement.</string>
+    <string name="flag_need_account">Pour signaler un contenu, il faut un compte anonyme.</string>
+    <string name="flag_to_account">En créer un</string>
+    <string name="vehicle_label">Véhicule</string>
+    <string name="vehicle_TAXI">Taxi</string>
+    <string name="vehicle_COLLECTIVE">Taxi collectif</string>
+    <string name="vehicle_LOUAGE">Louage</string>
 </resources>

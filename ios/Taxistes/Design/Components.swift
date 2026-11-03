@@ -79,7 +79,8 @@ struct SeverityBadge: View {
     var body: some View {
         Text("\(level)")
             .font(.caption.bold())
-            .foregroundStyle(.white)
+            // white is readable only on the red of level 5; ink on the green, lime, amber and orange
+            .foregroundStyle(level >= 5 ? .white : Theme.ink)
             .frame(width: 24, height: 24)
             .background(Theme.severity(level), in: .circle)
             .accessibilityHidden(true)
@@ -134,24 +135,29 @@ extension View {
     }
 }
 
-/// Segmented choice with the app's look (fixed width options, yellow selection).
+/// Segmented choice with the app's look (fixed width options, yellow selection). At the accessibility text
+/// sizes the options stack, so a long label wraps instead of spilling out of the bar.
 struct ChoiceBar<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var selection: Value
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 4) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
             ForEach(options, id: \.0) { value, label in
                 Button {
                     selection = value
                 } label: {
                     Text(label)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(selection == value ? Theme.onPrimary : Theme.ink)
                         .background(selection == value ? Theme.primary : .clear, in: .rect(cornerRadius: 8))
+                        .contentShape(.rect) // the whole option is the target, not only its text
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection == value ? .isSelected : [])

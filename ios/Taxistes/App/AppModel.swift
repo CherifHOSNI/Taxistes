@@ -9,6 +9,8 @@ final class AppModel {
     var tab: Tab = .home
     /// Non-nil while the report flow is shown; carries an optional taxi to pre-fill.
     var reportPrefill: ReportPrefill?
+    /// The home tab's emergency screen (also opened by `-taxistes.debug.open emergency`).
+    var showEmergency = false
     /// Search requested from elsewhere (map search bar).
     var searchFocusRequest = 0
     /// The view the map was left on, so it reopens there (after a report card, another tab, a rebuilt screen).
@@ -25,6 +27,7 @@ final class AppModel {
     @ObservationIgnored let reference: ReferenceData
     @ObservationIgnored let outbox: Outbox
     @ObservationIgnored let taxiHistory: TaxiHistory
+    @ObservationIgnored let rights: RightsStore
     @ObservationIgnored private let attestor = AppAttestor()
 
     init(config: AppConfig = .current) {
@@ -43,6 +46,7 @@ final class AppModel {
         reference = ReferenceData(api: api)
         outbox = Outbox(api: api)
         taxiHistory = TaxiHistory()
+        rights = RightsStore(api: api)
         hasOnboarded = UserDefaults.standard.bool(forKey: "taxistes.onboarded")
         api.attestor = attestor
     }
@@ -69,6 +73,7 @@ final class AppModel {
         case "map": tab = .map
         case "search": tab = .search
         case "profile": tab = .profile
+        case "emergency": showEmergency = true
         default: break
         }
     }
@@ -83,4 +88,6 @@ struct ReportPrefill: Identifiable, Hashable {
     var governorate: String?
     /// Praise for a good taxi rather than a problem.
     var positive = false
+    /// The kind of the taxi the report is about, when known (from its page).
+    var vehicle: VehicleKind? = nil
 }

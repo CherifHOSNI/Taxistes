@@ -1,17 +1,22 @@
 package tn.taxistes.report;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
+import tn.taxistes.privacy.PersonalData;
+import tn.taxistes.taxonomy.VehicleKind;
 
 /** Request/response shapes of the reports API. */
 public final class ReportDtos {
@@ -35,13 +40,17 @@ public final class ReportDtos {
 			@NotBlank @Size(max = 40) @Schema(description = "Code from /incident-types", example = "REFUSED_TO_STOP") String incidentType,
 			@Size(max = 1000) @Schema(description = "Free text; required when incidentType is OTHER") String description,
 			@Schema(description = "When it happened; defaults to now") Instant occurredAt,
-			@Valid @Schema(description = "Optional: no location means an unknown place") ReportLocation location) {
+			@Valid @Schema(description = "Optional: no location means an unknown place") ReportLocation location,
+			@Schema(description = "The kind of vehicle; TAXI when absent. The type must apply to it (see /incident-types)")
+			VehicleKind vehicleKind) {
 	}
 
 	public record ReportCreatedResponse(UUID id, ReportStatus status,
 			@Schema(description = "NULL when no location was given") LocationMode locationMode,
 			@Schema(description = "The finest area the report was placed in") AreaDto area,
-			AreaDto governorate, Instant createdAt) {
+			AreaDto governorate, Instant createdAt,
+			@Schema(description = "Contact data removed from the description before it was stored, so the app can "
+					+ "tell its user; empty when nothing was removed") List<PersonalData.Kind> maskedData) {
 	}
 
 	@Schema(description = "Anonymised public view of one report. Free text is withheld until moderation exists.")
@@ -52,7 +61,8 @@ public final class ReportDtos {
 			@Schema(description = "LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity "
 					+ "document or other people reporting the same taxi and problem") Reliability reliability,
 			@Schema(description = "The public pseudonym of the author's account; NULL when sent without an account, or "
-					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author) {
+					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author,
+			VehicleKind vehicleKind) {
 	}
 
 	@Schema(description = "Published reports of one taxi, latest first, as public cards")
@@ -65,7 +75,7 @@ public final class ReportDtos {
 			@Schema(description = "The picked area, or the finest area containing the point") AreaDto area,
 			LatLon location, LocationMode locationMode,
 			@Schema(description = "The author can still withdraw it: pending or published, and sent less than 30 days ago") boolean withdrawable,
-			Reliability reliability) {
+			Reliability reliability, VehicleKind vehicleKind) {
 	}
 
 	public record OwnReportPage(List<OwnReportDto> items, int page, int size, long totalItems) {
@@ -105,5 +115,37 @@ public final class ReportDtos {
 	}
 
 	public record AreaStatsResponse(AdminAreaLevel level, List<AreaStat> areas) {
+	}
+
+	@Schema(description = "Problems reported in a zone by day of the week and time of day, in Tunis time. Never per taxi. "
+			+ "A count below minCount is null: too few reports to mean anything.")
+	public record TimeStats(
+			@Schema(description = "The zone; null for the whole of Tunisia") AreaDto area,
+			LocalDate from,
+			LocalDate to,
+			@Schema(description = "Published problem reports in the zone and period") long total,
+			@Schema(example = "5") int minCount,
+			@Schema(description = "First hour of each 3-hour slot, slot 0 to 7", example = "[0, 3, 6, 9, 12, 15, 18, 21]")
+			List<Integer> slotStarts,
+			@Schema(description = "One cell per weekday and slot (7 × 8)") List<TimeCell> cells,
+			List<WeekdayCount> byWeekday,
+			List<SlotCount> bySlot,
+			@Schema(description = "The most reported problem types, at least minCount each, most frequent first")
+			List<TypeCount> topTypes) {
+	}
+
+	public record TimeCell(@Schema(description = "ISO weekday, 1 = Monday") int weekday,
+			@Schema(description = "0 to 7, see slotStarts") int slot,
+			@Schema(description = "null below minCount") Long count) {
+	}
+
+	public record WeekdayCount(@Schema(description = "ISO weekday, 1 = Monday") int weekday,
+			@Schema(description = "null below minCount") Long count) {
+	}
+
+	public record SlotCount(int slot, @Schema(description = "null below minCount") Long count) {
+	}
+
+	public record TypeCount(@Schema(example = "REFUSED_TO_STOP") String code, long count) {
 	}
 }

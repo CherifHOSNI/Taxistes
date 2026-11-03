@@ -199,3 +199,36 @@ struct LocalizationTests {
         #expect(AppLanguage.ar.layoutDirection == .rightToLeft)
     }
 }
+
+struct MapStyleTests {
+    @Test func selfHostedStylesFollowTheLanguage() {
+        let config = AppConfig(apiBaseURL: URL(string: "https://api.taxistes.tn")!,
+                               mapStyleTemplate: "https://taxistes.tn/tiles/styles/{lang}.json")
+        #expect(config.mapStyleURL(for: .ar).absoluteString == "https://taxistes.tn/tiles/styles/ar.json")
+        #expect(config.mapStyleURL(for: .fr).absoluteString == "https://taxistes.tn/tiles/styles/fr.json")
+        #expect(config.mapStyleURL(for: .en).absoluteString == "https://taxistes.tn/tiles/styles/en.json")
+    }
+
+    @Test func aStyleWithoutPlaceholderIsKept() {
+        let config = AppConfig(apiBaseURL: URL(string: "http://localhost:8080")!, mapStyleTemplate: AppConfig.fallbackMapStyle)
+        #expect(config.mapStyleURL(for: .ar).absoluteString == AppConfig.fallbackMapStyle)
+    }
+}
+
+struct VehicleKindTests {
+    @Test func aDraftSendsItsVehicle() throws {
+        let draft = ReportDraft(prefill: ReportPrefill(vehicle: .louage))
+        draft.incidentType = "OVERLOADED"
+        #expect(try #require(draft.request).vehicleKind == .louage)
+        #expect(ReportDraft().vehicle == .taxi)
+    }
+
+    @Test func typesApplyToTheirVehiclesOnly() throws {
+        let json = #"[{"code":"METER_OFF_OVERCHARGE","severity":3,"label":"Meter","vehicleKinds":["TAXI"]},"#
+            + #"{"code":"OVERLOADED","severity":3,"label":"Overloaded","vehicleKinds":["COLLECTIVE","LOUAGE","BUS"]},"#
+            + #"{"code":"SMOKING","severity":1,"label":"Smoking"}]"#
+        let types = try JSONCoding.decoder().decode([IncidentType].self, from: Data(json.utf8))
+        #expect(types.filter { $0.applies(to: .louage) }.map(\.code) == ["OVERLOADED", "SMOKING"])
+        #expect(types.filter { $0.applies(to: .taxi) }.map(\.code) == ["METER_OFF_OVERCHARGE", "SMOKING"])
+    }
+}

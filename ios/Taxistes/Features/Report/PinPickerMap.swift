@@ -4,6 +4,7 @@ import SwiftUI
 /// Tap to drop the incident pin. In approximate mode the ~100 m grid cell that will actually be
 /// stored is drawn around it, so the reporter sees how much is kept.
 struct PinPickerMap: UIViewRepresentable {
+    @Environment(Localizer.self) private var l
     @Binding var pin: LatLon?
     var showsCell: Bool
 
@@ -13,7 +14,7 @@ struct PinPickerMap: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> MLNMapView {
-        let map = MLNMapView(frame: .zero, styleURL: AppConfig.current.mapStyleURL)
+        let map = MLNMapView(frame: .zero, styleURL: AppConfig.current.mapStyleURL(for: l.language))
         map.delegate = context.coordinator
         map.isRotateEnabled = false
         map.isPitchEnabled = false

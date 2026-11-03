@@ -10,9 +10,8 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       et 0 appareil. À réactiver plus tard avec `TAXISTES_TAXIS_MIN_REPORTS=3` et
       `TAXISTES_TAXIS_MIN_DISTINCT_DEVICES=2`, puis remettre la phrase de méthode de l'accueil (`home.method`). Les
       tests d'intégration tournent déjà avec 3 et 2.
-- [ ] **Effacement de compte incomplet côté vie privée.** `DELETE /me` met `reporter_user_id` à NULL, mais
-      `anon_install_hash` reste sur les signalements. Si l'app envoyait aussi `X-Install-Id`, les signalements de
-      l'ancien compte restent reliables entre eux. Le mettre aussi à NULL lors de l'effacement.
+- [x] **Effacement de compte incomplet côté vie privée** (Phase 12) : `DELETE /me` met aussi `anon_install_hash` à
+      NULL sur les signalements du compte (`ReportRepository.forgetInstallHashes`), qui ne sont plus reliables entre eux.
 - [x] **Durées de conservation** (Phase 7, `ReportRetentionJob`, chaque nuit) : `WITHDRAWN` et `REMOVED` effacés
       30 jours après la décision ; après 12 mois, `anon_install_hash` et texte libre effacés. Les taxis ne sont
       jamais supprimés. `HIDDEN` reste conservé (décision réversible). Effet de bord : un vieux signalement anonyme ne
@@ -32,6 +31,9 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - déclaration INPDP ;
   - formulaire de droit de réponse et de contestation (§9.13) ;
   - note publique sur ce que l'attestation Play Integrity révèle à Google.
+  - texte « Vos droits » (Phase 9, brouillon du 2026-10-31) : le faire relire, corriger
+    `backend/src/main/resources/content/rights.{fr,en,ar-TN}.json`, y passer `provisional` à `false`, puis
+    publier la page en production avec `TAXISTES_RIGHTS_PUBLISHED=true` (elle y répond 404 d'ici là).
 - [ ] **Relire la liste d'insultes des pseudonymes, surtout le derja** (`backend/src/main/resources/moderation/insults.txt`) :
       les pseudonymes sont publics (affichés sur les signalements depuis le 2026-10-30). Compléter les insultes en
       derja (arabizi et écriture arabe), retirer les mots trop larges qui bloqueraient des noms innocents, et ajouter
@@ -40,17 +42,18 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] **Pseudonyme public sur les signalements** (décision du 2026-10-30) : n'importe qui peut relier tous les
       signalements d'un même compte, et donc ses trajets habituels. Le dire clairement sur la page
       « Confidentialité », et décider s'il faut proposer de signaler sans afficher son pseudonyme.
-- [ ] **Licence** : l'OpenAPI annonce `AGPL-3.0-or-later`, mais le dépôt n'a pas de fichier `LICENSE`.
-- [ ] **Tuiles de carte auto-hébergées (§4)** : `infra/tiles/build.sh` construit l'extrait PMTiles et les styles
-      (Phase 7), et le web sait les lire (`pmtiles://`, `{lang}` dans `MAP_STYLE_URL`). Reste : les servir en
-      production (`/tiles/` dans nginx), mettre à jour la page « Confidentialité », et pointer les apps natives
-      sur les styles auto-hébergés.
+- [x] **Licence** (Phase 12) : fichier `LICENSE` (texte officiel AGPL v3), comme l'annonce l'OpenAPI.
+- [x] **Tuiles de carte auto-hébergées (§4)** (Phase 12) : servies par `infra/prod` (`/tiles/` du nginx web), lues
+      par les builds release Android et iOS (`https://taxistes.tn/tiles/styles/{lang}.json`, `pmtiles://` vérifié sur
+      émulateur et simulateur), texte « Pas de pisteurs » mis à jour. Les builds debug gardent OpenFreeMap. Reste :
+      construire les tuiles avec `TILES_URL=https://<domaine>/tiles` sur le serveur.
 - [x] **Secrets de production** : depuis la revue du 2026-10-30 (`docs/security-review.md`), le profil `prod` refuse
       de démarrer sans `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK`, `TAXISTES_EMAIL_KEY`, un vrai mot de passe de base, des
       origines CORS en https et `TAXISTES_TRUST_PROXY=true` ; Swagger est coupé.
-- [ ] **Frontal TLS (déploiement VPS)** : HSTS, IP masquée dans les logs de Caddy, `set_real_ip_from` dans le nginx
-      du web (sinon l'API voit l'adresse du proxy), sauvegardes chiffrées de PostgreSQL hors du VPS. Option :
-      restreindre `/api/v1/admin/**` par IP ou VPN.
+- [x] **Frontal TLS (déploiement VPS)** (Phase 12, `infra/prod`, essayé en local le 2026-11-03) : Caddy (HSTS, aucune
+      adresse ni en-tête ni query string dans ses logs), `set_real_ip_from` dans le nginx du web, `ADMIN_ALLOW` pour
+      `/api/v1/admin/**`, sauvegardes `age` + `rclone` (`backup.sh`), test k6 des limites (`infra/load`). Reste :
+      louer le VPS, les DNS, et choisir où copier les sauvegardes.
 
 ## 🟠 Évolutions déjà décidées, pas encore codées
 
@@ -63,16 +66,22 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [x] **Outbox hors ligne Android** (§9.10) : fait (`data/Outbox.kt`, WorkManager, jeton demandé à l'envoi).
       Reste : l'outbox n'est pas visible dans l'app (pas de liste « en attente d'envoi »).
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
-- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V9__drivers.sql` (V6 modération,
-      V7 rétention, V8 signalements positifs), file de modération.
+- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, file de modération. Prochaine migration libre :
+      `V12` (V11 = types de véhicule).
+- [x] **Louages et taxis collectifs, étape 1** (Phase 12, V11) : chaque signalement porte un type de véhicule (taxi,
+      taxi collectif, louage), celui d'un véhicule est celui que donnent la plupart de ses signalements, et trois
+      problèmes propres (prix au-dessus du tarif, surnombre, déposé avant la destination). Le compteur et le refus
+      de destination ne valent que pour le taxi. `/incident-types` répond TAXI par défaut pour les anciennes apps.
+      Reste (étape 2, seulement s'il y a de la demande) : lignes et stations de louage, filtre par véhicule sur la
+      carte et dans le classement.
 - [x] **Apps natives alignées sur la Phase 7** (2026-10-30, Android et iOS) : accueil sur le classement, mode
       « saluer un bon taxi » (plaque ou numéro obligatoire), types `polarity=ALL`, équilibre positif / négatif sur la
       fiche taxi, bouton « retirer » masqué après 30 jours. Le toucher d'un point ouvre déjà la fiche du signalement.
-      Reste : les apps lisent encore le style OpenFreeMap (voir « Tuiles de carte auto-hébergées »).
+      Les builds release lisent les tuiles auto-hébergées depuis la Phase 12.
 - [x] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : fait en Phase 6 (backend et
       web). Trois comptes distincts masquent un signalement jusqu'à décision (`TAXISTES_MODERATION_AUTO_HIDE_FLAGS`),
-      sauf si un modérateur l'a déjà gardé. Reste : le bouton dans les apps Android et iOS (Android doit aussi
-      ajouter le chemin du flag à `Attestation.ATTESTED` dans `net/Interceptors.kt`).
+      sauf si un modérateur l'a déjà gardé. Apps Android et iOS faites en Phase 12 (formulaire sur la fiche d'un
+      signalement, comptes connectés seulement, chemin attesté comme un signalement).
 - [x] **Comptes staff et modération** : faits en Phase 6 (paquet `moderation`, web `/admin`). Reste :
   - CRUD des types d'incident (`/admin/incident-types`) et file des profils de chauffeur (avec §9.13) ;
   - pas de jeton de rafraîchissement staff (2 h, puis reconnexion) : à revoir si c'est gênant à l'usage ;
@@ -87,6 +96,25 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - recalcul à la lecture : la vue coûte ~2 s sur 100 000 signalements pour le classement (fait en tâche de fond),
     quelques ms pour une fiche. Matérialiser si le volume grossit ;
   - le profil iOS connecté (section fiabilité) n'a pas été vu sur simulateur, seulement compilé et testé en unitaire.
+
+- [x] **Phase 8, coordonnées dans le texte libre** (2026-10-30) : numéros (téléphone, CIN), e-mails, liens et
+      `@comptes` sont remplacés avant l'enregistrement (`privacy/PersonalData`, descriptions et commentaires de flag),
+      l'app prévient son utilisateur (`maskedData`), et les textes déjà enregistrés sont masqués au démarrage
+      (`PersonalDataBackfill`). Les prénoms sont seulement surlignés pour les modérateurs. Reste :
+  - faire relire et compléter `moderation/first-names.txt` (prénoms tunisiens, graphies arabizi et arabes) ;
+  - le comptage `maskedData` n'est pas affiché pour un signalement envoyé plus tard par l'outbox (Android, iOS).
+- [x] **Phase 8, accessibilité** (2026-10-30) : audits automatiques sur les trois clients (`docs/accessibility.md`),
+      palette assombrie (`muted` `#4B5563`, `good` `#0369A1`). Web (axe), Android (ATF strict) et iOS passent. Reste :
+  - iOS : l'audit passe depuis la partie 2, avec des exceptions vérifiées sur capture (`docs/accessibility.md`).
+    Le gris secondaire est passé à `#4B5563` sur les trois clients (décision du 2026-10-30) ;
+  - iOS : le message « Choisissez un type d'incident » s'affiche avant que l'utilisateur ait essayé de continuer ;
+  - iOS (constaté le 2026-11-03, déjà présent en Phase 11) : l'audit dépend des données. Avec une base vide, contraste
+    insuffisant sur « Saluer un bon taxi » (accueil) et sur le bouton « Rechercher » désactivé ; avec les 100 000
+    signalements de démo, « texte coupé » sur l'onglet carte (bandeau « Plus de 500 signalements », recherche,
+    « Incidents récents »). À corriger, puis fixer le jeu de données des tests UI ;
+  - le mode sombre n'est audité nulle part ;
+  - les vérifications manuelles (TalkBack, VoiceOver, clavier) n'ont pas encore été faites ;
+  - les audits web, Android et iOS ne tournent pas en CI (même cause que les autres tests e2e).
 
 ## 🟡 Dette technique et robustesse
 
@@ -155,6 +183,10 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] **CI** :
   - passer `actions/checkout`, `actions/setup-java` et `actions/upload-artifact` en v5 (Node 20 déprécié) ;
   - `ubuntu-latest` bascule vers Ubuntu 26.
+
+- [ ] **SMTP vide** : Compose passe `SPRING_MAIL_HOST=` quand le réglage est vide. Depuis la Phase 12 le backend le
+      traite comme absent (`MailConfig`) et le health check ne dépend plus du SMTP. Toute autre variable
+      optionnelle lue par Spring Boot lui-même pourrait avoir le même piège.
 
 ## 🔵 Pièges connus (à garder en tête en codant)
 

@@ -54,6 +54,19 @@
         <button type="button" class="btn-link small" (click)="clearTypes()">{{ 'map.allTypes' | transloco }}</button>
       }
       <p class="sheet-legend muted small">{{ 'map.severity' | transloco }} : 1 → 5</p>
+      <label class="type-option poi-toggle">
+        <input type="checkbox" [checked]="showPois()" (change)="showPois.set(!showPois())" />
+        {{ 'map.pois' | transloco }}
+      </label>
+      @if (showPois()) {
+        <p class="poi-legend small">
+          @for (k of poiKinds; track k.kind) {
+            <span class="legend-item"><span class="dot" [style.background]="k.color"></span>{{ 'poi.' + k.kind | transloco }}</span>
+          }
+        </p>
+        <p class="muted small">© OpenStreetMap</p>
+      }
+      <a class="small" routerLink="/stats">{{ 'stats.link' | transloco }}</a>
     </fieldset>
   }
 

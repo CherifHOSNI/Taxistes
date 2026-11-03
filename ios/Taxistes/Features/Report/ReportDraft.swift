@@ -32,6 +32,8 @@ final class ReportDraft {
     var plateSeries = ""
     var plateNumber = ""
     var taxiNumber = ""
+    /// Taxi, taxi collectif or louage: the types of step 2 depend on it.
+    var vehicle: VehicleKind = .taxi
 
     // Step 2: what happened
     var incidentType: String?
@@ -48,6 +50,7 @@ final class ReportDraft {
 
     init(prefill: ReportPrefill = ReportPrefill()) {
         positive = prefill.positive
+        vehicle = prefill.vehicle ?? .taxi
         if let plate = prefill.plate {
             let display = Plate.display(plate).split(separator: " ")
             if display.count == 3 {
@@ -106,7 +109,8 @@ final class ReportDraft {
             incidentType: incidentType,
             description: text.isEmpty ? nil : text,
             occurredAt: occurredAt,
-            location: reportLocation)
+            location: reportLocation,
+            vehicleKind: vehicle)
     }
 
     var reportLocation: ReportLocation? {

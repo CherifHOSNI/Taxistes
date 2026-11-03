@@ -54,6 +54,31 @@ the same rules. Items marked ✅ are implemented; ◻ are planned (phase in brac
     `user_identity_document`: the number is never stored, never returned and not verified; the hash
     only stops one document from backing two accounts. Declaring is rate-limited per address, since
     a 409 tells whether a number is already declared. Erasing the account deletes the row.
+13. **No contact data in free text.** ✅ (Phase 8) Phone and identity card numbers (8 digits, also in
+    Arabic digits, with or without +216), e-mail addresses, links and `@accounts` are replaced by a
+    placeholder (`[numéro]`, `[lien]`…) **before** a description or a flag comment is stored
+    (`privacy/PersonalData`); the app tells its user. Texts saved earlier are masked at startup
+    (`PersonalDataBackfill`). First names cannot be told from ordinary words, so they are only
+    highlighted for moderators (`moderation/first-names.txt`): a report must not name the driver.
+14. **Help that stays on the phone.** ✅ (Phase 9) The emergency numbers are built into the apps and the
+    web bundle; a tap only opens the dialer. The report summary PDF is drawn on the device (web: the
+    browser's print to PDF; Android `ReportSummaryPdf`; iOS `ReportSummaryPDF`) and written only where
+    the user chooses: it is never uploaded and the app keeps no copy. It holds the description as the
+    user typed it, contact data included, since it is the user's own document; it never holds the
+    account or pseudonym. No QR code or signature (user decision, 2026-10-31).
+    Dictation of the description uses on-device recognition only: Android's on-device recognizer (12+),
+    iOS with `requiresOnDeviceRecognition`, and on the web only Google Chrome when `processLocally` is
+    `available`. Where it is not, there is no microphone button, never a fallback to an online service.
+15. **Time statistics by zone, never by taxi.** ✅ (Phase 10) `GET /stats/times` counts published problems of the
+    last 12 months by weekday and 3-hour slot, for Tunisia, a governorate, a délégation or a municipality (never a
+    quartier, never a taxi). A count under 5 is withheld (`<5` on screen): too few to mean anything. Each report is
+    already on the map, so this is about not over-reading noise rather than secrecy.
+16. **A badge for the vehicle, a QR code that only opens a public page.** ✅ (Phase 11) "Liked by passengers"
+    (`TaxiSummaryDto.liked`) is computed from the published reports of the last 12 months: at least 8 praise reports
+    from 5 devices, 80 % positive weighted by reliability, and no published problem of severity 4 or more
+    (`taxistes.taxis.badge.*`). Like the rest of the summary it describes a vehicle, not a driver. Anyone can print a
+    taxi's QR code (`/taxi/qr` on the web): it encodes only `/taxi?plate=…&qr=1`, a public page, and the passenger is
+    asked to check the plate before reporting, so a code stuck in the wrong car cannot file a report by itself.
 
 ## Legal notes to validate before public launch
 

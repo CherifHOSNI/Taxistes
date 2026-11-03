@@ -46,6 +46,9 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import tn.taxistes.android.R
 import tn.taxistes.android.ui.about.AboutScreen
+import tn.taxistes.android.ui.help.EmergencyScreen
+import tn.taxistes.android.ui.help.RightsScreen
+import tn.taxistes.android.ui.stats.StatsScreen
 import tn.taxistes.android.ui.account.AccountScreen
 import tn.taxistes.android.ui.account.languageName
 import tn.taxistes.android.ui.card.ReportCardSheet
@@ -100,7 +103,8 @@ private fun App() {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = entry?.destination?.route?.substringBefore('?') == tab.route,
-                        onClick = { go(tab.route) },
+                        // a screen opened on top of this tab (stats, emergency, rights) closes back to it
+                        onClick = { if (!nav.popBackStack(tab.route, inclusive = false)) go(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) },
                         label = { Text(stringResource(tab.label)) },
                     )
@@ -110,25 +114,47 @@ private fun App() {
     ) { padding ->
         NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding)) {
             composable(Tab.HOME.route) {
-                HomeScreen(onReportProblem = { go(Tab.REPORT.route) }, onPraise = { go("${Tab.REPORT.route}?kind=positive") })
+                HomeScreen(
+                    onReportProblem = { go(Tab.REPORT.route) },
+                    onPraise = { go("${Tab.REPORT.route}?kind=positive") },
+                    onEmergency = { nav.navigate("emergency") },
+                    onRights = { nav.navigate("rights") },
+                    onStats = { nav.navigate("stats") },
+                )
             }
             composable(Tab.MAP.route) {
-                MapScreen(onSearch = { go(Tab.TAXI.route) }, onReport = { go(Tab.REPORT.route) }, onOpenReport = { openReport = it })
+                MapScreen(onSearch = { go(Tab.TAXI.route) }, onReport = { go(Tab.REPORT.route) }, onOpenReport = { openReport = it },
+                    onStats = { area -> nav.navigate("stats?area=$area") })
             }
             composable(
-                "${Tab.REPORT.route}?kind={kind}",
-                arguments = listOf(navArgument("kind") { type = NavType.StringType; nullable = true; defaultValue = null }),
+                "${Tab.REPORT.route}?kind={kind}&plate={plate}&number={number}&vehicle={vehicle}",
+                arguments = listOf("kind", "plate", "number", "vehicle").map { name ->
+                    navArgument(name) { type = NavType.StringType; nullable = true; defaultValue = null }
+                },
             ) { e ->
                 ReportScreen(
                     startPositive = e.arguments?.getString("kind") == "positive",
+                    plate = e.arguments?.getString("plate"),
+                    taxiNumber = e.arguments?.getString("number"),
+                    vehicle = e.arguments?.getString("vehicle"),
                     onDoneToMap = { go(Tab.MAP.route) },
                     onDoneToHome = { go(Tab.HOME.route) },
+                    onEmergency = { nav.navigate("emergency") },
+                    onRights = { nav.navigate("rights") },
                 )
             }
             composable(Tab.TAXI.route) {
-                TaxiScreen(onOpenList = { taxi, filter ->
-                    nav.navigate("taxi/${taxi.id}/reports?polarity=${filter.name}&title=${Uri.encode(taxi.title())}")
-                })
+                TaxiScreen(
+                    onOpenList = { taxi, filter ->
+                        nav.navigate("taxi/${taxi.id}/reports?polarity=${filter.name}&title=${Uri.encode(taxi.title())}")
+                    },
+                    // a fresh form for this taxi, not the draft kept under the report tab
+                    onReport = { taxi, positive ->
+                        val who = taxi.plate?.let { "plate=${Uri.encode(it)}" } ?: "number=${Uri.encode(taxi.taxiNumber.orEmpty())}"
+                        val vehicle = taxi.vehicleKind?.value ?: "TAXI"
+                        nav.navigate("${Tab.REPORT.route}?kind=${if (positive) "positive" else "negative"}&$who&vehicle=$vehicle")
+                    },
+                )
             }
             composable(
                 "taxi/{id}/reports?polarity={polarity}&title={title}",
@@ -146,11 +172,26 @@ private fun App() {
                     onOpenReport = { openReport = it },
                 )
             }
-            composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }) }
+            composable(Tab.ACCOUNT.route) { AccountScreen(onAbout = { nav.navigate("about") }, onRights = { nav.navigate("rights") }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
+            composable(
+                "stats?area={area}",
+                arguments = listOf(navArgument("area") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) { e ->
+                StatsScreen(initialArea = e.arguments?.getString("area"), onBack = { nav.popBackStack() })
+            }
+            composable("emergency") {
+                EmergencyScreen(onBack = { nav.popBackStack() }, onRights = { nav.navigate("rights") }, onReport = { go(Tab.REPORT.route) })
+            }
+            composable("rights") {
+                RightsScreen(onBack = { nav.popBackStack() }, onEmergency = { nav.navigate("emergency") { launchSingleTop = true } })
+            }
         }
     }
-    openReport?.let { id -> ReportCardSheet(id) { openReport = null } }
+    openReport?.let { id ->
+        ReportCardSheet(id, onDismiss = { openReport = null }, onStats = { area -> openReport = null; nav.navigate("stats?area=$area") },
+            onAccount = { openReport = null; go(Tab.ACCOUNT.route) })
+    }
 }
 
 @Composable

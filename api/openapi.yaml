@@ -29,6 +29,8 @@ tags:
     \ (public)"
 - name: Moderation
   description: Review queue for staff (MODERATOR or ADMIN)
+- name: Help
+  description: Passenger help (public)
 - name: Auth
   description: "Anonymous device accounts. The device keeps an EC P-256 private key\
     \ (Secure Enclave, Android Keystore or a non-extractable WebCrypto key) and proves\
@@ -893,6 +895,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LookupResponse"
+  /api/v1/stats/times:
+    get:
+      tags:
+      - Reports
+      summary: When problems happen in a zone
+      description: "Published problem reports of the last 12 months by weekday and\
+        \ 3-hour slot, in Tunis time, for the whole country or one governorate, delegation\
+        \ or municipality. Never per taxi; counts below minCount are null. Includes\
+        \ AREA reports, counted in their area and its ancestors."
+      operationId: timeStats
+      parameters:
+      - name: area
+        in: query
+        description: "Area code (GOVERNORATE, DELEGATION or MUNICIPALITY); none for\
+          \ all of Tunisia"
+        required: false
+        schema:
+          type: string
+        example: TN-11
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeStats"
   /api/v1/stats/areas:
     get:
       tags:
@@ -944,6 +972,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AreaStatsResponse"
+  /api/v1/rights:
+    get:
+      tags:
+      - Help
+      summary: Passengers' rights
+      description: "General information, in `Accept-Language` (en, fr, ar-TN). 404\
+        \ while the text awaits legal review in production."
+      operationId: rights
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RightsDto"
   /api/v1/reports/{id}:
     get:
       tags:
@@ -1013,6 +1056,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HeatmapResponse"
+  /api/v1/pois:
+    get:
+      tags:
+      - Areas
+      summary: Points of interest for the map layer
+      description: "Names follow `Accept-Language`. Changes only with a new data release:\
+        \ send the ETag back as `If-None-Match` and expect `304`."
+      operationId: pois
+      responses:
+        "200":
+          description: The points
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoiBundle"
+        "304":
+          description: Unchanged since the ETag sent in If-None-Match
   /api/v1/me/reports:
     get:
       tags:
@@ -1073,6 +1133,14 @@ paths:
         schema:
           type: string
           default: NEGATIVE
+      - name: vehicleKind
+        in: query
+        description: "TAXI (default), COLLECTIVE, LOUAGE, or ALL with `vehicleKinds`\
+          \ on each type"
+        required: false
+        schema:
+          type: string
+          default: TAXI
       responses:
         "200":
           description: OK
@@ -1360,6 +1428,14 @@ components:
         location:
           $ref: "#/components/schemas/ReportLocation"
           description: "Optional: no location means an unknown place"
+        vehicleKind:
+          type: string
+          description: The kind of vehicle; TAXI when absent. The type must apply
+            to it (see /incident-types)
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
       required:
       - incidentType
     LatLon:
@@ -1452,6 +1528,17 @@ components:
         createdAt:
           type: string
           format: date-time
+        maskedData:
+          type: array
+          description: "Contact data removed from the description before it was stored,\
+            \ so the app can tell its user; empty when nothing was removed"
+          items:
+            type: string
+            enum:
+            - NUMBER
+            - EMAIL
+            - LINK
+            - ACCOUNT
     FlagRequest:
       type: object
       properties:
@@ -1895,6 +1982,14 @@ components:
           type: string
         description:
           type: string
+          description: Contact data in it was already replaced when the report was
+            sent
+        nameHints:
+          type: array
+          description: "Words of the description that look like a first name, for\
+            \ the moderator to check: a report must not name the driver"
+          items:
+            $ref: "#/components/schemas/Span"
         rawPlate:
           type: string
         rawTaxiNumber:
@@ -1928,6 +2023,15 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ActionDto"
+    Span:
+      type: object
+      properties:
+        start:
+          type: integer
+          format: int32
+        end:
+          type: integer
+          format: int32
     SetupTokenRequest:
       type: object
       properties:
@@ -2062,6 +2166,14 @@ components:
           description: "The public pseudonym of the author's account; NULL when sent\
             \ without an account, or when the account was erased or suspended"
           example: Jasmin_Tranquille_42
+        vehicleKind:
+          type: string
+          description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+            \ LOUAGE: shared minibus between towns."
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
     TaxiReportPage:
       type: object
       description: "Published reports of one taxi, latest first, as public cards"
@@ -2116,6 +2228,13 @@ components:
         taxiNumber:
           type: string
           example: "42"
+        vehicleKind:
+          type: string
+          description: The kind of vehicle most of its reports give
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
         governorate:
           $ref: "#/components/schemas/AreaDto"
         totalReports:
@@ -2143,6 +2262,11 @@ components:
             type: integer
             format: int64
           description: Report count per incident type code
+        liked:
+          type: boolean
+          description: "\"Liked by passengers\" badge: enough praise from several\
+            \ devices over the last 12 months, a high reliability-weighted positive\
+            \ share, and no serious problem reported in that time"
         firstReportedAt:
           type: string
           format: date-time
@@ -2156,6 +2280,108 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaxiSummaryDto"
+    SlotCount:
+      type: object
+      properties:
+        slot:
+          type: integer
+          format: int32
+        count:
+          type: integer
+          format: int64
+          description: null below minCount
+    TimeCell:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          format: int32
+          description: "ISO weekday, 1 = Monday"
+        slot:
+          type: integer
+          format: int32
+          description: "0 to 7, see slotStarts"
+        count:
+          type: integer
+          format: int64
+          description: null below minCount
+    TimeStats:
+      type: object
+      description: "Problems reported in a zone by day of the week and time of day,\
+        \ in Tunis time. Never per taxi. A count below minCount is null: too few reports\
+        \ to mean anything."
+      properties:
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: The zone; null for the whole of Tunisia
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        total:
+          type: integer
+          format: int64
+          description: Published problem reports in the zone and period
+        minCount:
+          type: integer
+          format: int32
+          example: 5
+        slotStarts:
+          type: array
+          description: "First hour of each 3-hour slot, slot 0 to 7"
+          example:
+          - 0
+          - 3
+          - 6
+          - 9
+          - 12
+          - 15
+          - 18
+          - 21
+          items:
+            type: integer
+            format: int32
+        cells:
+          type: array
+          description: One cell per weekday and slot (7 × 8)
+          items:
+            $ref: "#/components/schemas/TimeCell"
+        byWeekday:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekdayCount"
+        bySlot:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlotCount"
+        topTypes:
+          type: array
+          description: "The most reported problem types, at least minCount each, most\
+            \ frequent first"
+          items:
+            $ref: "#/components/schemas/TypeCount"
+    TypeCount:
+      type: object
+      properties:
+        code:
+          type: string
+          example: REFUSED_TO_STOP
+        count:
+          type: integer
+          format: int64
+    WeekdayCount:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          format: int32
+          description: "ISO weekday, 1 = Monday"
+        count:
+          type: integer
+          format: int64
+          description: null below minCount
     AreaStat:
       type: object
       description: "Published reports counted per area, AREA reports included"
@@ -2186,6 +2412,42 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AreaStat"
+    RightsDto:
+      type: object
+      description: "General information on a taxi passenger's rights, in the caller's\
+        \ language. Not legal advice."
+      properties:
+        locale:
+          type: string
+          example: fr
+        title:
+          type: string
+        intro:
+          type: string
+        provisional:
+          type: boolean
+          description: "True while the text has not been validated by a lawyer: clients\
+            \ show a warning"
+        updatedOn:
+          type: string
+          format: date
+          description: Last change of the text
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Section"
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+          example: meter
+        title:
+          type: string
+        paragraphs:
+          type: array
+          items:
+            type: string
     Feature:
       type: object
       properties:
@@ -2257,6 +2519,44 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/HeatmapCell"
+    Poi:
+      type: object
+      properties:
+        id:
+          type: string
+          example: OSM-W94666415
+        kind:
+          type: string
+          enum:
+          - AIRPORT
+          - TRAIN_STATION
+          - BUS_STATION
+          - FERRY_TERMINAL
+          - TAXI_RANK
+        name:
+          type: string
+          description: Null for an unnamed taxi rank
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+    PoiBundle:
+      type: object
+      description: "Points of interest, named in the caller's language"
+      properties:
+        version:
+          type: string
+          description: Date of the OpenStreetMap extract
+          example: 2026-10-29
+        attribution:
+          type: string
+          example: © OpenStreetMap contributors (ODbL)
+        pois:
+          type: array
+          items:
+            $ref: "#/components/schemas/Poi"
     OwnReportDto:
       type: object
       description: "One of the caller's own reports, as submitted (only ever shown\
@@ -2310,6 +2610,14 @@ components:
           - LOW
           - MEDIUM
           - HIGH
+        vehicleKind:
+          type: string
+          description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+            \ LOUAGE: shared minibus between towns."
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
     OwnReportPage:
       type: object
       properties:
@@ -2378,6 +2686,18 @@ components:
         description:
           type: string
           example: The taxi was free but did not stop for you.
+        vehicleKinds:
+          type: array
+          description: The kinds of vehicle this type applies to; the report form
+            offers only those
+          items:
+            type: string
+            description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+              \ LOUAGE: shared minibus between towns."
+            enum:
+            - TAXI
+            - COLLECTIVE
+            - LOUAGE
     AreaItemDto:
       type: object
       description: "An area in a list or search result, with its primary parent for\

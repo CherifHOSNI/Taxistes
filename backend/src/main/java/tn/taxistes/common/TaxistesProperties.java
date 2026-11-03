@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /** All application-specific settings (bound from the {@code taxistes.*} prefix). */
 @ConfigurationProperties(prefix = "taxistes")
 public record TaxistesProperties(Security security, Reports reports, Auth auth, Attestation attestation, Staff staff,
-		Moderation moderation, Taxis taxis, Retention retention) {
+		Moderation moderation, Taxis taxis, Retention retention, Rights rights) {
 
 	public record Security(String pepper, boolean trustProxy, List<String> corsAllowedOrigins, Jwt jwt,
 			String emailKey) {
@@ -76,7 +76,15 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	 * devices among them. Below it a lookup answers exactly as for a taxi nobody reported.
 	 * {@code rankingCache}: how long the order of the best / worst ranking is reused.
 	 */
-	public record Taxis(int minReports, int minDistinctDevices, Duration rankingCache) {
+	public record Taxis(int minReports, int minDistinctDevices, Duration rankingCache, Badge badge) {
+
+		/**
+		 * The "liked by passengers" badge (Phase 11), over the reports of the last {@code window}: at least
+		 * {@code minPraise} praise reports from {@code minDevices} devices, a reliability-weighted positive share of
+		 * {@code minShare}, and no published problem of severity {@code cancelSeverity} or more.
+		 */
+		public record Badge(int minPraise, int minDevices, double minShare, int cancelSeverity, Duration window) {
+		}
 	}
 
 	/**
@@ -84,5 +92,12 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	 * {@code reportIdentifiers}: age after which a report loses its install hash and free text (counts stay).
 	 */
 	public record Retention(Duration closedReports, Duration reportIdentifiers) {
+	}
+
+	/**
+	 * The passengers' rights page. {@code published} stays false in production until a lawyer has validated the
+	 * text; until then {@code GET /rights} answers 404 there.
+	 */
+	public record Rights(boolean published) {
 	}
 }

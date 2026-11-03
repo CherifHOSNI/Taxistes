@@ -46,7 +46,7 @@ class AttestationStartupCheckTest {
 	private static void check(Attestation attestation, String... profiles) {
 		MockEnvironment env = new MockEnvironment();
 		env.setActiveProfiles(profiles);
-		new AttestationStartupCheck(new TaxistesProperties(null, null, null, attestation, null, null, null, null), env)
+		new AttestationStartupCheck(new TaxistesProperties(null, null, null, attestation, null, null, null, null, null), env)
 				.afterPropertiesSet();
 	}
 }

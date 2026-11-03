@@ -10,17 +10,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.maplibre.android.camera.CameraPosition
 import tn.taxistes.android.AppContainer
 import tn.taxistes.android.geo.Level
 import tn.taxistes.android.net.call
+import tn.taxistes.android.ui.AppLanguage
 import tn.taxistes.api.apis.ReportsApi
 import tn.taxistes.api.models.IncidentTypeDto
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.Locale
+import tn.taxistes.api.models.Poi
 
 enum class MapLayer { POINTS, HEAT, AREAS }
 
@@ -38,6 +46,9 @@ data class MapState(
     /** GeoJSON ready for MapLibre, for the active layer. */
     val geoJson: String? = null,
     val error: Throwable? = null,
+    /** The points-of-interest layer (Phase 10), off until asked for. */
+    val showPois: Boolean = false,
+    val poisJson: String? = null,
 )
 
 class MapViewModel(private val c: AppContainer) : ViewModel() {
@@ -60,6 +71,41 @@ class MapViewModel(private val c: AppContainer) : ViewModel() {
     fun setType(code: String?) = change { it.copy(type = code) }
     fun setPeriod(period: Period) = change { it.copy(period = period) }
     fun setLayer(layer: MapLayer) = change { it.copy(layer = layer, geoJson = null) }
+
+    private var poisLanguage: String? = null
+
+    /** Airports, stations and taxi ranks, fetched once per language when first shown. */
+    fun togglePois() {
+        val show = !_state.value.showPois
+        _state.update { it.copy(showPois = show) }
+        val lang = AppLanguage.current()
+        if (!show || poisLanguage == lang) return
+        poisLanguage = lang
+        viewModelScope.launch {
+            runCatching { call { c.areasApi.pois() } }
+                .onSuccess { bundle -> _state.update { it.copy(poisJson = poiGeoJson(bundle.pois.orEmpty())) } }
+                .onFailure { e -> poisLanguage = null; _state.update { it.copy(error = e) } }
+        }
+    }
+
+    private fun poiGeoJson(pois: List<Poi>): String = buildJsonObject {
+        put("type", "FeatureCollection")
+        putJsonArray("features") {
+            pois.filter { it.lat != null && it.lon != null }.forEach { p ->
+                addJsonObject {
+                    put("type", "Feature")
+                    putJsonObject("geometry") {
+                        put("type", "Point")
+                        putJsonArray("coordinates") { add(p.lon); add(p.lat) }
+                    }
+                    putJsonObject("properties") {
+                        put("kind", p.kind?.value)
+                        put("name", p.name)
+                    }
+                }
+            }
+        }
+    }.toString()
 
     fun onViewport(v: Viewport) {
         viewport = v

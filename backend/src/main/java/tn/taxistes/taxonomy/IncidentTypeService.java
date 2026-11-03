@@ -27,7 +27,7 @@ public class IncidentTypeService {
 
 	/** Active types in display order, labelled in {@code locale} with English as fallback. */
 	@Transactional(readOnly = true)
-	public List<IncidentTypeDto> listActive(Locale locale, Polarity polarity) {
+	public List<IncidentTypeDto> listActive(Locale locale, Polarity polarity, VehicleKind vehicleKind) {
 		String lang = SupportedLocales.contentLocale(locale);
 		Map<String, IncidentTypeTranslation> wanted = new HashMap<>();
 		Map<String, IncidentTypeTranslation> english = new HashMap<>();
@@ -36,18 +36,27 @@ public class IncidentTypeService {
 		}
 		return types.findByActiveTrueOrderBySortOrder().stream()
 				.filter(type -> polarity == null || type.getPolarity() == polarity)
+				.filter(type -> vehicleKind == null || type.appliesTo(vehicleKind))
 				.map(type -> {
 			IncidentTypeTranslation t = wanted.getOrDefault(type.getCode(), english.get(type.getCode()));
 			String label = t == null ? type.getCode() : t.getLabel();
 			String description = t == null ? null : t.getDescription();
-			return new IncidentTypeDto(type.getCode(), type.getSeverity(), type.getPolarity(), label, description);
+			return new IncidentTypeDto(type.getCode(), type.getSeverity(), type.getPolarity(), label, description,
+					type.getVehicleKinds());
 		}).toList();
 	}
 
-	/** The polarity of an active type; a 400 for an unknown or retired one. */
+	/**
+	 * The polarity of an active type that applies to {@code vehicleKind}; a 400 for an unknown or retired type,
+	 * or one about another kind of vehicle (a meter in a louage).
+	 */
 	@Transactional(readOnly = true)
-	public Polarity requireActive(String code) {
-		return types.findByCodeAndActiveTrue(code).map(IncidentType::getPolarity)
+	public Polarity requireActive(String code, VehicleKind vehicleKind) {
+		IncidentType type = types.findByCodeAndActiveTrue(code)
 				.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "report.type.unknown", code));
+		if (!type.appliesTo(vehicleKind)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "report.type.notForVehicle");
+		}
+		return type.getPolarity();
 	}
 }

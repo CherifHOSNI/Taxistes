@@ -3,12 +3,12 @@
   --taxi: #ffc727;
   --taxi-strong: #f2b400;
   --ink: #1b1f2a;
-  --muted: #6b7280;
+  --muted: #4b5563; /* 7:1 on --bg, enough for the iOS audit too */
   --bg: #f5f6f8;
   --surface: #ffffff;
   --border: #e5e7eb;
   --success: #16a34a;
-  --good: #0284c7;
+  --good: #0369a1; /* white text on it and it on white: 5.9:1 */
   --warning: #d97706;
   --danger: #dc2626;
   --radius-card: 12px;
@@ -182,6 +182,42 @@ a {
 .main-nav a.nav-cta.active {
   background: var(--taxi-strong);
   color: var(--ink);
+}
+
+.sos-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 12px;
+  border-radius: var(--radius-control);
+  background: var(--danger);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sos-link:hover,
+.sos-link.active {
+  background: color-mix(in srgb, var(--danger) 85%, black);
+}
+
+/* small phones: the header keeps the brand, the language and a 40px icon; the label stays for screen readers */
+@media (max-width: 420px) {
+  .sos-link {
+    min-width: 40px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .sos-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .lang-picker select {
@@ -615,4 +651,125 @@ dialog::backdrop {
 .maplibregl-ctrl-group button {
   width: 36px;
   height: 36px;
+}
+
+/* ---------- Report summary (printed to PDF on the device) ---------- */
+
+.print-summary {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  /* only the summary goes on paper */
+  body * {
+    visibility: hidden;
+  }
+
+  .print-summary,
+  .print-summary * {
+    visibility: visible;
+  }
+
+  .print-summary {
+    display: block;
+    position: absolute;
+    inset: 0;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.45;
+    text-align: start;
+  }
+
+  .print-summary header {
+    border-block-end: 2px solid #000;
+    margin-block-end: 16px;
+  }
+
+  .print-summary .brand {
+    margin: 0;
+    font-weight: 800;
+  }
+
+  .print-summary h1 {
+    margin: 4px 0 8px;
+    font-size: 18pt;
+  }
+
+  .print-summary h2 {
+    font-size: 12pt;
+    margin: 18px 0 6px;
+  }
+
+  .print-summary dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 18px;
+    margin: 0;
+  }
+
+  .print-summary dt {
+    font-weight: 600;
+  }
+
+  .print-summary dd {
+    margin: 0;
+  }
+
+  .print-summary .mono {
+    font-family: ui-monospace, Menlo, monospace;
+    text-align: start;
+  }
+
+  .print-summary .description {
+    white-space: pre-wrap;
+    border: 1px solid #999;
+    padding: 10px;
+    margin: 0;
+  }
+
+  .print-summary footer {
+    margin-block-start: 24px;
+    font-size: 9.5pt;
+    color: #333;
+  }
+
+  /* the taxi QR sheet: alone on the page, large enough to scan from the back seat */
+  .print-qr,
+  .print-qr * {
+    visibility: visible;
+  }
+
+  .print-qr {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    border: none;
+    box-shadow: none;
+    color: #000;
+    font-size: 16pt;
+  }
+
+  .print-qr svg.code {
+    width: 120mm;
+  }
+
+  .print-qr .sheet-brand {
+    font-size: 28pt;
+  }
+
+  .print-qr h2 {
+    font-size: 24pt;
+  }
+
+  .print-qr .plate {
+    font-size: 22pt;
+  }
 }

@@ -37,10 +37,14 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your position is only used to place a report, and never leaves the phone unless you send it.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is only used to dictate a description, recognised on this phone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Dictation is recognised on this phone; the audio is never sent.</string>
 	<key>TaxistesAPIBaseURL</key>
 	<string>$(TAXISTES_API_BASE_URL)</string>
 	<key>TaxistesMapStyleURL</key>
-	<string>https://tiles.openfreemap.org/styles/liberty</string>
+	<string>$(TAXISTES_MAP_STYLE_URL)</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

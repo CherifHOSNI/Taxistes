@@ -13,6 +13,9 @@
       @if (done.area?.name) {
         <p class="muted">{{ 'report.done.area' | transloco: { name: done.area!.name } }}</p>
       }
+      @if (done.maskedData?.length) {
+        <p class="alert alert-warning" role="status">{{ 'report.done.masked' | transloco }}</p>
+      }
       @if (session.signedIn()) {
         <p class="muted">{{ 'report.done.linked' | transloco }}</p>
       } @else {
@@ -27,6 +30,22 @@
           <a class="btn" routerLink="/account">{{ 'report.done.myReports' | transloco }}</a>
         }
       </div>
+      @if (kind() !== 'POSITIVE' && summary(); as s) {
+        <div class="summary-action">
+          <button type="button" class="btn" (click)="saveSummary()">
+            <app-icon name="download" />{{ 'summary.save' | transloco }}
+          </button>
+          <p class="small muted">{{ 'summary.hint' | transloco }}</p>
+        </div>
+        <app-report-summary [summary]="s" [lang]="lang()" />
+      }
+      @if (kind() !== 'POSITIVE') {
+        <p class="small help-links">
+          {{ 'report.done.help' | transloco }}
+          <a routerLink="/emergency">{{ 'nav.emergency' | transloco }}</a> ·
+          <a routerLink="/rights">{{ 'nav.rights' | transloco }}</a>
+        </p>
+      }
     </section>
   } @else {
     <h1>{{ (kind() === 'POSITIVE' ? 'report.titlePositive' : 'report.title') | transloco }}</h1>
@@ -43,6 +62,12 @@
       <!-- 1. What happened -->
       <fieldset class="card">
         <legend><h2>{{ (kind() === 'POSITIVE' ? 'report.type.titlePositive' : 'report.type.title') | transloco }}</h2></legend>
+        <div class="segmented vehicle-switch" role="radiogroup" [attr.aria-label]="'vehicle.label' | transloco">
+          @for (v of vehicleKinds; track v) {
+            <label><input type="radio" name="vehicle" [checked]="vehicle() === v" (change)="setVehicle(v)" />
+              <span>{{ 'vehicle.' + v | transloco }}</span></label>
+          }
+        </div>
         @if (ref.incidentTypes.isLoading() && !ref.incidentTypes.value().length) {
           <p class="muted">{{ 'common.loading' | transloco }}</p>
         }
@@ -148,6 +173,7 @@
           @if (submitted() && errors().description) {
             <span class="field-error">{{ 'report.details.required' | transloco }}</span>
           }
+          <app-dictation [lang]="lang()" (heard)="appendDescription($event)" />
         </div>
       </fieldset>
 

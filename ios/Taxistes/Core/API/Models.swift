@@ -78,13 +78,23 @@ nonisolated struct IncidentType: Codable, Hashable, Sendable, Identifiable {
     var polarity: Polarity?
     var label: String
     var description: String?
+    /// The kinds of vehicle it applies to; missing from servers older than the louages: every kind.
+    /// Strings, so a kind added later doesn't break decoding.
+    var vehicleKinds: [String]? = nil
     var id: String { code }
     var isPositive: Bool { polarity == .positive }
+
+    func applies(to kind: VehicleKind) -> Bool { vehicleKinds?.contains(kind.rawValue) ?? true }
 
     static let otherCode = "OTHER"
 }
 
 // MARK: - Reports
+
+/// Taxi individuel, taxi collectif or louage (Phase 12); the problems offered depend on it.
+nonisolated enum VehicleKind: String, Codable, Hashable, Sendable, CaseIterable {
+    case taxi = "TAXI", collective = "COLLECTIVE", louage = "LOUAGE"
+}
 
 /// Where it happened. EXACT and APPROXIMATE send `point` only; AREA sends `areaCode` only.
 nonisolated struct ReportLocation: Codable, Hashable, Sendable {
@@ -100,6 +110,7 @@ nonisolated struct CreateReportRequest: Codable, Hashable, Sendable {
     var description: String?
     var occurredAt: Date?
     var location: ReportLocation?
+    var vehicleKind: VehicleKind? = nil
 }
 
 nonisolated struct ReportCreated: Codable, Sendable {
@@ -109,6 +120,8 @@ nonisolated struct ReportCreated: Codable, Sendable {
     var area: Area?
     var governorate: Area?
     var createdAt: Date
+    /// Kinds of contact data the server removed from the description (Phase 8); absent from older servers.
+    var maskedData: [String]?
 }
 
 /// How much a report can be trusted (server view `report_reliability`). Kept as text so a new level never
@@ -129,6 +142,8 @@ nonisolated struct ReportCard: Codable, Sendable {
     var reliability: String?
     /// The author's public pseudonym; nil when sent without an account
     var author: String?
+    /// TAXI, COLLECTIVE or LOUAGE; nil from older servers
+    var vehicleKind: String? = nil
     var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
 }
 
@@ -202,6 +217,8 @@ nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
     var id: UUID
     var plate: String?
     var taxiNumber: String?
+    /// The kind most of its reports give: TAXI, COLLECTIVE or LOUAGE
+    var vehicleKind: String? = nil
     var governorate: Area?
     var totalReports: Int
     var positiveReports: Int?
@@ -211,6 +228,8 @@ nonisolated struct TaxiSummary: Codable, Hashable, Sendable, Identifiable {
     /// Share of praise (0…1) where a report weighs 1, 2 or 3 by its reliability.
     var weightedPositiveShare: Double?
     var byIncidentType: [String: Int]
+    /// "Liked by passengers": enough praise from several devices over 12 months, and no serious problem.
+    var liked: Bool?
     var firstReportedAt: Date?
     var lastReportedAt: Date?
 }
@@ -291,6 +310,17 @@ nonisolated struct RecoverRequest: Codable, Sendable {
     var emailCode: String?
     var key: KeyProof
     var platform: ClientPlatform
+}
+
+/// `POST /reports/{id}/flag`: why a published report should be looked at by moderators.
+nonisolated struct FlagRequest: Codable, Sendable {
+    enum Reason: String, Codable, Sendable, CaseIterable {
+        case falseInformation = "FALSE_INFORMATION", personalData = "PERSONAL_DATA", offensive = "OFFENSIVE", spam = "SPAM", other = "OTHER"
+    }
+
+    var reason: Reason
+    /// Seen by moderators only, at most 500 characters.
+    var comment: String?
 }
 
 nonisolated struct EmailRequest: Codable, Sendable {

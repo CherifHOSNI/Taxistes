@@ -17,6 +17,7 @@
         <app-icon name="thumb" [size]="18" />{{ 'home.praise' | transloco }}
       </a>
       <a class="btn" routerLink="/map"><app-icon name="map" [size]="18" />{{ 'home.toMap' | transloco }}</a>
+      <a class="btn" routerLink="/stats"><app-icon name="clock" [size]="18" />{{ 'stats.link' | transloco }}</a>
     </div>
   </section>
 
@@ -44,12 +45,15 @@
                   <span class="rank">{{ i + 1 }}</span>
                   <span class="who">
                     @if (taxi.plate) {
-                      <span class="plate ltr-input">{{ plateOf(taxi) }}</span>
+                      <app-plate class="plate" [plate]="taxi.plate" [lang]="lang()" />
                     } @else {
                       <span class="plate">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>
                     }
                     @if (taxi.governorate?.name) {
                       <span class="muted small">{{ taxi.governorate!.name }}</span>
+                    }
+                    @if (taxi.liked) {
+                      <app-liked-badge />
                     }
                   </span>
                   <span class="score">

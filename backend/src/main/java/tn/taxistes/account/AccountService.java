@@ -173,7 +173,8 @@ public class AccountService {
 
 	/**
 	 * Right to erasure. Deleting the user row cascades to devices, tokens, recovery data and flags;
-	 * reports are de-linked by the database ({@code ON DELETE SET NULL}), or withdrawn first on request.
+	 * reports are de-linked by the database ({@code ON DELETE SET NULL}), or withdrawn first on request. Their install
+	 * hash is dropped first, or the reports of the erased account would stay linked to one another.
 	 */
 	@Transactional
 	public void delete(UUID userId, boolean withdrawReports) {
@@ -181,6 +182,7 @@ public class AccountService {
 		if (withdrawReports) {
 			reports.withdrawAll(userId);
 		}
+		reports.forgetInstallHashes(userId);
 		users.delete(user);
 	}
 

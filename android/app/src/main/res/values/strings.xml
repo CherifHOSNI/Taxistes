@@ -75,7 +75,7 @@
     <string name="level_NEIGHBOURHOOD">Neighbourhood</string>
     <string name="report_details_title">Details</string>
     <string name="report_details_label">Description</string>
-    <string name="report_details_hint">Never published: only moderators read it. Don’t write names or phone numbers.</string>
+    <string name="report_details_hint">Never published: only moderators read it. Don’t write names or phone numbers: numbers, e-mails and links are removed automatically.</string>
     <string name="report_details_required">Describe the incident when you choose “Other”.</string>
     <string name="report_summary">Summary</string>
     <string name="report_send">Send report</string>
@@ -86,6 +86,7 @@
     <string name="report_done_published">It is now on the map.</string>
     <string name="report_done_pending">It will appear once a moderator has checked it.</string>
     <string name="report_done_area">Placed in: %1$s</string>
+    <string name="report_done_masked">To protect privacy, we removed the contact details your description contained (number, e-mail, link or account).</string>
     <string name="report_queued_title">Saved on this phone</string>
     <string name="report_queued_body">There is no connection. Your report will be sent automatically as soon as the phone is back online, even if you close the app.</string>
     <string name="report_done_another">Report another</string>
@@ -219,5 +220,105 @@
     <string name="taxi_reports_empty">No published reports in this category.</string>
     <string name="taxi_reports_more">Show more</string>
     <string name="taxi_see_all">See the reports and reviews</string>
+    <string name="taxi_liked">Liked by passengers</string>
+    <string name="taxi_liked_hint" formatted="false">At least 8 positive reports from 5 different people over the last 12 months, at least 80 % positive, and no serious problem reported in that time.</string>
+    <string name="taxi_praise">Praise this taxi</string>
+    <string name="taxi_report">Report a problem</string>
     <string name="taxi_disclaimer">These figures summarise passenger reports. They don\'t prove wrongdoing and don\'t identify anyone.</string>
+
+    <!-- Phase 9: passenger help -->
+    <string name="help_emergency">Emergency</string>
+    <string name="help_rights">Your rights</string>
+    <string name="report_done_help">Need help?</string>
+    <string name="emergency_title">Emergency</string>
+    <string name="emergency_lead">Tap a number to open it in your phone app, ready to call.</string>
+    <string name="emergency_police">Police</string>
+    <string name="emergency_police_when">Assault, threats, theft, in towns</string>
+    <string name="emergency_national_guard">National Guard</string>
+    <string name="emergency_national_guard_when">The same emergencies, outside towns and on the roads</string>
+    <string name="emergency_samu">SAMU</string>
+    <string name="emergency_samu_when">Injury, feeling unwell: medical emergency</string>
+    <string name="emergency_civil_protection">Civil Protection</string>
+    <string name="emergency_civil_protection_when">Accident, fire, someone trapped</string>
+    <string name="emergency_offline">This screen also works offline.</string>
+    <string name="emergency_safety_title">If you are still in the taxi</string>
+    <string name="emergency_safety_get_out">Ask to get out in a busy, well-lit place.</string>
+    <string name="emergency_safety_note">Note the taxi number and plate if you can do so safely.</string>
+    <string name="emergency_safety_share">Send your location to someone close to you.</string>
+    <string name="emergency_to_report">Report it later</string>
+    <string name="rights_provisional">Provisional text, being reviewed by a lawyer. This is not legal advice.</string>
+    <string name="rights_updated">Updated on %1$s.</string>
+    <string name="rights_unavailable">This page is not available yet. In an emergency, call 197.</string>
+    <string name="rights_to_emergency">Emergency numbers</string>
+
+    <!-- Phase 9: PDF summary of a sent report -->
+    <string name="summary_save">Save the summary (PDF)</string>
+    <string name="summary_hint">The PDF is made on this phone and saved where you choose. Nothing is sent.</string>
+    <string name="summary_saved">Summary saved.</string>
+    <string name="summary_failed">The summary could not be saved.</string>
+    <string name="summary_title">Report summary</string>
+    <string name="summary_reference">Reference</string>
+    <string name="summary_sent_at">Sent on</string>
+    <string name="summary_type">Problem</string>
+    <string name="summary_occurred_at">Date and time of the events</string>
+    <string name="summary_plate">Licence plate</string>
+    <string name="summary_taxi_number">Taxi number</string>
+    <string name="summary_place">Place</string>
+    <string name="summary_description">Description (as typed)</string>
+    <string name="summary_not_given">Not given</string>
+    <string name="summary_not_complaint">This document sums up a report made on Taxistes. It is not a complaint: Taxistes sends nothing to the authorities. To file a complaint, go to the police (197) or the National Guard (193); you can attach this document. The published description may differ: contact details are removed from it.</string>
+    <string name="summary_generated">Document made on %1$s on the reporter\'s phone.</string>
+
+    <!-- Phase 9: on-device dictation -->
+    <string name="dictation_start">Dictate</string>
+    <string name="dictation_stop">Stop</string>
+    <string name="dictation_hint">Speech is recognised on this phone: the audio is never sent.</string>
+    <string name="dictation_listening">Listening…</string>
+    <string name="dictation_nothing">Nothing heard. Try again closer to the phone.</string>
+    <string name="dictation_language">Dictation is not available in this language on this phone.</string>
+    <string name="dictation_permission">Dictation needs the microphone: allow it in the phone settings.</string>
+    <string name="dictation_failed">Dictation stopped. Try again or type the text.</string>
+
+    <!-- Phase 10: when problems happen -->
+    <string name="stats_link">When do problems happen?</string>
+    <string name="stats_title">When problems happen</string>
+    <string name="stats_lead">Problem reports of the last 12 months, by day and 3-hour slot (Tunis time). By zone only, never by taxi.</string>
+    <string name="stats_zone">Zone</string>
+    <string name="stats_all_tunisia">All of Tunisia</string>
+    <string name="stats_all_tunisia_shown">All of Tunisia.</string>
+    <string name="stats_pick_zone">Pick a zone</string>
+    <string name="stats_period">%1$d problem reports from %2$s to %3$s.</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_fewer">fewer than 5</string>
+    <string name="stats_legend">&lt;%1$d: fewer than %1$d reports, too few to draw a conclusion. The redder the cell, the more reports.</string>
+    <string name="stats_top_types">Most reported problems</string>
+    <string name="stats_for_area">When do problems happen in %1$s?</string>
+
+    <!-- Phase 10: points of interest -->
+    <string name="map_pois">Places</string>
+    <string name="map_pois_hint">Airports, stations, louage and taxi ranks · © OpenStreetMap</string>
+    <string name="poi_AIRPORT">Airport</string>
+    <string name="poi_TRAIN_STATION">Train station</string>
+    <string name="poi_BUS_STATION">Bus / louage station</string>
+    <string name="poi_FERRY_TERMINAL">Ferry port</string>
+    <string name="poi_TAXI_RANK">Taxi rank</string>
+    <string name="map_area_stats">When?</string>
+    <string name="flag_open">Report this content to moderators</string>
+    <string name="flag_title">What is wrong with this report?</string>
+    <string name="flag_reason_FALSE_INFORMATION">It is false or misleading</string>
+    <string name="flag_reason_PERSONAL_DATA">It identifies a person (name, phone, photo…)</string>
+    <string name="flag_reason_OFFENSIVE">It is offensive</string>
+    <string name="flag_reason_SPAM">It is spam or a joke</string>
+    <string name="flag_reason_OTHER">Something else</string>
+    <string name="flag_comment">Details for the moderators</string>
+    <string name="flag_hint">Only moderators read this. Several flags hide the report until they review it.</string>
+    <string name="flag_pick_reason">Choose a reason.</string>
+    <string name="flag_send">Send to moderators</string>
+    <string name="flag_done">Thank you. Moderators will review this report.</string>
+    <string name="flag_need_account">To flag a report, you need an anonymous account.</string>
+    <string name="flag_to_account">Create one</string>
+    <string name="vehicle_label">Vehicle</string>
+    <string name="vehicle_TAXI">Taxi</string>
+    <string name="vehicle_COLLECTIVE">Shared taxi</string>
+    <string name="vehicle_LOUAGE">Louage</string>
 </resources>

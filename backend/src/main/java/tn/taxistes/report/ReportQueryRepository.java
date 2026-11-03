@@ -129,6 +129,55 @@ class ReportQueryRepository {
 				.list();
 	}
 
+	record SlotCount(int weekday, int slot, long count) {
+	}
+
+	record TypeCount(String code, long count) {
+	}
+
+	/** {@code column}: the report's area column of the zone's level; null with {@code areaId} for all of Tunisia. */
+	private static final String TIME_FILTER = """
+			FROM report r
+			WHERE r.status = 'PUBLISHED'
+			  AND r.occurred_at >= :since
+			  AND r.incident_type_code IN (SELECT code FROM incident_type WHERE polarity = 'NEGATIVE')
+			""";
+
+	/** Published problems per ISO weekday and 3-hour slot of their local (Tunis) time. */
+	List<SlotCount> countByWeekdayAndSlot(String column, UUID areaId, Instant since) {
+		StringBuilder sql = new StringBuilder("""
+				SELECT extract(isodow FROM r.occurred_at AT TIME ZONE 'Africa/Tunis')::int AS weekday,
+				       extract(hour FROM r.occurred_at AT TIME ZONE 'Africa/Tunis')::int / 3 AS slot,
+				       count(*) AS cnt
+				""").append(TIME_FILTER);
+		appendArea(sql, column);
+		sql.append(" GROUP BY 1, 2");
+		return bindArea(jdbc.sql(sql.toString()), areaId, since)
+				.query((rs, i) -> new SlotCount(rs.getInt("weekday"), rs.getInt("slot"), rs.getLong("cnt")))
+				.list();
+	}
+
+	/** The most reported problem types of the zone, at least {@code min} each. */
+	List<TypeCount> topTypes(String column, UUID areaId, Instant since, int min, int limit) {
+		StringBuilder sql = new StringBuilder("SELECT r.incident_type_code AS code, count(*) AS cnt ").append(TIME_FILTER);
+		appendArea(sql, column);
+		sql.append(" GROUP BY r.incident_type_code HAVING count(*) >= :min ORDER BY cnt DESC, code LIMIT :limit");
+		return bindArea(jdbc.sql(sql.toString()), areaId, since).param("min", min).param("limit", limit)
+				.query((rs, i) -> new TypeCount(rs.getString("code"), rs.getLong("cnt")))
+				.list();
+	}
+
+	private static void appendArea(StringBuilder sql, String column) {
+		if (column != null) {
+			sql.append(" AND r.").append(column).append(" = :area");
+		}
+	}
+
+	private static JdbcClient.StatementSpec bindArea(JdbcClient.StatementSpec spec, UUID areaId, Instant since) {
+		spec = spec.param("since", OffsetDateTime.ofInstant(since, ZoneOffset.UTC));
+		return areaId == null ? spec : spec.param("area", areaId);
+	}
+
 	private static void appendFilters(StringBuilder sql, Instant since, List<String> types) {
 		if (since != null) {
 			sql.append(" AND r.occurred_at >= :since");

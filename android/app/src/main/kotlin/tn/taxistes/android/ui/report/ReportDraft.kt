@@ -10,12 +10,16 @@ import kotlin.math.roundToLong
 
 enum class Mode { APPROXIMATE, EXACT, AREA }
 
+/** Taxi individuel, taxi collectif or louage (Phase 12); the problems offered depend on it. */
+enum class Vehicle { TAXI, COLLECTIVE, LOUAGE }
+
 /** What the reporter typed, step by step. Nothing leaves the phone until [toRequest] is sent. */
 data class ReportDraft(
     val plateSeries: String = "",
     val plateNumber: String = "",
     val taxiNumber: String = "",
     val incidentType: String? = null,
+    val vehicle: Vehicle = Vehicle.TAXI,
     val occurredAt: LocalDateTime = LocalDateTime.now().withSecond(0).withNano(0),
     val mode: Mode = Mode.APPROXIMATE, // §9.5: approximate is the default
     val lat: Double? = null,
@@ -49,5 +53,6 @@ fun ReportDraft.toRequest(zone: ZoneId = ZoneId.systemDefault()): CreateReportRe
         description = description.trim().ifEmpty { null },
         occurredAt = occurredAt.atZone(zone).toOffsetDateTime(),
         location = location,
+        vehicleKind = CreateReportRequest.VehicleKind.valueOf(vehicle.name),
     )
 }

@@ -13,7 +13,9 @@
     "language": "Langue",
     "about": "Confidentialité et à propos",
     "home": "Accueil",
-    "taxiShort": "Taxis"
+    "taxiShort": "Taxis",
+    "emergency": "Urgence",
+    "rights": "Vos droits"
   },
   "footer": {
     "tagline": "Signalements anonymes, sans pub ni traceur.",
@@ -29,7 +31,8 @@
     "backToMap": "Retour à la carte",
     "captcha": "Complétez la vérification ci-dessus, qui montre que vous n'êtes pas un robot.",
     "close": "Fermer",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "retry": "Réessayer"
   },
   "errors": {
     "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
@@ -59,7 +62,8 @@
     "countTruncated": "Plus de {{count}} signalements : zoomez pour tout voir",
     "legend": "Légende",
     "severity": "Gravité",
-    "openReport": "Voir le signalement"
+    "openReport": "Voir le signalement",
+    "pois": "Afficher les lieux : aéroports, gares, stations de louages et de taxis"
   },
   "taxi": {
     "title": "Chercher un taxi",
@@ -87,7 +91,28 @@
     "negative": "{{count}} problème(s)",
     "reliability": "Fiabilité : {{high}} élevée · {{medium}} moyenne · {{low}} faible",
     "weightedShare": "{{share}} % positif en pondérant par la fiabilité",
-    "seeAll": "Voir les signalements et retours"
+    "seeAll": "Voir les signalements et retours",
+    "liked": {
+      "label": "Apprécié par les passagers",
+      "hint": "Au moins 8 retours positifs de 5 personnes différentes sur les 12 derniers mois, au moins 80 % d'avis positifs, et aucun problème grave signalé pendant cette période."
+    },
+    "actions": {
+      "title": "Vous êtes dans ce taxi ?",
+      "checkPlate": "Vérifiez que la plaque ci-dessous est bien celle du taxi : le QR code a pu être collé dans un autre véhicule.",
+      "report": "Signaler un problème",
+      "praise": "Féliciter ce taxi",
+      "qr": "QR code à afficher dans ce taxi"
+    },
+    "qr": {
+      "title": "QR code du taxi",
+      "lead": "Imprimez cette feuille et collez-la à l'intérieur du taxi. Les passagers qui la scannent arrivent sur la fiche de ce taxi, d'où ils peuvent le féliciter ou signaler un problème.",
+      "print": "Imprimer",
+      "back": "Retour à la fiche",
+      "sheetTitle": "Comment était votre course ?",
+      "sheetBody": "Scannez pour féliciter ce taxi ou signaler un problème. Anonyme et gratuit.",
+      "missing": "Indiquez une plaque, ou un numéro et un gouvernorat.",
+      "alt": "QR code menant à la fiche du taxi {{taxi}}"
+    }
   },
   "report": {
     "title": "Signaler un incident",
@@ -133,7 +158,7 @@
     "details": {
       "title": "Détails",
       "label": "Description",
-      "hint": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone.",
+      "hint": "Jamais publiée : seuls les modérateurs la lisent. N'écrivez ni nom, ni numéro de téléphone : les numéros, e-mails et liens sont retirés automatiquement.",
       "required": "Décrivez l'incident quand vous choisissez « Autre »."
     },
     "submit": {
@@ -156,7 +181,9 @@
       "area": "Placé dans : {{name}}",
       "titlePositive": "Merci pour ce retour",
       "publishedPositive": "Il compte déjà dans la fiche et le classement de ce taxi.",
-      "toHome": "Voir le classement"
+      "toHome": "Voir le classement",
+      "masked": "Pour protéger la vie privée, nous avons retiré de votre description les coordonnées qu'elle contenait (numéro, e-mail, lien ou compte).",
+      "help": "Besoin d'aide ?"
     },
     "titlePositive": "Saluer un bon taxi",
     "leadPositive": "Un chauffeur correct mérite d’être reconnu. Pas besoin de compte.",
@@ -304,7 +331,7 @@
     },
     "noTrackers": {
       "title": "Aucun traceur",
-      "body": "Pas de statistiques d'audience ni de publicité. Pendant la phase de test, le fond de carte vient d'OpenFreeMap ; il sera hébergé par nos soins avant le lancement."
+      "body": "Pas de statistiques d'audience ni de publicité. Le fond de carte est servi par nos propres serveurs : aucun tiers ne voit quelle partie de la carte vous regardez. Seules les versions de test utilisent encore OpenFreeMap."
     },
     "vehicle": {
       "title": "Un taxi est un véhicule",
@@ -316,7 +343,8 @@
     },
     "rights": {
       "title": "Vos droits",
-      "body": "Vous pouvez retirer vos signalements ou supprimer votre compte à tout moment depuis « Mon compte ». L'adresse IP ne sert qu'à limiter les abus, sous forme d'empreinte renouvelée chaque jour."
+      "body": "Vous pouvez retirer vos signalements ou supprimer votre compte à tout moment depuis « Mon compte ». L'adresse IP ne sert qu'à limiter les abus, sous forme d'empreinte renouvelée chaque jour.",
+      "passenger": "Vos droits de passager de taxi"
     },
     "credits": {
       "title": "Sources et licences",
@@ -419,7 +447,8 @@
       "noFlags": "Aucune alerte.",
       "history": "Historique",
       "noHistory": "Aucune décision pour l'instant.",
-      "automatic": "automatique"
+      "automatic": "automatique",
+      "nameHints": "Les mots surlignés ressemblent à un prénom. Un signalement ne doit pas nommer le chauffeur : masquez-le s'il le nomme."
     },
     "action": {
       "PUBLISH": "Publier",
@@ -486,5 +515,97 @@
     "count": "{{count}} signalement(s) publié(s), du plus récent au plus ancien",
     "empty": "Aucun signalement publié dans cette catégorie.",
     "more": "Voir plus"
+  },
+  "emergency": {
+    "title": "Urgence",
+    "lead": "Touchez un numéro pour l'appeler. Votre téléphone vous demande de confirmer l'appel.",
+    "police": {
+      "name": "Police",
+      "when": "Agression, menace, vol, en ville"
+    },
+    "nationalGuard": {
+      "name": "Garde nationale",
+      "when": "Les mêmes urgences, hors des villes et sur les routes"
+    },
+    "samu": {
+      "name": "SAMU",
+      "when": "Blessure, malaise : urgence médicale"
+    },
+    "civilProtection": {
+      "name": "Protection civile",
+      "when": "Accident, incendie, personne coincée"
+    },
+    "offline": "Cette page fonctionne aussi sans connexion.",
+    "safety": {
+      "title": "Si vous êtes encore dans le taxi",
+      "getOut": "Demandez à descendre dans un endroit fréquenté et éclairé.",
+      "note": "Notez le numéro du taxi et la plaque si vous le pouvez sans risque.",
+      "share": "Envoyez votre position à un proche."
+    },
+    "toRights": "Vos droits",
+    "toReport": "Signaler plus tard"
+  },
+  "rights": {
+    "title": "Vos droits",
+    "provisional": "Texte provisoire, en cours de relecture par un juriste. Ce n'est pas un avis juridique.",
+    "updated": "Mis à jour le {{date}}.",
+    "unavailable": "Cette page n'est pas encore disponible. En cas d'urgence, appelez le 197.",
+    "toEmergency": "Numéros d'urgence"
+  },
+  "summary": {
+    "save": "Enregistrer le récapitulatif (PDF)",
+    "hint": "Le PDF est créé sur votre appareil : choisissez « Enregistrer au format PDF » dans la fenêtre d'impression. Rien n'est envoyé.",
+    "title": "Récapitulatif de signalement",
+    "reference": "Référence",
+    "sentAt": "Envoyé le",
+    "type": "Problème",
+    "occurredAt": "Date et heure des faits",
+    "plate": "Plaque",
+    "taxiNumber": "Numéro du taxi",
+    "place": "Lieu",
+    "description": "Description (telle que saisie)",
+    "notGiven": "Non précisé",
+    "notComplaint": "Ce document récapitule un signalement fait sur Taxistes. Ce n'est pas une plainte : Taxistes ne transmet rien aux autorités. Pour porter plainte, adressez-vous à la police (197) ou à la Garde nationale (193) ; vous pouvez y joindre ce document. La description publiée peut différer : les coordonnées en sont retirées.",
+    "generated": "Document créé le {{date}} sur l'appareil de l'auteur du signalement."
+  },
+  "dictation": {
+    "start": "Dicter",
+    "stop": "Arrêter",
+    "hint": "La voix est reconnue par votre navigateur, sur cet appareil : le son n'est pas envoyé.",
+    "listening": "J'écoute…",
+    "nothing": "Rien entendu. Réessayez.",
+    "permission": "La dictée a besoin du micro : autorisez-le pour ce site.",
+    "failed": "La dictée s'est arrêtée. Réessayez ou tapez le texte."
+  },
+  "stats": {
+    "link": "Quand ont lieu les problèmes ?",
+    "title": "Quand ont lieu les problèmes",
+    "lead": "Signalements de problèmes des 12 derniers mois, par jour et par tranche de 3 heures (heure de Tunis). Par zone seulement, jamais par taxi.",
+    "zone": "Zone",
+    "allTunisia": "Toute la Tunisie",
+    "allTunisiaShown": "Toute la Tunisie.",
+    "pickZone": "Choisir une zone (gouvernorat, délégation ou municipalité)",
+    "period": "{{total}} signalements de problèmes du {{from}} au {{to}}.",
+    "tableLabel": "Signalements par jour et par heure",
+    "caption": "Signalements de problèmes par jour de la semaine (lignes) et par tranche de 3 heures (colonnes)",
+    "day": "Jour",
+    "total": "Total",
+    "fewer": "moins de 5",
+    "legend": "<{{min}} : moins de {{min}} signalements, trop peu pour en tirer une conclusion. Plus la case est rouge, plus il y a de signalements.",
+    "topTypes": "Problèmes les plus signalés",
+    "forArea": "Quand ont lieu les problèmes à {{name}} ?"
+  },
+  "poi": {
+    "AIRPORT": "Aéroport",
+    "TRAIN_STATION": "Gare",
+    "BUS_STATION": "Gare routière / louages",
+    "FERRY_TERMINAL": "Port (ferry)",
+    "TAXI_RANK": "Station de taxis"
+  },
+  "vehicle": {
+    "label": "Véhicule",
+    "TAXI": "Taxi",
+    "COLLECTIVE": "Taxi collectif",
+    "LOUAGE": "Louage"
   }
 }

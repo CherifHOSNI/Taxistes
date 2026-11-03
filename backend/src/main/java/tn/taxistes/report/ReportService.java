@@ -2,9 +2,9 @@ package tn.taxistes.report;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,13 +28,15 @@ import tn.taxistes.geo.BoundingBox;
 import tn.taxistes.geo.GeoUtils;
 import tn.taxistes.geo.LatLon;
 import tn.taxistes.geo.Placement;
+import tn.taxistes.privacy.PersonalData;
+import tn.taxistes.privacy.TextMasker;
+import tn.taxistes.report.ReportDtos.AreaStat;
+import tn.taxistes.report.ReportDtos.AreaStatsResponse;
 import tn.taxistes.report.ReportDtos.CreateReportRequest;
 import tn.taxistes.report.ReportDtos.Feature;
 import tn.taxistes.report.ReportDtos.FeatureCollection;
 import tn.taxistes.report.ReportDtos.HeatmapCell;
 import tn.taxistes.report.ReportDtos.HeatmapResponse;
-import tn.taxistes.report.ReportDtos.AreaStat;
-import tn.taxistes.report.ReportDtos.AreaStatsResponse;
 import tn.taxistes.report.ReportDtos.OwnReportDto;
 import tn.taxistes.report.ReportDtos.OwnReportPage;
 import tn.taxistes.report.ReportDtos.PointGeometry;
@@ -49,6 +51,7 @@ import tn.taxistes.taxi.Taxi;
 import tn.taxistes.taxi.TaxiService;
 import tn.taxistes.taxonomy.IncidentTypeService;
 import tn.taxistes.taxonomy.Polarity;
+import tn.taxistes.taxonomy.VehicleKind;
 
 @Service
 public class ReportService {
@@ -70,10 +73,11 @@ public class ReportService {
 	private final Hashing hashing;
 	private final TaxistesProperties props;
 	private final PublicPseudonyms pseudonyms;
+	private final TextMasker masker;
 
 	public ReportService(ReportRepository reports, ReportQueryRepository queries, AreaLocator locator,
 			TaxiService taxiService, IncidentTypeService incidentTypes, Hashing hashing, TaxistesProperties props,
-			PublicPseudonyms pseudonyms) {
+			PublicPseudonyms pseudonyms, TextMasker masker) {
 		this.reports = reports;
 		this.queries = queries;
 		this.locator = locator;
@@ -82,11 +86,13 @@ public class ReportService {
 		this.hashing = hashing;
 		this.props = props;
 		this.pseudonyms = pseudonyms;
+		this.masker = masker;
 	}
 
 	@Transactional
 	public ReportCreatedResponse create(CreateReportRequest req, Context ctx) {
-		Polarity polarity = incidentTypes.requireActive(req.incidentType());
+		VehicleKind vehicleKind = req.vehicleKind() == null ? VehicleKind.TAXI : req.vehicleKind();
+		Polarity polarity = incidentTypes.requireActive(req.incidentType(), vehicleKind);
 		if (IncidentTypeService.OTHER.equals(req.incidentType()) && isBlank(req.description())) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "report.otherDescription.required");
 		}
@@ -112,16 +118,19 @@ public class ReportService {
 		}
 
 		String lang = SupportedLocales.contentLocale(ctx.locale());
+		// contact data is removed before anything is stored: moderators have no use for it (Phase 8)
+		PersonalData.Masked description = masker.mask(trim(req.description()), ctx.locale(),
+				Report.DESCRIPTION_LENGTH);
 		ReportStatus status = initialStatus(ctx);
 		Report report = new Report(ctx.reporterUserId(), installHash(ctx.installId()), taxi,
-				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), trim(req.description()), occurredAt,
-				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation());
+				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), description.text(), occurredAt,
+				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation(), vehicleKind);
 		reports.save(report);
 		if (taxi != null) {
 			taxiService.countReport(taxi);
 		}
 		return new ReportCreatedResponse(report.getId(), status, mode, AreaDto.of(placement.area(), lang),
-				AreaDto.of(placement.governorate(), lang), report.getCreatedAt());
+				AreaDto.of(placement.governorate(), lang), report.getCreatedAt(), List.copyOf(description.kinds()));
 	}
 
 	/**
@@ -192,7 +201,7 @@ public class ReportService {
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
 				r.getLocationMode(), r.getCreatedAt(), reliability.get(r.getId()),
-				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()));
+				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()), r.getVehicleKind());
 	}
 
 	@Transactional(readOnly = true)
@@ -238,7 +247,8 @@ public class ReportService {
 				r.getStatus(), r.getOccurredAt(), r.getCreatedAt(), r.getRawTaxiNumber(), r.getRawPlate(),
 				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().area(), lang),
 				r.getLocation() == null ? null : new LatLon(r.getLocation().getY(), r.getLocation().getX()),
-				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r), reliability.get(r.getId()))).toList();
+				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r), reliability.get(r.getId()),
+				r.getVehicleKind())).toList();
 		return new OwnReportPage(items, page, size, result.getTotalElements());
 	}
 
@@ -267,6 +277,12 @@ public class ReportService {
 	public void withdrawAll(UUID userId) {
 		reports.findByReporterUserIdAndStatusIn(userId, List.of(ReportStatus.PENDING, ReportStatus.PUBLISHED))
 				.stream().filter(this::withdrawalOpen).forEach(this::withdraw);
+	}
+
+	/** Account erasure: drops the install hash too, so the unlinked reports can't be tied together again. */
+	@Transactional
+	public void forgetInstallHashes(UUID userId) {
+		reports.forgetInstallHashes(userId);
 	}
 
 	private void withdraw(Report report) {

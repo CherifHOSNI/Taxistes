@@ -77,6 +77,27 @@ class BackendFlowTest {
     }
 
     @Test
+    fun aSignedInUserFlagsAPublishedReportTwiceWithoutError() = runTest {
+        c.session.register("fr")
+        val created = call { c.reportsApi.create(ReportDraft(incidentType = c.incidentTypes.get().first().code).toRequest()) }
+        // the path is attested and carries the bearer token: a missing one would answer 401 or 403
+        call { c.reportsApi.flag(created.id!!, tn.taxistes.api.models.FlagRequest(tn.taxistes.api.models.FlagRequest.Reason.SPAM)) }
+        call { c.reportsApi.flag(created.id!!, tn.taxistes.api.models.FlagRequest(tn.taxistes.api.models.FlagRequest.Reason.OTHER, "test")) }
+        c.session.erase(withdrawReports = true)
+    }
+
+    @Test
+    fun aLouageReportCarriesItsKindAndOnlyLouageProblems() = runTest {
+        val louage = c.incidentTypes.get().filter { t -> t.vehicleKinds.orEmpty().any { it.value == "LOUAGE" } }.map { it.code }
+        assertTrue("OVERLOADED" in louage)
+        assertFalse("METER_OFF_OVERCHARGE" in louage)
+        val created = call {
+            c.reportsApi.create(ReportDraft(incidentType = "OVERLOADED", vehicle = tn.taxistes.android.ui.report.Vehicle.LOUAGE).toRequest())
+        }
+        assertEquals("LOUAGE", call { c.reportsApi.card(created.id!!) }.vehicleKind?.value)
+    }
+
+    @Test
     fun anAccountMovesToAFreshKeyWithItsRecoveryCode() = runTest {
         val code = c.session.register("en")
         val pseudonym = c.session.loadMe()?.pseudonym

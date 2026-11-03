@@ -1,0 +1,48 @@
+{
+  "title": "Your rights as a passenger",
+  "intro": "General pointers to help you during and after a ride. This is not legal advice: for your own situation, ask a lawyer or the authorities.",
+  "provisional": true,
+  "updatedOn": "2026-10-31",
+  "sections": [
+    {
+      "id": "safety",
+      "title": "Your safety first",
+      "paragraphs": [
+        "If you feel unsafe, ask to get out in a busy, well-lit place, then call the police (197) or, outside towns, the National Guard (193).",
+        "If someone is hurt, call the SAMU ambulance service (190). The app's Emergency screen keeps these numbers even offline."
+      ]
+    },
+    {
+      "id": "meter",
+      "title": "The meter and the fare",
+      "paragraphs": [
+        "Individual taxis normally run on the meter, at a fare set by the authorities. You can ask for the meter to be started when the ride begins.",
+        "If the driver refuses the meter or quotes a flat price, you can decline the ride before leaving. Write down the price asked if it seems wrong."
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "Keep a record",
+      "paragraphs": [
+        "Note the taxi number, the licence plate, the time and the place. They are often shown on the door or the roof sign.",
+        "Keep anything useful: a receipt, a photo of the meter, screenshots of messages, names and contacts of witnesses. Never put yourself at risk to get evidence."
+      ]
+    },
+    {
+      "id": "complaint",
+      "title": "Filing a complaint",
+      "paragraphs": [
+        "You can file a complaint at a police or National Guard station. Bring your identity document and the records you kept.",
+        "For a service problem (refused ride, meter, fare), you can also write to the regional transport directorate of your governorate."
+      ]
+    },
+    {
+      "id": "taxistes",
+      "title": "What Taxistes does, and what it does not",
+      "paragraphs": [
+        "A report in Taxistes helps other passengers and makes recurring problems visible. It does not replace a complaint: it is not sent to any authority.",
+        "You can attach the summary of your report to a complaint, but only an official complaint starts a procedure."
+      ]
+    }
+  ]
+}

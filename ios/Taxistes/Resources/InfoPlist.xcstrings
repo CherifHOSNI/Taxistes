@@ -46,6 +46,52 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is only used to dictate a description, recognised on this phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro sert uniquement à dicter une description, reconnue sur ce téléphone."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميكرو يستعمل كان باش تملي الوصف، ويتعرف عليه في التليفون هذا."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictation is recognised on this phone; the audio is never sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dictée est reconnue sur ce téléphone ; le son n'est jamais envoyé."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإملاء يتعرف عليه في التليفون هذا؛ الصوت عمرو ما يتبعث."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

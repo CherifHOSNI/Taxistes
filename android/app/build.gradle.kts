@@ -20,7 +20,6 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "MAP_STYLE_URL", "\"${prop("taxistes.mapStyleUrl")}\"")
         buildConfigField("long", "CLOUD_PROJECT_NUMBER", "${prop("taxistes.cloudProjectNumber")}L")
     }
 
@@ -28,6 +27,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "API_BASE_URL", "\"${prop("taxistes.apiBaseUrl.debug")}\"")
+            buildConfigField("String", "MAP_STYLE_URL", "\"${prop("taxistes.mapStyleUrl.debug")}\"")
             // debug builds attest with a fixed fake token; the backend's test mode accepts it (§9.10)
             buildConfigField("boolean", "FAKE_INTEGRITY", "true")
         }
@@ -36,6 +36,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_BASE_URL", "\"${prop("taxistes.apiBaseUrl.release")}\"")
+            buildConfigField("String", "MAP_STYLE_URL", "\"${prop("taxistes.mapStyleUrl.release")}\"")
             buildConfigField("boolean", "FAKE_INTEGRITY", "false")
         }
     }
@@ -118,6 +119,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.compose.ui.test.accessibility)
     androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.work.testing)
 }

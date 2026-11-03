@@ -29,7 +29,8 @@ struct WhereStepView: View {
                                 (.area, l.t("report.where.mode.area"))],
                       selection: Binding(get: { draft.location == .none ? .approximate : draft.location },
                                          set: { draft.location = $0 }))
-                .opacity(draft.location == .none ? 0.5 : 1)
+                // grey rather than faded: half-transparent text would fall below 4.5:1
+                .saturation(draft.location == .none ? 0 : 1)
                 .accessibilityIdentifier("report.locationMode")
             if draft.location != .none {
                 Text(l.t("report.where.hint.\(draft.location)")).font(.footnote).foregroundStyle(Theme.secondary)
@@ -65,6 +66,11 @@ struct WhereStepView: View {
                 Text(verbatim: "\(draft.details.count)/\(ReportDraft.detailsLimit)").font(.caption.monospacedDigit())
                     .foregroundStyle(draft.details.count > ReportDraft.detailsLimit ? Theme.error : Theme.secondary)
             }
+            DictationButton { said in
+                let text = [draft.details.trimmingCharacters(in: .whitespacesAndNewlines), said].filter { !$0.isEmpty }
+                    .joined(separator: " ")
+                draft.details = String(text.prefix(ReportDraft.detailsLimit))
+            }
         }
     }
 
@@ -81,6 +87,8 @@ struct WhereStepView: View {
                     Task { await useMyPosition { draft.pin = $0 } }
                 } label: {
                     Label(l.t("report.where.useMyPosition"), systemImage: "location.fill")
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
                 }
                 .disabled(locating)
                 Spacer()
@@ -136,6 +144,8 @@ struct WhereStepView: View {
                     }
                 } label: {
                     Label(l.t("report.where.areaFromPosition"), systemImage: "location.fill")
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
                 }
                 .font(.subheadline.weight(.semibold))
                 .disabled(locating)

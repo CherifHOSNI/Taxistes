@@ -68,3 +68,30 @@ test('an AREA report sends the picked area and no coordinates', async ({ page })
   expect(sent).not.toMatch(/lat|lon/);
   await expect(page.getByText('Placé dans : El Menzah 6')).toBeVisible();
 });
+
+test('a louage offers its own problems and sends its kind', async ({ page }) => {
+  await openIn(page, 'fr', '/report');
+  // a taxi: the meter is offered, louage problems are not
+  await expect(page.locator('.type-card', { hasText: 'Compteur éteint' })).toBeVisible();
+  await expect(page.locator('.type-card', { hasText: 'Passagers en surnombre' })).toHaveCount(0);
+
+  await page.locator('.type-card', { hasText: 'Compteur éteint' }).click();
+  await page.getByRole('radio', { name: 'Louage' }).check();
+  // the meter doesn't apply to a louage: the choice is dropped
+  await expect(page.locator('.type-card', { hasText: 'Compteur éteint' })).toHaveCount(0);
+  await expect(page.locator('.type-card.selected')).toHaveCount(0);
+
+  await page.locator('.type-card', { hasText: 'Passagers en surnombre' }).click();
+  await page.locator('#plate').fill(uniquePlate());
+  const created = page.waitForResponse((r) => r.url().endsWith('/api/v1/reports') && r.request().method() === 'POST');
+  await page.getByRole('button', { name: TEXT.fr.send }).click();
+  const response = await created;
+  expect(response.status()).toBe(201);
+  expect(response.request().postDataJSON()).toMatchObject({ incidentType: 'OVERLOADED', vehicleKind: 'LOUAGE' });
+});
+
+test('a taxi page opens the form on its kind of vehicle', async ({ page }) => {
+  await openIn(page, 'fr', '/report?vehicle=COLLECTIVE');
+  await expect(page.getByRole('radio', { name: 'Taxi collectif' })).toBeChecked();
+  await expect(page.locator('.type-card', { hasText: 'Refus de destination' })).toHaveCount(0);
+});

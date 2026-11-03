@@ -29,6 +29,7 @@ import tn.taxistes.moderation.ModerationDtos.ModerationStats;
 import tn.taxistes.moderation.ModerationDtos.Queue;
 import tn.taxistes.moderation.ModerationDtos.QueueItem;
 import tn.taxistes.moderation.ModerationDtos.QueuePage;
+import tn.taxistes.privacy.PersonalData;
 import tn.taxistes.report.ClientPlatform;
 import tn.taxistes.report.Report;
 import tn.taxistes.report.ReportRepository;
@@ -237,7 +238,8 @@ class ModerationService {
 				.list();
 		return new ModerationReportDto(r.getId(), r.getStatus(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				r.getCreatedAt(), r.getClientPlatform(), r.getAttestationResult(), r.getLanguage(),
-				r.getOtherDescription(), r.getRawPlate(), r.getRawTaxiNumber(), r.getLocationMode(), point,
+				r.getOtherDescription(), PersonalData.nameHints(r.getOtherDescription()), r.getRawPlate(),
+				r.getRawTaxiNumber(), r.getLocationMode(), point,
 				AreaDto.of(p.area(), lang), AreaDto.of(p.municipality(), lang), AreaDto.of(p.delegation(), lang),
 				AreaDto.of(p.governorate(), lang), sameReporterReports(r), flags, history);
 	}

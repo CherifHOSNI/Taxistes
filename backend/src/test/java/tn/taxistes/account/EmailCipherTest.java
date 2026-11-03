@@ -16,7 +16,7 @@ class EmailCipherTest {
 
 	static TaxistesProperties props(String emailKey) {
 		return new TaxistesProperties(new TaxistesProperties.Security("test-pepper", false, List.of(),
-				new TaxistesProperties.Jwt(null), emailKey), null, null, null, null, null, null, null);
+				new TaxistesProperties.Jwt(null), emailKey), null, null, null, null, null, null, null, null);
 	}
 
 	final TaxistesProperties props = props(Base64.getEncoder().encodeToString(new byte[32]));

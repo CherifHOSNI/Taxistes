@@ -41,6 +41,8 @@ const COMMENT_MAX = 500;
             <p class="muted">{{ ref.type(r.incidentType)!.description }}</p>
           }
           <dl class="facts">
+            <dt>{{ 'vehicle.label' | transloco }}</dt>
+            <dd>{{ 'vehicle.' + (r.vehicleKind ?? 'TAXI') | transloco }}</dd>
             <dt>{{ 'card.when' | transloco }}</dt>
             <dd>{{ r.occurredAt | date: 'medium' : undefined : lang() }}</dd>
             <dt>{{ 'card.where' | transloco }}</dt>
@@ -56,6 +58,11 @@ const COMMENT_MAX = 500;
             <dd>{{ 'reliability.' + r.reliability | transloco }} · <span class="muted small">{{ 'reliability.hint' | transloco }}</span></dd>
           </dl>
           <p class="alert small">{{ 'card.privacy' | transloco }}</p>
+          @if (statsArea(r); as area) {
+            <p class="small">
+              <a routerLink="/stats" [queryParams]="{ area: area.code }">{{ 'stats.forArea' | transloco: { name: area.name } }}</a>
+            </p>
+          }
         </article>
 
         <section class="card flag">
@@ -146,6 +153,12 @@ export class ReportCardPage {
   protected readonly ref = inject(ReferenceData);
   protected readonly lang = inject(LanguageService).current;
   protected readonly typeColor = typeColor;
+
+  /** The card's finest area the statistics go down to (a quartier's municipality is not on the card). */
+  protected statsArea(r: ReportCard): { code: string; name: string } | null {
+    const area = r.area?.level === 'NEIGHBOURHOOD' || r.area?.level === 'SECTOR' ? r.governorate : r.area ?? r.governorate;
+    return area?.code && area.name ? { code: area.code, name: area.name } : null;
+  }
 
   protected readonly report = httpResource<ReportCard>(() => ({
     url: `${API}/reports/${encodeURIComponent(this.id())}`,

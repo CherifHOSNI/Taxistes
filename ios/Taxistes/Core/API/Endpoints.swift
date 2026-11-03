@@ -33,7 +33,9 @@ extension APIClient {
 
     /// Problems and praise; the server lists problems only unless asked.
     func incidentTypes() async throws -> [IncidentType] {
-        try await send(APIRequest(path: "api/v1/incident-types", query: [URLQueryItem(name: "polarity", value: "ALL")]))
+        try await send(APIRequest(path: "api/v1/incident-types", query: [
+            URLQueryItem(name: "polarity", value: "ALL"), URLQueryItem(name: "vehicleKind", value: "ALL"),
+        ]))
     }
 
     func taxiRanking() async throws -> TaxiRanking {
@@ -89,6 +91,12 @@ extension APIClient {
 
     func createReport(_ report: CreateReportRequest) async throws -> ReportCreated {
         try await send(APIRequest(method: "POST", path: "api/v1/reports", body: json(report), auth: .optional, attested: true))
+    }
+
+    /// Signed in only, attested like a report; 204 also when this account already flagged it.
+    func flagReport(id: UUID, _ body: FlagRequest) async throws {
+        try await sendWithoutResult(APIRequest(method: "POST", path: "api/v1/reports/\(id.uuidString.lowercased())/flag",
+            body: json(body), auth: .required, attested: true))
     }
 
     // MARK: Identity

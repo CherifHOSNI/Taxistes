@@ -1,12 +1,23 @@
 # No client address in the access log (docs/privacy-design.md §7): rate limiting happens in the API.
 log_format anonymous '$time_iso8601 "$request_method $uri" $status $body_bytes_sent $request_time';
 
+# https when the TLS proxy said so (it is the only one allowed to reach this container in production)
+map $http_x_forwarded_proto $forwarded_proto {
+    default $scheme;
+    https   https;
+}
+
 server {
     listen 8080;
     server_name _;
     root /usr/share/nginx/html;
     access_log /var/log/nginx/access.log anonymous;
     server_tokens off;
+
+    # Behind the TLS proxy (infra/prod), $remote_addr would be the proxy's: take the visitor's address from the
+    # X-Forwarded-For it wrote, and only when the request comes from it. The default trusts nobody but loopback.
+    set_real_ip_from ${REAL_IP_FROM};
+    real_ip_header X-Forwarded-For;
 
     # MapLibre's worker is an ES module; browsers refuse to run it as application/octet-stream.
     include /etc/nginx/mime.types;
@@ -25,7 +36,7 @@ server {
         proxy_set_header Origin "";
         # The API only honours this with TAXISTES_TRUST_PROXY=true; it hashes the address with a daily salt.
         proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
     }
 
     # Self-hosted base map (infra/tiles/build.sh), mounted read-only at /usr/share/nginx/tiles. ^~ keeps the
