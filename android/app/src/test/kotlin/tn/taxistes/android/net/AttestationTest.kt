@@ -45,6 +45,18 @@ class AttestationTest {
     }
 
     @Test
+    fun aFlagIsAttestedToo() = runTest {
+        server.enqueue(MockResponse.Builder().code(204).build())
+        val body = """{"reason":"SPAM"}"""
+        client.newCall(Request.Builder().url(server.url("/api/v1/reports/0b8f3c1e-6f0a-4d39-9f43-2f1d3c0a9b11/flag"))
+            .post(body.toRequestBody("application/json".toMediaType())).build()).execute().close()
+
+        val expected = Attestation.sha256Hex(body.toByteArray())
+        assertEquals("token-for-$expected", server.takeRequest().headers["X-Play-Integrity"])
+        assertEquals(false, Attestation.isAttested("/api/v1/reports/x/flag/more"))
+    }
+
+    @Test
     fun readsAreNotAttested() = runTest {
         server.enqueue(MockResponse.Builder().code(200).build())
         client.newCall(Request.Builder().url(server.url("/api/v1/reports?bbox=1,2,3,4")).build()).execute().close()

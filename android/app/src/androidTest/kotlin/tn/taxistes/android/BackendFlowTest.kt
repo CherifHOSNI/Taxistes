@@ -77,6 +77,16 @@ class BackendFlowTest {
     }
 
     @Test
+    fun aSignedInUserFlagsAPublishedReportTwiceWithoutError() = runTest {
+        c.session.register("fr")
+        val created = call { c.reportsApi.create(ReportDraft(incidentType = c.incidentTypes.get().first().code).toRequest()) }
+        // the path is attested and carries the bearer token: a missing one would answer 401 or 403
+        call { c.reportsApi.flag(created.id!!, tn.taxistes.api.models.FlagRequest(tn.taxistes.api.models.FlagRequest.Reason.SPAM)) }
+        call { c.reportsApi.flag(created.id!!, tn.taxistes.api.models.FlagRequest(tn.taxistes.api.models.FlagRequest.Reason.OTHER, "test")) }
+        c.session.erase(withdrawReports = true)
+    }
+
+    @Test
     fun anAccountMovesToAFreshKeyWithItsRecoveryCode() = runTest {
         val code = c.session.register("en")
         val pseudonym = c.session.loadMe()?.pseudonym

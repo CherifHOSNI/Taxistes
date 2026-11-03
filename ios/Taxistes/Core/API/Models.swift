@@ -297,6 +297,17 @@ nonisolated struct RecoverRequest: Codable, Sendable {
     var platform: ClientPlatform
 }
 
+/// `POST /reports/{id}/flag`: why a published report should be looked at by moderators.
+nonisolated struct FlagRequest: Codable, Sendable {
+    enum Reason: String, Codable, Sendable, CaseIterable {
+        case falseInformation = "FALSE_INFORMATION", personalData = "PERSONAL_DATA", offensive = "OFFENSIVE", spam = "SPAM", other = "OTHER"
+    }
+
+    var reason: Reason
+    /// Seen by moderators only, at most 500 characters.
+    var comment: String?
+}
+
 nonisolated struct EmailRequest: Codable, Sendable {
     var email: String
 }

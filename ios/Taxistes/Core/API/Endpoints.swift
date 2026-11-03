@@ -91,6 +91,12 @@ extension APIClient {
         try await send(APIRequest(method: "POST", path: "api/v1/reports", body: json(report), auth: .optional, attested: true))
     }
 
+    /// Signed in only, attested like a report; 204 also when this account already flagged it.
+    func flagReport(id: UUID, _ body: FlagRequest) async throws {
+        try await sendWithoutResult(APIRequest(method: "POST", path: "api/v1/reports/\(id.uuidString.lowercased())/flag",
+            body: json(body), auth: .required, attested: true))
+    }
+
     // MARK: Identity
 
     func challenge() async throws -> Challenge {

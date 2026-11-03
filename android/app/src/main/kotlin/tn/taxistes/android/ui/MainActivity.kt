@@ -187,7 +187,8 @@ private fun App() {
         }
     }
     openReport?.let { id ->
-        ReportCardSheet(id, onDismiss = { openReport = null }, onStats = { area -> openReport = null; nav.navigate("stats?area=$area") })
+        ReportCardSheet(id, onDismiss = { openReport = null }, onStats = { area -> openReport = null; nav.navigate("stats?area=$area") },
+            onAccount = { openReport = null; go(Tab.ACCOUNT.route) })
     }
 }
 

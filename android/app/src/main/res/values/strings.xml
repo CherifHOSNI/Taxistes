@@ -303,4 +303,18 @@
     <string name="poi_FERRY_TERMINAL">Ferry port</string>
     <string name="poi_TAXI_RANK">Taxi rank</string>
     <string name="map_area_stats">When?</string>
+    <string name="flag_open">Report this content to moderators</string>
+    <string name="flag_title">What is wrong with this report?</string>
+    <string name="flag_reason_FALSE_INFORMATION">It is false or misleading</string>
+    <string name="flag_reason_PERSONAL_DATA">It identifies a person (name, phone, photo…)</string>
+    <string name="flag_reason_OFFENSIVE">It is offensive</string>
+    <string name="flag_reason_SPAM">It is spam or a joke</string>
+    <string name="flag_reason_OTHER">Something else</string>
+    <string name="flag_comment">Details for the moderators</string>
+    <string name="flag_hint">Only moderators read this. Several flags hide the report until they review it.</string>
+    <string name="flag_pick_reason">Choose a reason.</string>
+    <string name="flag_send">Send to moderators</string>
+    <string name="flag_done">Thank you. Moderators will review this report.</string>
+    <string name="flag_need_account">To flag a report, you need an anonymous account.</string>
+    <string name="flag_to_account">Create one</string>
 </resources>

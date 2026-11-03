@@ -307,4 +307,18 @@
     <string name="poi_FERRY_TERMINAL">ميناء (باتو)</string>
     <string name="poi_TAXI_RANK">محطة تاكسيات</string>
     <string name="map_area_stats">وقتاش؟</string>
+    <string name="flag_open">بلّغ المودراتور على المحتوى هذا</string>
+    <string name="flag_title">شنوّة المشكل في البلاغ هذا؟</string>
+    <string name="flag_reason_FALSE_INFORMATION">غالط ولا يغلّط</string>
+    <string name="flag_reason_PERSONAL_DATA">يعرّف بشخص (اسم، نومرو، تصويرة…)</string>
+    <string name="flag_reason_OFFENSIVE">فيه سبّ</string>
+    <string name="flag_reason_SPAM">سبام ولا تفدليك</string>
+    <string name="flag_reason_OTHER">حاجة أخرى</string>
+    <string name="flag_comment">تفاصيل للمودراتور</string>
+    <string name="flag_hint">كان المودراتور يقراوه. برشا تنبيهات يخبّيو البلاغ حتى يشوفوه.</string>
+    <string name="flag_pick_reason">اختار سبب.</string>
+    <string name="flag_send">ابعث للمودراتور</string>
+    <string name="flag_done">يعيشك. المودراتور باش يشوفو البلاغ هذا.</string>
+    <string name="flag_need_account">باش تنبّه على محتوى، لازمك حساب مجهول.</string>
+    <string name="flag_to_account">اعمل واحد</string>
 </resources>

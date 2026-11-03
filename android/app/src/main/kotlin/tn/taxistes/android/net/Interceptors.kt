@@ -27,7 +27,8 @@ class Bearer(private val session: Session) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val path = request.url.encodedPath
-        val wants = path.startsWith("/api/v1/me") || (path == "/api/v1/reports" && request.method == "POST")
+        val wants = path.startsWith("/api/v1/me") ||
+            (request.method == "POST" && (path == "/api/v1/reports" || Attestation.isFlag(path)))
         if (!wants || !session.signedIn) return chain.proceed(request)
         val token = runBlocking { session.accessToken() } ?: return chain.proceed(request)
         return chain.proceed(request.newBuilder().header("Authorization", "Bearer $token").build())
@@ -38,7 +39,7 @@ class Bearer(private val session: Session) : Interceptor {
 class Attestation(private val tokens: IntegrityTokens) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        if (request.method != "POST" || request.url.encodedPath !in ATTESTED) return chain.proceed(request)
+        if (request.method != "POST" || !isAttested(request.url.encodedPath)) return chain.proceed(request)
         val body = Buffer().also { request.body?.writeTo(it) }.readByteArray()
         val token = runBlocking { runCatching { tokens.token(sha256Hex(body)) }.getOrNull() }
             ?: return chain.proceed(request)
@@ -47,6 +48,12 @@ class Attestation(private val tokens: IntegrityTokens) : Interceptor {
 
     companion object {
         val ATTESTED = setOf("/api/v1/reports", "/api/v1/auth/device/register", "/api/v1/auth/recover")
+        private val FLAG = Regex("^/api/v1/reports/[^/]+/flag$")
+
+        /** `POST /reports/{id}/flag` is attested like a new report (§9.10). */
+        fun isFlag(path: String): Boolean = FLAG.matches(path)
+
+        fun isAttested(path: String): Boolean = path in ATTESTED || isFlag(path)
 
         fun sha256Hex(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

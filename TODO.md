@@ -73,8 +73,8 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       Reste : les apps lisent encore le style OpenFreeMap (voir « Tuiles de carte auto-hébergées »).
 - [x] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : fait en Phase 6 (backend et
       web). Trois comptes distincts masquent un signalement jusqu'à décision (`TAXISTES_MODERATION_AUTO_HIDE_FLAGS`),
-      sauf si un modérateur l'a déjà gardé. Reste : le bouton dans les apps Android et iOS (Android doit aussi
-      ajouter le chemin du flag à `Attestation.ATTESTED` dans `net/Interceptors.kt`).
+      sauf si un modérateur l'a déjà gardé. Apps Android et iOS faites en Phase 12 (formulaire sur la fiche d'un
+      signalement, comptes connectés seulement, chemin attesté comme un signalement).
 - [x] **Comptes staff et modération** : faits en Phase 6 (paquet `moderation`, web `/admin`). Reste :
   - CRUD des types d'incident (`/admin/incident-types`) et file des profils de chauffeur (avec §9.13) ;
   - pas de jeton de rafraîchissement staff (2 h, puis reconnexion) : à revoir si c'est gênant à l'usage ;

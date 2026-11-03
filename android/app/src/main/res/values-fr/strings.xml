@@ -301,4 +301,18 @@
     <string name="poi_FERRY_TERMINAL">Port (ferry)</string>
     <string name="poi_TAXI_RANK">Station de taxis</string>
     <string name="map_area_stats">Quand ?</string>
+    <string name="flag_open">Signaler ce contenu aux modérateurs</string>
+    <string name="flag_title">Quel est le problème avec ce signalement ?</string>
+    <string name="flag_reason_FALSE_INFORMATION">Il est faux ou trompeur</string>
+    <string name="flag_reason_PERSONAL_DATA">Il identifie une personne (nom, téléphone, photo…)</string>
+    <string name="flag_reason_OFFENSIVE">Il est injurieux</string>
+    <string name="flag_reason_SPAM">C\'est du spam ou une blague</string>
+    <string name="flag_reason_OTHER">Autre chose</string>
+    <string name="flag_comment">Précisions pour les modérateurs</string>
+    <string name="flag_hint">Seuls les modérateurs le lisent. Plusieurs alertes masquent le signalement jusqu\'à leur examen.</string>
+    <string name="flag_pick_reason">Choisissez une raison.</string>
+    <string name="flag_send">Envoyer aux modérateurs</string>
+    <string name="flag_done">Merci. Les modérateurs vont examiner ce signalement.</string>
+    <string name="flag_need_account">Pour signaler un contenu, il faut un compte anonyme.</string>
+    <string name="flag_to_account">En créer un</string>
 </resources>
