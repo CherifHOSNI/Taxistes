@@ -112,3 +112,7 @@ Testcontainers and are **skipped automatically when Docker is unavailable**; CI 
 
 Governorate boundaries: [geoBoundaries](https://www.geoboundaries.org) (gbOpen, TUN ADM1), ODbL 1.0.
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+
+## Licence
+
+Code: [GNU AGPL v3.0 or later](LICENSE). A modified version run as a public service must publish its source.

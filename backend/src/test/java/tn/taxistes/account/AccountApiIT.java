@@ -408,7 +408,8 @@ class AccountApiIT {
 	void erasureRemovesTheAccountButKeepsPublishedReportsUnlinked() throws Exception {
 		Session s = register(new TestDeviceKey());
 		String reportId = JsonPath.read(mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON)
-						.header("Authorization", bearer(s)).content("{\"incidentType\":\"SMOKING\"}"))
+						.header("Authorization", bearer(s)).header("X-Install-Id", "erased-install")
+						.content("{\"incidentType\":\"SMOKING\"}"))
 				.andExpect(status().isCreated())
 				.andReturn().getResponse().getContentAsString(), "$.id");
 
@@ -423,11 +424,16 @@ class AccountApiIT {
 		mvc.perform(get("/api/v1/reports/{id}", reportId).header("Accept-Language", "ar-TN"))
 				.andExpect(jsonPath("$.author").value("Rayek_de_Sousse"));
 
+		assertThat(jdbc.sql("SELECT anon_install_hash IS NOT NULL FROM report WHERE id = ?::uuid")
+				.param(reportId).query(Boolean.class).single()).isTrue();
 		mvc.perform(delete("/api/v1/me").header("Authorization", bearer(s))).andExpect(status().isNoContent());
 
 		mvc.perform(get("/api/v1/me").header("Authorization", bearer(s))).andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/v1/reports/{id}", reportId)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.author").doesNotExist());
+		// nothing left to tie the old account's reports together: no user, no install hash
+		assertThat(jdbc.sql("SELECT reporter_user_id IS NULL AND anon_install_hash IS NULL FROM report WHERE id = ?::uuid")
+				.param(reportId).query(Boolean.class).single()).isTrue();
 
 		// with withdrawReports the reports leave the map too
 		Session t = register(new TestDeviceKey());

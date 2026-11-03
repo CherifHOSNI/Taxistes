@@ -276,6 +276,12 @@ public class ReportService {
 				.stream().filter(this::withdrawalOpen).forEach(this::withdraw);
 	}
 
+	/** Account erasure: drops the install hash too, so the unlinked reports can't be tied together again. */
+	@Transactional
+	public void forgetInstallHashes(UUID userId) {
+		reports.forgetInstallHashes(userId);
+	}
+
 	private void withdraw(Report report) {
 		if (!report.isWithdrawable()) {
 			return; // idempotent; moderator decisions (HIDDEN / REMOVED) are not overridden

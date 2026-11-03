@@ -10,9 +10,8 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       et 0 appareil. À réactiver plus tard avec `TAXISTES_TAXIS_MIN_REPORTS=3` et
       `TAXISTES_TAXIS_MIN_DISTINCT_DEVICES=2`, puis remettre la phrase de méthode de l'accueil (`home.method`). Les
       tests d'intégration tournent déjà avec 3 et 2.
-- [ ] **Effacement de compte incomplet côté vie privée.** `DELETE /me` met `reporter_user_id` à NULL, mais
-      `anon_install_hash` reste sur les signalements. Si l'app envoyait aussi `X-Install-Id`, les signalements de
-      l'ancien compte restent reliables entre eux. Le mettre aussi à NULL lors de l'effacement.
+- [x] **Effacement de compte incomplet côté vie privée** (Phase 12) : `DELETE /me` met aussi `anon_install_hash` à
+      NULL sur les signalements du compte (`ReportRepository.forgetInstallHashes`), qui ne sont plus reliables entre eux.
 - [x] **Durées de conservation** (Phase 7, `ReportRetentionJob`, chaque nuit) : `WITHDRAWN` et `REMOVED` effacés
       30 jours après la décision ; après 12 mois, `anon_install_hash` et texte libre effacés. Les taxis ne sont
       jamais supprimés. `HIDDEN` reste conservé (décision réversible). Effet de bord : un vieux signalement anonyme ne
@@ -43,7 +42,7 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] **Pseudonyme public sur les signalements** (décision du 2026-10-30) : n'importe qui peut relier tous les
       signalements d'un même compte, et donc ses trajets habituels. Le dire clairement sur la page
       « Confidentialité », et décider s'il faut proposer de signaler sans afficher son pseudonyme.
-- [ ] **Licence** : l'OpenAPI annonce `AGPL-3.0-or-later`, mais le dépôt n'a pas de fichier `LICENSE`.
+- [x] **Licence** (Phase 12) : fichier `LICENSE` (texte officiel AGPL v3), comme l'annonce l'OpenAPI.
 - [ ] **Tuiles de carte auto-hébergées (§4)** : `infra/tiles/build.sh` construit l'extrait PMTiles et les styles
       (Phase 7), et le web sait les lire (`pmtiles://`, `{lang}` dans `MAP_STYLE_URL`). Reste : les servir en
       production (`/tiles/` dans nginx), mettre à jour la page « Confidentialité », et pointer les apps natives
