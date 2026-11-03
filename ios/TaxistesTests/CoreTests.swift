@@ -214,3 +214,21 @@ struct MapStyleTests {
         #expect(config.mapStyleURL(for: .ar).absoluteString == AppConfig.fallbackMapStyle)
     }
 }
+
+struct VehicleKindTests {
+    @Test func aDraftSendsItsVehicle() throws {
+        let draft = ReportDraft(prefill: ReportPrefill(vehicle: .louage))
+        draft.incidentType = "OVERLOADED"
+        #expect(try #require(draft.request).vehicleKind == .louage)
+        #expect(ReportDraft().vehicle == .taxi)
+    }
+
+    @Test func typesApplyToTheirVehiclesOnly() throws {
+        let json = #"[{"code":"METER_OFF_OVERCHARGE","severity":3,"label":"Meter","vehicleKinds":["TAXI"]},"#
+            + #"{"code":"OVERLOADED","severity":3,"label":"Overloaded","vehicleKinds":["COLLECTIVE","LOUAGE","BUS"]},"#
+            + #"{"code":"SMOKING","severity":1,"label":"Smoking"}]"#
+        let types = try JSONCoding.decoder().decode([IncidentType].self, from: Data(json.utf8))
+        #expect(types.filter { $0.applies(to: .louage) }.map(\.code) == ["OVERLOADED", "SMOKING"])
+        #expect(types.filter { $0.applies(to: .taxi) }.map(\.code) == ["METER_OFF_OVERCHARGE", "SMOKING"])
+    }
+}

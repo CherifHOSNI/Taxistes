@@ -321,4 +321,8 @@
     <string name="flag_done">يعيشك. المودراتور باش يشوفو البلاغ هذا.</string>
     <string name="flag_need_account">باش تنبّه على محتوى، لازمك حساب مجهول.</string>
     <string name="flag_to_account">اعمل واحد</string>
+    <string name="vehicle_label">الكرهبة</string>
+    <string name="vehicle_TAXI">تاكسي</string>
+    <string name="vehicle_COLLECTIVE">تاكسي جماعي</string>
+    <string name="vehicle_LOUAGE">لواج</string>
 </resources>

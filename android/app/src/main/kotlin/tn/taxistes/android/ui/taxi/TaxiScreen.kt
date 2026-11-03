@@ -72,6 +72,7 @@ import tn.taxistes.api.models.LookupResponse
 import tn.taxistes.api.models.TaxiSummaryDto
 import java.text.DateFormat
 import java.util.Date
+import tn.taxistes.android.ui.common.vehicleLabel
 
 /**
  * Public taxi information, the same for everyone (§9.12). No account involved. [onOpenList] opens the list of a
@@ -194,6 +195,7 @@ fun TaxiCard(taxi: TaxiSummaryDto, types: List<IncidentTypeDto>, lang: String, o
     SectionCard {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
             taxi.plate?.let { Text(it, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.CenterVertically)) }
+            taxi.vehicleKind?.value?.takeIf { it != "TAXI" }?.let { AssistChip({}, { Text(stringResource(vehicleLabel(it))) }) }
             taxi.taxiNumber?.let { AssistChip({}, { Text("N° $it") }) }
             taxi.governorate?.name?.let { AssistChip({}, { Text(it) }) }
         }

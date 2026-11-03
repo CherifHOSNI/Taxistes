@@ -87,6 +87,17 @@ class BackendFlowTest {
     }
 
     @Test
+    fun aLouageReportCarriesItsKindAndOnlyLouageProblems() = runTest {
+        val louage = c.incidentTypes.get().filter { t -> t.vehicleKinds.orEmpty().any { it.value == "LOUAGE" } }.map { it.code }
+        assertTrue("OVERLOADED" in louage)
+        assertFalse("METER_OFF_OVERCHARGE" in louage)
+        val created = call {
+            c.reportsApi.create(ReportDraft(incidentType = "OVERLOADED", vehicle = tn.taxistes.android.ui.report.Vehicle.LOUAGE).toRequest())
+        }
+        assertEquals("LOUAGE", call { c.reportsApi.card(created.id!!) }.vehicleKind?.value)
+    }
+
+    @Test
     fun anAccountMovesToAFreshKeyWithItsRecoveryCode() = runTest {
         val code = c.session.register("en")
         val pseudonym = c.session.loadMe()?.pseudonym

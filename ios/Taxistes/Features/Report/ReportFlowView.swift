@@ -143,6 +143,7 @@ struct ReportFlowView: View {
 
 struct TaxiStepView: View {
     @Environment(Localizer.self) private var l
+    @Environment(ReferenceData.self) private var reference
     @Bindable var draft: ReportDraft
 
     var body: some View {
@@ -152,6 +153,13 @@ struct TaxiStepView: View {
             Text(l.t("report.taxi.title")).font(.title.bold()).foregroundStyle(Theme.ink)
             Text(l.t(draft.positive ? "report.taxi.hintPositive" : "report.taxi.hint")).font(.subheadline).foregroundStyle(Theme.secondary)
         }
+        FieldLabel(text: l.t("vehicle.label"), optional: nil)
+        ChoiceBar(options: VehicleKind.allCases.map { ($0, l.t("vehicle.\($0.rawValue)")) }, selection: $draft.vehicle)
+            .accessibilityIdentifier("report.vehicle")
+            // a type of another vehicle (a meter in a louage) is dropped
+            .onChange(of: draft.vehicle) { _, kind in
+                if let code = draft.incidentType, reference.type(code)?.applies(to: kind) == false { draft.incidentType = nil }
+            }
         ChoiceBar(options: [(TaxiIdentifier.plate, l.t("taxi.byPlate")), (.number, l.t("taxi.byNumber"))],
                   selection: $draft.taxiIdentifier)
         switch draft.taxiIdentifier {
@@ -228,7 +236,7 @@ struct TypeStepView: View {
             }
         }
         VStack(spacing: 10) {
-            ForEach(draft.positive ? reference.positiveTypes : reference.negativeTypes) { type in
+            ForEach((draft.positive ? reference.positiveTypes : reference.negativeTypes).filter { $0.applies(to: draft.vehicle) }) { type in
                 let selected = draft.incidentType == type.code
                 Button {
                     draft.incidentType = type.code

@@ -77,14 +77,15 @@ struct TaxiDetailView: View {
                 Label(l.t("taxi.disclaimer"), systemImage: "info.circle")
                     .font(.footnote).foregroundStyle(Theme.secondary)
                 Button {
-                    app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil))
+                    app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil,
+                                                  vehicle: vehicle))
                 } label: {
                     Label(l.t("taxi.reportThis"), systemImage: "plus")
                 }
                 .buttonStyle(.primary)
                 Button {
                     app.startReport(ReportPrefill(plate: taxi.plate, taxiNumber: taxi.plate == nil ? taxi.taxiNumber : nil,
-                                                  governorate: taxi.governorate?.code, positive: true))
+                                                  governorate: taxi.governorate?.code, positive: true, vehicle: vehicle))
                 } label: {
                     Label(l.t("taxi.praiseThis"), systemImage: "hand.thumbsup")
                 }
@@ -96,8 +97,11 @@ struct TaxiDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private var vehicle: VehicleKind? { taxi.vehicleKind.flatMap(VehicleKind.init(rawValue:)) }
+
     private var subtitle: String {
         var parts: [String] = []
+        if let kind = taxi.vehicleKind, kind != VehicleKind.taxi.rawValue { parts.append(l.t("vehicle.\(kind)")) }
         if let governorate = taxi.governorate { parts.append(governorate.name) }
         if let number = taxi.taxiNumber, taxi.plate != nil { parts.append(l.t("taxi.numberShort", number)) }
         if let first = taxi.firstReportedAt { parts.append(l.t("taxi.firstSeen", l.monthYear(first))) }

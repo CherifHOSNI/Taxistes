@@ -73,7 +73,7 @@ struct APIClientTests {
         StubProtocol.handler = { _ in (200, [:], Data("[]".utf8)) }
         _ = try await client.incidentTypes()
         let request = try #require(StubProtocol.requests.last)
-        #expect(request.url?.absoluteString == "https://api.test/api/v1/incident-types?polarity=ALL")
+        #expect(request.url?.absoluteString == "https://api.test/api/v1/incident-types?polarity=ALL&vehicleKind=ALL")
         #expect(request.value(forHTTPHeaderField: "Accept-Language") == "ar-TN")
         #expect(request.value(forHTTPHeaderField: "X-Install-Id") == "install-1")
         #expect(request.value(forHTTPHeaderField: "X-Client-Platform") == "IOS")

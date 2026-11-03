@@ -33,7 +33,9 @@ extension APIClient {
 
     /// Problems and praise; the server lists problems only unless asked.
     func incidentTypes() async throws -> [IncidentType] {
-        try await send(APIRequest(path: "api/v1/incident-types", query: [URLQueryItem(name: "polarity", value: "ALL")]))
+        try await send(APIRequest(path: "api/v1/incident-types", query: [
+            URLQueryItem(name: "polarity", value: "ALL"), URLQueryItem(name: "vehicleKind", value: "ALL"),
+        ]))
     }
 
     func taxiRanking() async throws -> TaxiRanking {

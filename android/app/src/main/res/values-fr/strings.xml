@@ -315,4 +315,8 @@
     <string name="flag_done">Merci. Les modérateurs vont examiner ce signalement.</string>
     <string name="flag_need_account">Pour signaler un contenu, il faut un compte anonyme.</string>
     <string name="flag_to_account">En créer un</string>
+    <string name="vehicle_label">Véhicule</string>
+    <string name="vehicle_TAXI">Taxi</string>
+    <string name="vehicle_COLLECTIVE">Taxi collectif</string>
+    <string name="vehicle_LOUAGE">Louage</string>
 </resources>

@@ -53,6 +53,8 @@ struct ReportCardView: View {
         }
         Text(l.t("reliability.hint")).font(.footnote).foregroundStyle(Theme.secondary)
         Card {
+            row(l.t("vehicle.label"), l.t("vehicle.\(card.vehicleKind ?? VehicleKind.taxi.rawValue)"))
+            Divider()
             row(l.t("card.when"), card.occurredAt.map(l.dateTime) ?? "—")
             Divider()
             row(l.t("card.where"), place(card))

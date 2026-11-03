@@ -85,6 +85,17 @@ struct BackendIntegrationTests {
         try await session.erase(withdrawReports: true)
     }
 
+    @Test func aLouageReportCarriesItsKind() async throws {
+        let api = Backend.client()
+        let types = try await api.incidentTypes()
+        #expect(types.filter { $0.applies(to: .louage) }.map(\.code).contains("OVERLOADED"))
+        #expect(types.first { $0.code == "METER_OFF_OVERCHARGE" }?.applies(to: .louage) == false)
+        let draft = ReportDraft(prefill: ReportPrefill(vehicle: .louage))
+        draft.incidentType = "OVERLOADED"
+        let created = try await api.createReport(try #require(draft.request))
+        #expect(try await api.report(id: created.id).vehicleKind == "LOUAGE")
+    }
+
     @Test func areaReportsSendOnlyTheCode() async throws {
         let api = Backend.client()
         let bundle = try #require(try await api.areaBundle(etag: nil))

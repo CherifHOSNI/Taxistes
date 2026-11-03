@@ -50,6 +50,7 @@ import tn.taxistes.android.ui.theme.Tokens
 import tn.taxistes.api.models.IncidentTypeDto
 import tn.taxistes.api.models.ReportCardDto
 import java.util.UUID
+import tn.taxistes.android.ui.common.vehicleLabel
 
 /** Anonymised public card: type, date, area (never a quartier), precision. Never free text or reporter. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,6 +84,7 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit, onStats: (String) -> Unit =
                 ReliabilityChip(r.reliability?.value)
                 Text(stringResource(R.string.reliability_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LabelValue(stringResource(R.string.vehicle_label), stringResource(vehicleLabel(r.vehicleKind?.value)))
                 LabelValue(stringResource(R.string.card_when), formatDateTime(r.occurredAt, lang))
                 val where = r.area?.name ?: stringResource(R.string.card_unknown_place)
                 val gov = r.governorate?.name?.takeIf { r.area?.level?.value != "GOVERNORATE" && it != r.area?.name }

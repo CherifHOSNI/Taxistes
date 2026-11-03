@@ -127,8 +127,8 @@ private fun App() {
                     onStats = { area -> nav.navigate("stats?area=$area") })
             }
             composable(
-                "${Tab.REPORT.route}?kind={kind}&plate={plate}&number={number}",
-                arguments = listOf("kind", "plate", "number").map { name ->
+                "${Tab.REPORT.route}?kind={kind}&plate={plate}&number={number}&vehicle={vehicle}",
+                arguments = listOf("kind", "plate", "number", "vehicle").map { name ->
                     navArgument(name) { type = NavType.StringType; nullable = true; defaultValue = null }
                 },
             ) { e ->
@@ -136,6 +136,7 @@ private fun App() {
                     startPositive = e.arguments?.getString("kind") == "positive",
                     plate = e.arguments?.getString("plate"),
                     taxiNumber = e.arguments?.getString("number"),
+                    vehicle = e.arguments?.getString("vehicle"),
                     onDoneToMap = { go(Tab.MAP.route) },
                     onDoneToHome = { go(Tab.HOME.route) },
                     onEmergency = { nav.navigate("emergency") },
@@ -150,7 +151,8 @@ private fun App() {
                     // a fresh form for this taxi, not the draft kept under the report tab
                     onReport = { taxi, positive ->
                         val who = taxi.plate?.let { "plate=${Uri.encode(it)}" } ?: "number=${Uri.encode(taxi.taxiNumber.orEmpty())}"
-                        nav.navigate("${Tab.REPORT.route}?kind=${if (positive) "positive" else "negative"}&$who")
+                        val vehicle = taxi.vehicleKind?.value ?: "TAXI"
+                        nav.navigate("${Tab.REPORT.route}?kind=${if (positive) "positive" else "negative"}&$who&vehicle=$vehicle")
                     },
                 )
             }

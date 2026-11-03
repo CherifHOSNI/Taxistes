@@ -317,4 +317,8 @@
     <string name="flag_done">Thank you. Moderators will review this report.</string>
     <string name="flag_need_account">To flag a report, you need an anonymous account.</string>
     <string name="flag_to_account">Create one</string>
+    <string name="vehicle_label">Vehicle</string>
+    <string name="vehicle_TAXI">Taxi</string>
+    <string name="vehicle_COLLECTIVE">Shared taxi</string>
+    <string name="vehicle_LOUAGE">Louage</string>
 </resources>

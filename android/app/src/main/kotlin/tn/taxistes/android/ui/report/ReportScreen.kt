@@ -81,16 +81,18 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import androidx.compose.ui.platform.testTag
+import tn.taxistes.android.ui.common.vehicleLabel
 
 @Composable
 fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit,
-                 plate: String? = null, taxiNumber: String? = null) {
+                 plate: String? = null, taxiNumber: String? = null, vehicle: String? = null) {
     val c = container()
     val vm: ReportViewModel = viewModel { ReportViewModel(c, startPositive) }
     val ui by vm.ui.collectAsStateWithLifecycle()
     LaunchedEffect(startPositive) { vm.setPositive(startPositive) }
     // opened from a taxi's page: the taxi is already known
-    LaunchedEffect(plate, taxiNumber) { vm.prefillTaxi(plate, taxiNumber) }
+    LaunchedEffect(plate, taxiNumber, vehicle) { vm.prefillTaxi(plate, taxiNumber, vehicle) }
     // praise is not on the incident map: it counts in the taxi's summary and in the ranking
     val leave = if (ui.positive) onDoneToHome else onDoneToMap
 
@@ -161,6 +163,7 @@ private fun TaxiStep(ui: ReportUi, vm: ReportViewModel) {
         }
     }
     Text(stringResource(R.string.report_taxi_title), style = MaterialTheme.typography.headlineSmall)
+    VehicleChooser(ui.draft.vehicle, vm::setVehicle)
     Text(stringResource(if (ui.positive) R.string.report_taxi_hint_positive else R.string.report_taxi_hint),
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlateInput(ui.draft.plateSeries, ui.draft.plateNumber,
@@ -171,6 +174,21 @@ private fun TaxiStep(ui: ReportUi, vm: ReportViewModel) {
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
     )
     if (ui.showErrors && ui.taxiMissing) Text(stringResource(R.string.report_taxi_required), color = MaterialTheme.colorScheme.error)
+}
+
+/** Taxi, taxi collectif or louage; the problems of the next step depend on it. */
+@Composable
+private fun VehicleChooser(selected: Vehicle, onSelect: (Vehicle) -> Unit) {
+    Text(stringResource(R.string.vehicle_label), style = MaterialTheme.typography.labelLarge)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Vehicle.entries.forEachIndexed { i, v ->
+            SegmentedButton(selected = selected == v, onClick = { onSelect(v) },
+                shape = SegmentedButtonDefaults.itemShape(i, Vehicle.entries.size),
+                modifier = Modifier.testTag("vehicle-${v.name}")) {
+                Text(stringResource(vehicleLabel(v.name)), maxLines = 1)
+            }
+        }
+    }
 }
 
 /**

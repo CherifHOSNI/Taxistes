@@ -66,8 +66,14 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [x] **Outbox hors ligne Android** (§9.10) : fait (`data/Outbox.kt`, WorkManager, jeton demandé à l'envoi).
       Reste : l'outbox n'est pas visible dans l'app (pas de liste « en attente d'envoi »).
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
-- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, migration `V9__drivers.sql` (V6 modération,
-      V7 rétention, V8 signalements positifs), file de modération.
+- [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, file de modération. Prochaine migration libre :
+      `V12` (V11 = types de véhicule).
+- [x] **Louages et taxis collectifs, étape 1** (Phase 12, V11) : chaque signalement porte un type de véhicule (taxi,
+      taxi collectif, louage), celui d'un véhicule est celui que donnent la plupart de ses signalements, et trois
+      problèmes propres (prix au-dessus du tarif, surnombre, déposé avant la destination). Le compteur et le refus
+      de destination ne valent que pour le taxi. `/incident-types` répond TAXI par défaut pour les anciennes apps.
+      Reste (étape 2, seulement s'il y a de la demande) : lignes et stations de louage, filtre par véhicule sur la
+      carte et dans le classement.
 - [x] **Apps natives alignées sur la Phase 7** (2026-10-30, Android et iOS) : accueil sur le classement, mode
       « saluer un bon taxi » (plaque ou numéro obligatoire), types `polarity=ALL`, équilibre positif / négatif sur la
       fiche taxi, bouton « retirer » masqué après 30 jours. Le toucher d'un point ouvre déjà la fiche du signalement.
@@ -102,6 +108,10 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
   - iOS : l'audit passe depuis la partie 2, avec des exceptions vérifiées sur capture (`docs/accessibility.md`).
     Le gris secondaire est passé à `#4B5563` sur les trois clients (décision du 2026-10-30) ;
   - iOS : le message « Choisissez un type d'incident » s'affiche avant que l'utilisateur ait essayé de continuer ;
+  - iOS (constaté le 2026-11-03, déjà présent en Phase 11) : l'audit dépend des données. Avec une base vide, contraste
+    insuffisant sur « Saluer un bon taxi » (accueil) et sur le bouton « Rechercher » désactivé ; avec les 100 000
+    signalements de démo, « texte coupé » sur l'onglet carte (bandeau « Plus de 500 signalements », recherche,
+    « Incidents récents »). À corriger, puis fixer le jeu de données des tests UI ;
   - le mode sombre n'est audité nulle part ;
   - les vérifications manuelles (TalkBack, VoiceOver, clavier) n'ont pas encore été faites ;
   - les audits web, Android et iOS ne tournent pas en CI (même cause que les autres tests e2e).

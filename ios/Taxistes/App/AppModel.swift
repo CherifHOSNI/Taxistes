@@ -88,4 +88,6 @@ struct ReportPrefill: Identifiable, Hashable {
     var governorate: String?
     /// Praise for a good taxi rather than a problem.
     var positive = false
+    /// The kind of the taxi the report is about, when known (from its page).
+    var vehicle: VehicleKind? = nil
 }

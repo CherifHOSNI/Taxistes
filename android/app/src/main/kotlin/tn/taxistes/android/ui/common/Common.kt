@@ -115,3 +115,10 @@ fun ReliabilityChip(level: String?) {
     Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = Tokens.textOn(color),
         modifier = Modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp))
 }
+
+/** "Taxi", "Taxi collectif" or "Louage", for a `VehicleKind` value of the API. */
+fun vehicleLabel(kind: String?): Int = when (kind) {
+    "COLLECTIVE" -> R.string.vehicle_COLLECTIVE
+    "LOUAGE" -> R.string.vehicle_LOUAGE
+    else -> R.string.vehicle_TAXI
+}
