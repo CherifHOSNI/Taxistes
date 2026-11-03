@@ -47,6 +47,14 @@ fun EvidencePicker(ui: ReportUi, vm: ReportViewModel) {
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { vm.addAttachments(listOf(it)) }
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+    val pickMedia = { if (left >= 2) media.launch(request) else singleMedia.launch(request) }
+    // the GPS position in photos is part of the evidence: Android hides it without this permission
+    val mediaLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { pickMedia() }
+    val needsLocationPermission = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_MEDIA_LOCATION) !=
+        android.content.pm.PackageManager.PERMISSION_GRANTED
     SectionCard {
         Text(stringResource(R.string.evidence_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.evidence_hint), style = MaterialTheme.typography.bodySmall,
@@ -55,8 +63,7 @@ fun EvidencePicker(ui: ReportUi, vm: ReportViewModel) {
         if (ui.canAttachMore) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
-                    val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
-                    if (left >= 2) media.launch(request) else singleMedia.launch(request)
+                    if (needsLocationPermission) mediaLocation.launch(android.Manifest.permission.ACCESS_MEDIA_LOCATION) else pickMedia()
                 }) {
                     Icon(Icons.Default.Image, null, Modifier.size(18.dp))
                     Text(" " + stringResource(R.string.evidence_add_media))

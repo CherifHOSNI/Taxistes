@@ -113,25 +113,62 @@ fun describeAttachment(context: Context, uri: Uri): Attachment? {
     return Attachment(uri = uri, kind = kind, name = name, sizeBytes = size, durationMs = duration)
 }
 
-/** A file ready to send: in the app's cache, re-encoded so it fits and carries no location. */
+/** A file ready to send, in the app's cache. */
 data class PreparedFile(val file: File, val mediaType: String)
 
+private val PHOTO_TYPES = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif")
+private val VIDEO_TYPES = setOf("video/mp4", "video/quicktime")
+
 /**
- * Photos are decoded (upright, at most 2048 px) and saved again as JPEG, which drops EXIF and its GPS
- * position; videos are re-encoded to 720p H.264, which also leaves the location out; PDFs are copied. The
- * server removes metadata again, whatever the app did.
+ * The original file whenever it fits, so its metadata (date, GPS position, device) and its fingerprint stay
+ * those of the phone that took it: they are part of the evidence. Only a photo over 5 MB is re-encoded (its EXIF
+ * copied over) and only a video over 30 MB is re-encoded to 720p.
  */
-suspend fun prepareAttachment(context: Context, a: Attachment): PreparedFile = when (a.kind) {
-    EvidenceKind.PHOTO -> withContext(Dispatchers.Default) { preparePhoto(context, a.uri) }
-    EvidenceKind.VIDEO -> prepareVideo(context, a.uri)
-    EvidenceKind.DOCUMENT -> withContext(Dispatchers.IO) {
-        val out = File(context.cacheDir, "evidence-${a.id}.pdf")
-        context.contentResolver.openInputStream(a.uri)!!.use { input -> out.outputStream().use { input.copyTo(it) } }
-        PreparedFile(out, "application/pdf")
+suspend fun prepareAttachment(context: Context, a: Attachment): PreparedFile = withContext(Dispatchers.IO) {
+    val type = context.contentResolver.getType(a.uri)
+    val size = a.sizeBytes ?: Long.MAX_VALUE
+    when (a.kind) {
+        EvidenceKind.PHOTO -> if (type in PHOTO_TYPES && size <= EvidenceLimits.MAX_PHOTO_BYTES) copyOriginal(context, a, type!!)
+            else withContext(Dispatchers.Default) { preparePhoto(context, a.uri) }
+        EvidenceKind.VIDEO -> if (type in VIDEO_TYPES && size <= EvidenceLimits.MAX_VIDEO_BYTES) copyOriginal(context, a, type!!)
+            else prepareVideo(context, a.uri)
+        EvidenceKind.DOCUMENT -> copyOriginal(context, a, "application/pdf")
     }
 }
 
+/**
+ * Photo picker and gallery URIs may hide the GPS position; with ACCESS_MEDIA_LOCATION granted, asking for the
+ * original gives it back. Not every URI accepts that request: then the file is read as given.
+ */
+fun openOriginal(context: Context, uri: Uri): java.io.InputStream {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        runCatching { context.contentResolver.openInputStream(android.provider.MediaStore.setRequireOriginal(uri)) }
+            .getOrNull()?.let { return it }
+    }
+    return context.contentResolver.openInputStream(uri) ?: error("Unreadable file")
+}
+
+private fun copyOriginal(context: Context, a: Attachment, type: String): PreparedFile {
+    val out = File(context.cacheDir, "evidence-${a.id}")
+    openOriginal(context, a.uri).use { input -> out.outputStream().use { input.copyTo(it) } }
+    return PreparedFile(out, type)
+}
+
+/** EXIF tags carried over when a photo too large has to be re-encoded. */
+private val KEPT_EXIF = listOf(
+    android.media.ExifInterface.TAG_DATETIME, android.media.ExifInterface.TAG_DATETIME_ORIGINAL,
+    android.media.ExifInterface.TAG_DATETIME_DIGITIZED, android.media.ExifInterface.TAG_OFFSET_TIME,
+    android.media.ExifInterface.TAG_OFFSET_TIME_ORIGINAL, android.media.ExifInterface.TAG_MAKE,
+    android.media.ExifInterface.TAG_MODEL, android.media.ExifInterface.TAG_SOFTWARE,
+    android.media.ExifInterface.TAG_GPS_LATITUDE, android.media.ExifInterface.TAG_GPS_LATITUDE_REF,
+    android.media.ExifInterface.TAG_GPS_LONGITUDE, android.media.ExifInterface.TAG_GPS_LONGITUDE_REF,
+    android.media.ExifInterface.TAG_GPS_ALTITUDE, android.media.ExifInterface.TAG_GPS_ALTITUDE_REF,
+    android.media.ExifInterface.TAG_GPS_DATESTAMP, android.media.ExifInterface.TAG_GPS_TIMESTAMP,
+    android.media.ExifInterface.TAG_GPS_PROCESSING_METHOD,
+)
+
 private fun preparePhoto(context: Context, uri: Uri): PreparedFile {
+    val original = runCatching { openOriginal(context, uri).use { android.media.ExifInterface(it) } }.getOrNull()
     val bitmap = decodeUpright(context, uri)
     val out = ByteArrayOutputStream()
     var quality = 88
@@ -143,6 +180,15 @@ private fun preparePhoto(context: Context, uri: Uri): PreparedFile {
     bitmap.recycle()
     val file = File(context.cacheDir, "evidence-${UUID.randomUUID()}.jpg")
     file.writeBytes(out.toByteArray())
+    if (original != null) {
+        runCatching {
+            val copy = android.media.ExifInterface(file.path)
+            KEPT_EXIF.forEach { tag -> original.getAttribute(tag)?.let { copy.setAttribute(tag, it) } }
+            // the pixels are already upright
+            copy.setAttribute(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL.toString())
+            copy.saveAttributes()
+        }
+    }
     return PreparedFile(file, "image/jpeg")
 }
 

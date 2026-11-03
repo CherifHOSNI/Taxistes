@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
+    <!-- Phase 14: keeps the GPS position in the photos and videos attached as evidence -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+
     <application
         android:name=".TaxistesApp"
         android:allowBackup="false"

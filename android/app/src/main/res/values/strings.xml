@@ -327,7 +327,7 @@
 
     <!-- Phase 14: evidence -->
     <string name="evidence_title">Evidence (optional)</string>
-    <string name="evidence_hint">Up to 3 photos, videos (30 s) or PDF documents (5 MB). Never public: moderators check them, then only verified profiles (authority, lawyer…) can see them. Location and device details are removed. Don’t film other passengers.</string>
+    <string name="evidence_hint">Up to 3 photos, videos (30 s) or PDF documents (5 MB). Never public: moderators check them, then only verified profiles (authority, lawyer…) can see them. The date, place and device recorded in each file are kept as proof. Don’t film other passengers.</string>
     <string name="evidence_add_media">Photo or video</string>
     <string name="evidence_add_pdf">PDF</string>
     <string name="evidence_remove">Remove %1$s</string>

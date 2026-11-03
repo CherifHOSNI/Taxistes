@@ -325,7 +325,7 @@
 
     <!-- Phase 14: evidence -->
     <string name="evidence_title">Preuves (facultatif)</string>
-    <string name="evidence_hint">Jusqu’à 3 photos, vidéos (30 s) ou documents PDF (5 Mo). Jamais publiées : les modérateurs les vérifient, puis seuls les profils vérifiés (autorité, avocat…) peuvent les voir. La position et les informations de l’appareil sont retirées. Ne filmez pas d’autres passagers.</string>
+    <string name="evidence_hint">Jusqu’à 3 photos, vidéos (30 s) ou documents PDF (5 Mo). Jamais publiées : les modérateurs les vérifient, puis seuls les profils vérifiés (autorité, avocat…) peuvent les voir. La date, le lieu et l’appareil enregistrés dans chaque fichier sont gardés comme preuve. Ne filmez pas d’autres passagers.</string>
     <string name="evidence_add_media">Photo ou vidéo</string>
     <string name="evidence_add_pdf">PDF</string>
     <string name="evidence_remove">Retirer %1$s</string>
