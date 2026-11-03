@@ -2,9 +2,9 @@ package tn.taxistes.report;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,13 +30,13 @@ import tn.taxistes.geo.LatLon;
 import tn.taxistes.geo.Placement;
 import tn.taxistes.privacy.PersonalData;
 import tn.taxistes.privacy.TextMasker;
+import tn.taxistes.report.ReportDtos.AreaStat;
+import tn.taxistes.report.ReportDtos.AreaStatsResponse;
 import tn.taxistes.report.ReportDtos.CreateReportRequest;
 import tn.taxistes.report.ReportDtos.Feature;
 import tn.taxistes.report.ReportDtos.FeatureCollection;
 import tn.taxistes.report.ReportDtos.HeatmapCell;
 import tn.taxistes.report.ReportDtos.HeatmapResponse;
-import tn.taxistes.report.ReportDtos.AreaStat;
-import tn.taxistes.report.ReportDtos.AreaStatsResponse;
 import tn.taxistes.report.ReportDtos.OwnReportDto;
 import tn.taxistes.report.ReportDtos.OwnReportPage;
 import tn.taxistes.report.ReportDtos.PointGeometry;
@@ -51,6 +51,7 @@ import tn.taxistes.taxi.Taxi;
 import tn.taxistes.taxi.TaxiService;
 import tn.taxistes.taxonomy.IncidentTypeService;
 import tn.taxistes.taxonomy.Polarity;
+import tn.taxistes.taxonomy.VehicleKind;
 
 @Service
 public class ReportService {
@@ -90,7 +91,8 @@ public class ReportService {
 
 	@Transactional
 	public ReportCreatedResponse create(CreateReportRequest req, Context ctx) {
-		Polarity polarity = incidentTypes.requireActive(req.incidentType());
+		VehicleKind vehicleKind = req.vehicleKind() == null ? VehicleKind.TAXI : req.vehicleKind();
+		Polarity polarity = incidentTypes.requireActive(req.incidentType(), vehicleKind);
 		if (IncidentTypeService.OTHER.equals(req.incidentType()) && isBlank(req.description())) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "report.otherDescription.required");
 		}
@@ -122,7 +124,7 @@ public class ReportService {
 		ReportStatus status = initialStatus(ctx);
 		Report report = new Report(ctx.reporterUserId(), installHash(ctx.installId()), taxi,
 				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), description.text(), occurredAt,
-				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation());
+				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation(), vehicleKind);
 		reports.save(report);
 		if (taxi != null) {
 			taxiService.countReport(taxi);
@@ -199,7 +201,7 @@ public class ReportService {
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
 				r.getLocationMode(), r.getCreatedAt(), reliability.get(r.getId()),
-				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()));
+				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()), r.getVehicleKind());
 	}
 
 	@Transactional(readOnly = true)
@@ -245,7 +247,8 @@ public class ReportService {
 				r.getStatus(), r.getOccurredAt(), r.getCreatedAt(), r.getRawTaxiNumber(), r.getRawPlate(),
 				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().area(), lang),
 				r.getLocation() == null ? null : new LatLon(r.getLocation().getY(), r.getLocation().getX()),
-				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r), reliability.get(r.getId()))).toList();
+				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r), reliability.get(r.getId()),
+				r.getVehicleKind())).toList();
 		return new OwnReportPage(items, page, size, result.getTotalElements());
 	}
 

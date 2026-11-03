@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { AreaItem, CreateReportRequest, LocationMode, Polarity, PublicApi, ReportCreated } from '../api/api';
+import { AreaItem, CreateReportRequest, LocationMode, Polarity, PublicApi, ReportCreated, VEHICLE_KINDS, VehicleKind } from '../api/api';
 import { Session } from '../account/session';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
@@ -24,6 +24,7 @@ export function toLocalInput(date: Date): string {
 
 export interface ReportDraft {
   incidentType: string;
+  vehicleKind: VehicleKind;
   plate: string;
   taxiNumber: string;
   occurredAt: string;
@@ -40,7 +41,7 @@ export function snap(value: number): number {
 
 /** Maps the form onto `CreateReportRequest`, leaving out everything the reporter left blank. */
 export function toRequest(draft: ReportDraft): CreateReportRequest {
-  const request: CreateReportRequest = { incidentType: draft.incidentType };
+  const request: CreateReportRequest = { incidentType: draft.incidentType, vehicleKind: draft.vehicleKind };
   const plate = draft.plate.trim();
   const taxiNumber = draft.taxiNumber.trim();
   const description = draft.description.trim();
@@ -63,6 +64,10 @@ export function toRequest(draft: ReportDraft): CreateReportRequest {
 
 const DESCRIPTION_MAX = 1000;
 
+function vehicleParam(value: string | null): VehicleKind {
+  return VEHICLE_KINDS.find((k) => k === value) ?? 'TAXI';
+}
+
 @Component({
   selector: 'app-report-page',
   imports: [
@@ -83,8 +88,12 @@ export class ReportPage {
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** NEGATIVE: report a problem. POSITIVE: praise a good taxi (`/report?kind=positive`). */
   protected readonly kind = signal<Polarity>(this.query.get('kind') === 'positive' ? 'POSITIVE' : 'NEGATIVE');
+  /** Taxi, taxi collectif or louage (`?vehicle=` from a taxi's page); the types offered depend on it. */
+  protected readonly vehicle = signal<VehicleKind>(vehicleParam(this.query.get('vehicle')));
+  protected readonly vehicleKinds = VEHICLE_KINDS;
   protected readonly types = computed(() =>
-    this.kind() === 'POSITIVE' ? this.ref.positiveTypes() : this.ref.negativeTypes(),
+    (this.kind() === 'POSITIVE' ? this.ref.positiveTypes() : this.ref.negativeTypes())
+      .filter((t) => !t.vehicleKinds || t.vehicleKinds.includes(this.vehicle())),
   );
   protected readonly incidentType = signal('');
   /** `?plate=` or `?number=`: from a taxi's page, or the QR code stuck in it. */
@@ -129,6 +138,7 @@ export class ReportPage {
     this.error.set(null);
     const request = toRequest({
       incidentType: this.incidentType(),
+      vehicleKind: this.vehicle(),
       plate: this.plate(),
       taxiNumber: this.taxiNumber(),
       occurredAt: this.occurredAt(),
@@ -156,6 +166,12 @@ export class ReportPage {
     this.kind.set(kind);
     this.incidentType.set('');
     this.submitted.set(false);
+  }
+
+  /** A type of another vehicle (a meter in a louage) is dropped when the vehicle changes. */
+  protected setVehicle(kind: VehicleKind): void {
+    this.vehicle.set(kind);
+    if (!this.types().some((t) => t.code === this.incidentType())) this.incidentType.set('');
   }
 
   protected reset(): void {

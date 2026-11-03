@@ -601,5 +601,11 @@
     "BUS_STATION": "محطة كيران / لواجات",
     "FERRY_TERMINAL": "ميناء (باتو)",
     "TAXI_RANK": "محطة تاكسيات"
+  },
+  "vehicle": {
+    "label": "الكرهبة",
+    "TAXI": "تاكسي",
+    "COLLECTIVE": "تاكسي جماعي",
+    "LOUAGE": "لواج"
   }
 }

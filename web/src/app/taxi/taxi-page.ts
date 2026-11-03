@@ -92,6 +92,7 @@ export class TaxiPage {
       kind: positive ? 'positive' : undefined,
       plate: plate || undefined,
       number: plate ? undefined : (taxi?.taxiNumber ?? this.number()?.trim()) || undefined,
+      vehicle: taxi?.vehicleKind && taxi.vehicleKind !== 'TAXI' ? taxi.vehicleKind : undefined,
     };
   }
 

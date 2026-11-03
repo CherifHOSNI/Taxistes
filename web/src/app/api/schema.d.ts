@@ -869,6 +869,11 @@ export interface components {
             occurredAt?: string;
             /** @description Optional: no location means an unknown place */
             location?: components["schemas"]["ReportLocation"];
+            /**
+             * @description The kind of vehicle; TAXI when absent. The type must apply to it (see /incident-types)
+             * @enum {string}
+             */
+            vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
         };
         /** @description WGS84 coordinates */
         LatLon: {
@@ -1219,6 +1224,11 @@ export interface components {
              * @example Jasmin_Tranquille_42
              */
             author?: string;
+            /**
+             * @description TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif. LOUAGE: shared minibus between towns.
+             * @enum {string}
+             */
+            vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
         };
         /** @description Published reports of one taxi, latest first, as public cards */
         TaxiReportPage: {
@@ -1250,6 +1260,11 @@ export interface components {
             plate?: string;
             /** @example 42 */
             taxiNumber?: string;
+            /**
+             * @description The kind of vehicle most of its reports give
+             * @enum {string}
+             */
+            vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
             governorate?: components["schemas"]["AreaDto"];
             /** Format: int64 */
             totalReports?: number;
@@ -1488,6 +1503,11 @@ export interface components {
             withdrawable?: boolean;
             /** @enum {string} */
             reliability?: "LOW" | "MEDIUM" | "HIGH";
+            /**
+             * @description TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif. LOUAGE: shared minibus between towns.
+             * @enum {string}
+             */
+            vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
         };
         OwnReportPage: {
             items?: components["schemas"]["OwnReportDto"][];
@@ -1534,6 +1554,8 @@ export interface components {
             label?: string;
             /** @example The taxi was free but did not stop for you. */
             description?: string;
+            /** @description The kinds of vehicle this type applies to; the report form offers only those */
+            vehicleKinds?: ("TAXI" | "COLLECTIVE" | "LOUAGE")[];
         };
         /** @description An area in a list or search result, with its primary parent for disambiguation */
         AreaItemDto: {
@@ -2850,6 +2872,8 @@ export interface operations {
             query?: {
                 /** @description NEGATIVE (default, the problems), POSITIVE (praise) or ALL */
                 polarity?: string;
+                /** @description TAXI (default), COLLECTIVE, LOUAGE, or ALL with `vehicleKinds` on each type */
+                vehicleKind?: string;
             };
             header?: never;
             path?: never;

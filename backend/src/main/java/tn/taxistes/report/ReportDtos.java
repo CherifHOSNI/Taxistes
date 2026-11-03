@@ -6,14 +6,17 @@ import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
 import tn.taxistes.privacy.PersonalData;
+import tn.taxistes.taxonomy.VehicleKind;
 
 /** Request/response shapes of the reports API. */
 public final class ReportDtos {
@@ -37,7 +40,9 @@ public final class ReportDtos {
 			@NotBlank @Size(max = 40) @Schema(description = "Code from /incident-types", example = "REFUSED_TO_STOP") String incidentType,
 			@Size(max = 1000) @Schema(description = "Free text; required when incidentType is OTHER") String description,
 			@Schema(description = "When it happened; defaults to now") Instant occurredAt,
-			@Valid @Schema(description = "Optional: no location means an unknown place") ReportLocation location) {
+			@Valid @Schema(description = "Optional: no location means an unknown place") ReportLocation location,
+			@Schema(description = "The kind of vehicle; TAXI when absent. The type must apply to it (see /incident-types)")
+			VehicleKind vehicleKind) {
 	}
 
 	public record ReportCreatedResponse(UUID id, ReportStatus status,
@@ -56,7 +61,8 @@ public final class ReportDtos {
 			@Schema(description = "LOW for an isolated anonymous report; higher with a verified e-mail, a declared identity "
 					+ "document or other people reporting the same taxi and problem") Reliability reliability,
 			@Schema(description = "The public pseudonym of the author's account; NULL when sent without an account, or "
-					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author) {
+					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author,
+			VehicleKind vehicleKind) {
 	}
 
 	@Schema(description = "Published reports of one taxi, latest first, as public cards")
@@ -69,7 +75,7 @@ public final class ReportDtos {
 			@Schema(description = "The picked area, or the finest area containing the point") AreaDto area,
 			LatLon location, LocationMode locationMode,
 			@Schema(description = "The author can still withdraw it: pending or published, and sent less than 30 days ago") boolean withdrawable,
-			Reliability reliability) {
+			Reliability reliability, VehicleKind vehicleKind) {
 	}
 
 	public record OwnReportPage(List<OwnReportDto> items, int page, int size, long totalItems) {

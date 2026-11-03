@@ -62,6 +62,12 @@
       <!-- 1. What happened -->
       <fieldset class="card">
         <legend><h2>{{ (kind() === 'POSITIVE' ? 'report.type.titlePositive' : 'report.type.title') | transloco }}</h2></legend>
+        <div class="segmented vehicle-switch" role="radiogroup" [attr.aria-label]="'vehicle.label' | transloco">
+          @for (v of vehicleKinds; track v) {
+            <label><input type="radio" name="vehicle" [checked]="vehicle() === v" (change)="setVehicle(v)" />
+              <span>{{ 'vehicle.' + v | transloco }}</span></label>
+          }
+        </div>
         @if (ref.incidentTypes.isLoading() && !ref.incidentTypes.value().length) {
           <p class="muted">{{ 'common.loading' | transloco }}</p>
         }

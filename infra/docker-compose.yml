@@ -17,6 +17,9 @@ services:
       - "5432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
+    # Docker's 64 MB default is too small for parallel queries over the 100k demo reports (infra/dev-seed):
+    # "could not resize shared memory segment … No space left on device"
+    shm_size: 256mb
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U taxistes -d taxistes"]
       interval: 5s

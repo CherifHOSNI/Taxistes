@@ -80,6 +80,9 @@
               @if (taxi.plate) {
                 <app-plate class="plate" [plate]="taxi.plate" [lang]="lang()" />
               }
+              @if (taxi.vehicleKind && taxi.vehicleKind !== 'TAXI') {
+                <span class="chip chip-vehicle">{{ 'vehicle.' + taxi.vehicleKind | transloco }}</span>
+              }
               @if (taxi.taxiNumber) {
                 <span class="chip">{{ 'taxi.numberShort' | transloco: { number: taxi.taxiNumber } }}</span>
               }

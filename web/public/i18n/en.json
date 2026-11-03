@@ -601,5 +601,11 @@
     "BUS_STATION": "Bus / louage station",
     "FERRY_TERMINAL": "Ferry port",
     "TAXI_RANK": "Taxi rank"
+  },
+  "vehicle": {
+    "label": "Vehicle",
+    "TAXI": "Taxi",
+    "COLLECTIVE": "Shared taxi",
+    "LOUAGE": "Louage"
   }
 }

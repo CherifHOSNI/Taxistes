@@ -1133,6 +1133,14 @@ paths:
         schema:
           type: string
           default: NEGATIVE
+      - name: vehicleKind
+        in: query
+        description: "TAXI (default), COLLECTIVE, LOUAGE, or ALL with `vehicleKinds`\
+          \ on each type"
+        required: false
+        schema:
+          type: string
+          default: TAXI
       responses:
         "200":
           description: OK
@@ -1420,6 +1428,14 @@ components:
         location:
           $ref: "#/components/schemas/ReportLocation"
           description: "Optional: no location means an unknown place"
+        vehicleKind:
+          type: string
+          description: The kind of vehicle; TAXI when absent. The type must apply
+            to it (see /incident-types)
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
       required:
       - incidentType
     LatLon:
@@ -2150,6 +2166,14 @@ components:
           description: "The public pseudonym of the author's account; NULL when sent\
             \ without an account, or when the account was erased or suspended"
           example: Jasmin_Tranquille_42
+        vehicleKind:
+          type: string
+          description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+            \ LOUAGE: shared minibus between towns."
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
     TaxiReportPage:
       type: object
       description: "Published reports of one taxi, latest first, as public cards"
@@ -2204,6 +2228,13 @@ components:
         taxiNumber:
           type: string
           example: "42"
+        vehicleKind:
+          type: string
+          description: The kind of vehicle most of its reports give
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
         governorate:
           $ref: "#/components/schemas/AreaDto"
         totalReports:
@@ -2579,6 +2610,14 @@ components:
           - LOW
           - MEDIUM
           - HIGH
+        vehicleKind:
+          type: string
+          description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+            \ LOUAGE: shared minibus between towns."
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
     OwnReportPage:
       type: object
       properties:
@@ -2647,6 +2686,18 @@ components:
         description:
           type: string
           example: The taxi was free but did not stop for you.
+        vehicleKinds:
+          type: array
+          description: The kinds of vehicle this type applies to; the report form
+            offers only those
+          items:
+            type: string
+            description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+              \ LOUAGE: shared minibus between towns."
+            enum:
+            - TAXI
+            - COLLECTIVE
+            - LOUAGE
     AreaItemDto:
       type: object
       description: "An area in a list or search result, with its primary parent for\

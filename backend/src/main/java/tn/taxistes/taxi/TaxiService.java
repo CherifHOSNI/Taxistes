@@ -68,11 +68,13 @@ public class TaxiService {
 	@Transactional
 	public void countReport(Taxi taxi) {
 		taxis.incrementReportCount(taxi.getId());
+		taxis.recomputeVehicleKind(taxi.getId());
 	}
 
 	@Transactional
 	public void uncountReport(Taxi taxi) {
 		taxis.decrementReportCount(taxi.getId());
+		taxis.recomputeVehicleKind(taxi.getId());
 	}
 
 	/** Above the visibility threshold (plan §9.12): only then are its summary and reports public. */
@@ -179,7 +181,7 @@ public class TaxiService {
 
 	private Optional<TaxiSummaryDto> summary(Taxi taxi, String lang) {
 		return stats.statsFor(taxi.getId()).map(s -> new TaxiSummaryDto(taxi.getId(), taxi.getPlateNormalized(),
-				taxi.getTaxiNumber(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.positive(),
+				taxi.getTaxiNumber(), taxi.getVehicleKind(), AreaDto.of(taxi.getGovernorate(), lang), s.total(), s.positive(),
 				s.total() - s.positive(), new TaxiSummaryDto.ReliabilityCounts(s.low(), s.medium(), s.high()),
 				s.weightedPositiveShare(), s.byIncidentType(), stats.liked(taxi.getId()), s.firstReportedAt(), s.lastReportedAt()));
 	}

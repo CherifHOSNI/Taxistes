@@ -21,6 +21,7 @@ import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.geo.AdminArea;
 import tn.taxistes.geo.Placement;
 import tn.taxistes.taxi.Taxi;
+import tn.taxistes.taxonomy.VehicleKind;
 
 @Entity
 @Table(name = "report")
@@ -102,13 +103,17 @@ public class Report {
 	@Column(name = "attestation_result", length = 24)
 	private AttestationResult attestationResult;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "vehicle_kind", length = 16)
+	private VehicleKind vehicleKind;
+
 	protected Report() {
 	}
 
 	Report(UUID reporterUserId, String anonInstallHash, Taxi taxi, String rawTaxiNumber, String rawPlate,
 			String incidentTypeCode, String otherDescription, Instant occurredAt, Point location,
 			LocationMode locationMode, Placement placement, ReportStatus status, String language,
-			ClientPlatform clientPlatform, AttestationResult attestationResult) {
+			ClientPlatform clientPlatform, AttestationResult attestationResult, VehicleKind vehicleKind) {
 		this.id = UUID.randomUUID();
 		this.reporterUserId = reporterUserId;
 		this.anonInstallHash = anonInstallHash;
@@ -130,6 +135,11 @@ public class Report {
 		this.language = language;
 		this.clientPlatform = clientPlatform;
 		this.attestationResult = attestationResult;
+		this.vehicleKind = vehicleKind;
+	}
+
+	public VehicleKind getVehicleKind() {
+		return vehicleKind;
 	}
 
 	public UUID getId() {

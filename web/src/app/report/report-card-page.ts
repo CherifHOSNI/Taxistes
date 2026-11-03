@@ -41,6 +41,8 @@ const COMMENT_MAX = 500;
             <p class="muted">{{ ref.type(r.incidentType)!.description }}</p>
           }
           <dl class="facts">
+            <dt>{{ 'vehicle.label' | transloco }}</dt>
+            <dd>{{ 'vehicle.' + (r.vehicleKind ?? 'TAXI') | transloco }}</dd>
             <dt>{{ 'card.when' | transloco }}</dt>
             <dd>{{ r.occurredAt | date: 'medium' : undefined : lang() }}</dd>
             <dt>{{ 'card.where' | transloco }}</dt>

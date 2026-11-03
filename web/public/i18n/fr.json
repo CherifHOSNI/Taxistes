@@ -601,5 +601,11 @@
     "BUS_STATION": "Gare routière / louages",
     "FERRY_TERMINAL": "Port (ferry)",
     "TAXI_RANK": "Station de taxis"
+  },
+  "vehicle": {
+    "label": "Véhicule",
+    "TAXI": "Taxi",
+    "COLLECTIVE": "Taxi collectif",
+    "LOUAGE": "Louage"
   }
 }
