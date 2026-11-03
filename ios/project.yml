@@ -27,8 +27,12 @@ settings:
     Debug:
       # The simulator reaches the Mac's localhost; a device needs the Mac's LAN address here.
       TAXISTES_API_BASE_URL: http://localhost:8080
+      # development servers don't carry the self-hosted base map
+      TAXISTES_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
     Release:
       TAXISTES_API_BASE_URL: https://api.taxistes.tn
+      # infra/tiles, served by infra/prod (no third party sees where users look on the map, plan §4)
+      TAXISTES_MAP_STYLE_URL: https://taxistes.tn/tiles/styles/{lang}.json
 
 targets:
   Taxistes:
@@ -63,8 +67,8 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         TaxistesAPIBaseURL: $(TAXISTES_API_BASE_URL)
-        # Until the self-hosted Tunisia PMTiles exist (TODO.md): same dev style as the web.
-        TaxistesMapStyleURL: https://tiles.openfreemap.org/styles/liberty
+        # `{lang}` is replaced by fr, ar or en (AppConfig.mapStyleURL)
+        TaxistesMapStyleURL: $(TAXISTES_MAP_STYLE_URL)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tn.taxistes.app

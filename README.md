@@ -10,7 +10,7 @@ English · Français · تونسي.
 | `android/` | Kotlin · Jetpack Compose · MapLibre | planned (Phase 4) |
 | `ios/` | Swift · SwiftUI · MapLibre | planned (Phase 5) |
 | `api/` | OpenAPI contract shared by all clients | exported by the backend build |
-| `infra/` | Docker Compose, Nginx, map tiles | PostGIS + API + web (nginx) compose; tiles not self-hosted yet |
+| `infra/` | Docker Compose, Nginx, Caddy, map tiles | local compose; production behind Caddy with self-hosted tiles and encrypted backups ([`infra/prod`](infra/prod/README.md)) |
 
 Design principles are in [`docs/privacy-design.md`](docs/privacy-design.md): no account needed to
 report, no personal data required ever, locations coarsened to ~100 m, no third-party trackers.

@@ -331,7 +331,7 @@
     },
     "noTrackers": {
       "title": "No trackers",
-      "body": "No audience analytics and no ads. During the test phase the base map comes from OpenFreeMap; it will be self-hosted before launch."
+      "body": "No audience analytics and no ads. The base map is served from our own servers: no third party sees which part of the map you look at. Only test builds still use OpenFreeMap."
     },
     "vehicle": {
       "title": "A taxi is a vehicle",

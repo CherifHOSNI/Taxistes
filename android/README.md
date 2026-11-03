@@ -45,8 +45,8 @@ against a running backend. They skip the backend part when it cannot be reached.
   `GET /areas/bundle`), so AREA mode never sends coordinates. Area search folds accents and Arabic variants
   like the server.
 - **Map**: clustered points coloured by severity, a server-side density heatmap, and areas shaded from
-  `/stats/areas` with the bundle's polygons. The tile style is OpenFreeMap until the self-hosted PMTiles exist
-  (`taxistes.mapStyleUrl`).
+  `/stats/areas` with the bundle's polygons. Release builds read the self-hosted base map
+  (`taxistes.mapStyleUrl.release`, `{lang}` replaced by `fr`, `ar` or `en`); debug builds read OpenFreeMap.
 - **Language**: `AppCompatDelegate.setApplicationLocales` (per-app locales, backported below Android 13).
   Resources live in `values/` (en), `values-fr/` and `values-ar/`; the API gets `en | fr | ar-TN`.
 - No DI framework, no Room: `AppContainer` wires ~15 objects, and ~900 areas index faster in memory than in

@@ -331,7 +331,7 @@
     },
     "noTrackers": {
       "title": "Aucun traceur",
-      "body": "Pas de statistiques d'audience ni de publicité. Pendant la phase de test, le fond de carte vient d'OpenFreeMap ; il sera hébergé par nos soins avant le lancement."
+      "body": "Pas de statistiques d'audience ni de publicité. Le fond de carte est servi par nos propres serveurs : aucun tiers ne voit quelle partie de la carte vous regardez. Seules les versions de test utilisent encore OpenFreeMap."
     },
     "vehicle": {
       "title": "Un taxi est un véhicule",

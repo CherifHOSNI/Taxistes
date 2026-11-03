@@ -44,7 +44,7 @@
 	<key>TaxistesAPIBaseURL</key>
 	<string>$(TAXISTES_API_BASE_URL)</string>
 	<key>TaxistesMapStyleURL</key>
-	<string>https://tiles.openfreemap.org/styles/liberty</string>
+	<string>$(TAXISTES_MAP_STYLE_URL)</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

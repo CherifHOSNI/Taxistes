@@ -1,0 +1,55 @@
+# TLS front end (Let's Encrypt, renewed by Caddy). Two sites:
+#   {$DOMAIN}      the web app (nginx), which also serves /api and /tiles
+#   {$API_DOMAIN}  the API only, for the native apps (taxistes.apiBaseUrl.release, TaxistesAPIBaseURL)
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		-Server
+		-Via
+	}
+
+	# Staff API: password + TOTP already. ADMIN_ALLOW narrows it to known networks (e.g. a VPN), all by default.
+	@adminBlocked {
+		path /api/v1/admin/*
+		not remote_ip {$ADMIN_ALLOW}
+	}
+	respond @adminBlocked 404
+
+	# docs/privacy-design.md §7: no visitor address in any log. Caddy logs neither the address, nor headers
+	# (tokens, install ids, attestation), nor the query string (searched plates).
+	log {
+		output stdout
+		format filter {
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+			request>uri regexp \?.*$ ""
+			resp_headers delete
+		}
+	}
+}
+
+{$DOMAIN} {
+	import common
+	reverse_proxy web:8080
+}
+
+{$API_DOMAIN} {
+	import common
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle /actuator/health {
+		reverse_proxy backend:8080
+	}
+	handle {
+		respond 404
+	}
+}

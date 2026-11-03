@@ -21,13 +21,15 @@ struct MapScreen: View {
         ZStack {
             if let model {
                 ReportsMapView(
-                    styleURL: AppConfig.current.mapStyleURL,
+                    styleURL: AppConfig.current.mapStyleURL(for: l.language),
                     content: model.content(reference: reference, gazetteer: gazetteer.gazetteer),
                     initialCamera: app.mapCamera,
                     onRegionChange: { box, zoom in model.regionChanged(box, zoom: zoom) },
                     onCameraChange: { app.mapCamera = $0 },
                     onSelectReport: { selectedReport = SelectedReport(id: $0) },
                     onSelectZone: { selectedZone = $0 })
+                // the base map's labels follow the language: a new map view, reopened on the same camera
+                .id(l.language)
                     .ignoresSafeArea(edges: .top)
                 overlays(model)
             }

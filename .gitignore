@@ -47,3 +47,4 @@ infra/gazetteer/.work/
 infra/tiles/.work/
 infra/tiles/dist/
 infra/poi/.work/
+infra/prod/.smoke/

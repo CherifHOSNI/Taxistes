@@ -20,6 +20,10 @@ management:
     health:
       show-details: never
       show-components: never
+  health:
+    # an SMTP outage only affects e-mail recovery: it must not mark the API down and get it restarted
+    mail:
+      enabled: false
 
 spring:
   lifecycle:

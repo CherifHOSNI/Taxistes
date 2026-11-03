@@ -1,0 +1,124 @@
+# Production stack for one VPS (TODO.md "Frontal TLS"). See README.md in this folder.
+#
+#   cp .env.example .env && chmod 600 .env   # then fill it in
+#   docker compose -f infra/prod/compose.yml --env-file infra/prod/.env up -d --build
+#
+# Only Caddy publishes ports. The API and the database are on networks nobody outside can reach, which is
+# what makes TAXISTES_TRUST_PROXY=true safe: every X-Forwarded-For the API sees was written by Caddy or nginx.
+name: taxistes-prod
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: taxistes
+      POSTGRES_USER: taxistes
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taxistes -d taxistes"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    shm_size: 256mb
+
+  backend:
+    build: ../../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      DB_URL: jdbc:postgresql://db:5432/taxistes
+      DB_USERNAME: taxistes
+      DB_PASSWORD: ${DB_PASSWORD}
+      TAXISTES_PEPPER: ${TAXISTES_PEPPER:?set TAXISTES_PEPPER in .env}
+      TAXISTES_JWT_JWK: ${TAXISTES_JWT_JWK:?set TAXISTES_JWT_JWK in .env}
+      TAXISTES_EMAIL_KEY: ${TAXISTES_EMAIL_KEY:?set TAXISTES_EMAIL_KEY in .env}
+      TAXISTES_CORS_ORIGINS: https://${DOMAIN}
+      # behind Caddy (API domain) and nginx (web domain) only: no published port, see the header
+      TAXISTES_TRUST_PROXY: "true"
+      TAXISTES_PLAY_PACKAGE_NAME: ${TAXISTES_PLAY_PACKAGE_NAME:-tn.taxistes}
+      TAXISTES_PLAY_SERVICE_ACCOUNT_JSON: ${TAXISTES_PLAY_SERVICE_ACCOUNT_JSON:-}
+      TAXISTES_APPLE_APP_ID: ${TAXISTES_APPLE_APP_ID:-}
+      TAXISTES_TURNSTILE_SECRET: ${TAXISTES_TURNSTILE_SECRET:-}
+      TAXISTES_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TAXISTES_ATTESTATION_REQUIRED: ${TAXISTES_ATTESTATION_REQUIRED:-true}
+      TAXISTES_BOOTSTRAP_ADMIN_EMAIL: ${TAXISTES_BOOTSTRAP_ADMIN_EMAIL:-}
+      TAXISTES_MAIL_FROM: ${TAXISTES_MAIL_FROM:-no-reply@taxistes.tn}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      # an SMTP outage must not mark the API unhealthy (application-prod.yml does the same)
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+      TAXISTES_RIGHTS_PUBLISHED: ${TAXISTES_RIGHTS_PUBLISHED:-false}
+      TAXISTES_TAXIS_MIN_REPORTS: ${TAXISTES_TAXIS_MIN_REPORTS:-1}
+      TAXISTES_TAXIS_MIN_DISTINCT_DEVICES: ${TAXISTES_TAXIS_MIN_DISTINCT_DEVICES:-0}
+      TAXISTES_AUTH_MAX_PER_HOUR_PER_IP: ${TAXISTES_AUTH_MAX_PER_HOUR_PER_IP:-60}
+      TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_IP:-20}
+      TAXISTES_REPORTS_MAX_PER_HOUR_PER_INSTALL: ${TAXISTES_REPORTS_MAX_PER_HOUR_PER_INSTALL:-10}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:-}
+    networks: [data, edge]
+    healthcheck:
+      # the JRE image has no curl; bash can open a TCP connection on its own
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  web:
+    build: ../../web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: http://backend:8080
+      # the self-hosted base map (infra/tiles), built with TILES_URL=https://${DOMAIN}/tiles
+      MAP_STYLE_URL: https://${DOMAIN}/tiles/styles/{lang}.json
+      MAP_ORIGINS: https://${DOMAIN}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      # Caddy's address: nginx then takes the visitor's address from the X-Forwarded-For Caddy wrote
+      REAL_IP_FROM: 172.31.250.0/24
+    volumes:
+      - ${TILES_DIR:-../tiles/dist}:/usr/share/nginx/tiles:ro
+    networks: [edge]
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env (Let's Encrypt expiry notices)}
+      ADMIN_ALLOW: ${ADMIN_ALLOW:-0.0.0.0/0 ::/0}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+
+networks:
+  # internal: the database can't reach the internet and nothing outside can reach it
+  data:
+    internal: true
+  edge:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
+
+volumes:
+  dbdata:
+  caddy_data:
+  caddy_config:

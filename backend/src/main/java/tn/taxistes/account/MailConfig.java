@@ -8,9 +8,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.util.StringUtils;
 
 import tn.taxistes.common.TaxistesProperties;
 
@@ -19,12 +21,16 @@ class MailConfig {
 
 	private static final Logger log = LoggerFactory.getLogger(MailConfig.class);
 
-	/** SMTP when {@code spring.mail.host} is set, otherwise e-mail recovery is switched off. */
+	/**
+	 * SMTP when {@code spring.mail.host} is set, otherwise e-mail recovery is switched off. A blank host counts as
+	 * unset: Compose passes {@code SPRING_MAIL_HOST=} when the setting is left empty, and Spring would then send
+	 * to localhost.
+	 */
 	@Bean
 	RecoveryMailer recoveryMailer(ObjectProvider<JavaMailSender> sender, MessageSource messages,
-			TaxistesProperties props) {
+			TaxistesProperties props, Environment env) {
 		JavaMailSender smtp = sender.getIfAvailable();
-		if (smtp == null) {
+		if (smtp == null || !StringUtils.hasText(env.getProperty("spring.mail.host"))) {
 			log.info("No spring.mail.host configured — e-mail recovery is disabled; recovery codes still work.");
 			return RecoveryMailer.UNAVAILABLE;
 		}

@@ -199,3 +199,18 @@ struct LocalizationTests {
         #expect(AppLanguage.ar.layoutDirection == .rightToLeft)
     }
 }
+
+struct MapStyleTests {
+    @Test func selfHostedStylesFollowTheLanguage() {
+        let config = AppConfig(apiBaseURL: URL(string: "https://api.taxistes.tn")!,
+                               mapStyleTemplate: "https://taxistes.tn/tiles/styles/{lang}.json")
+        #expect(config.mapStyleURL(for: .ar).absoluteString == "https://taxistes.tn/tiles/styles/ar.json")
+        #expect(config.mapStyleURL(for: .fr).absoluteString == "https://taxistes.tn/tiles/styles/fr.json")
+        #expect(config.mapStyleURL(for: .en).absoluteString == "https://taxistes.tn/tiles/styles/en.json")
+    }
+
+    @Test func aStyleWithoutPlaceholderIsKept() {
+        let config = AppConfig(apiBaseURL: URL(string: "http://localhost:8080")!, mapStyleTemplate: AppConfig.fallbackMapStyle)
+        #expect(config.mapStyleURL(for: .ar).absoluteString == AppConfig.fallbackMapStyle)
+    }
+}

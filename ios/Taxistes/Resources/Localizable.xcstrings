@@ -260,19 +260,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No audience analytics and no ads. During the test phase the base map comes from OpenFreeMap; it will be self-hosted before launch."
+            "value": "No audience analytics and no ads. The base map is served from our own servers: no third party sees which part of the map you look at. Only test builds still use OpenFreeMap."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de statistiques d'audience ni de publicité. Pendant la phase de test, le fond de carte vient d'OpenFreeMap ; il sera hébergé par nos soins avant le lancement."
+            "value": "Pas de statistiques d'audience ni de publicité. Le fond de carte est servi par nos propres serveurs : aucun tiers ne voit quelle partie de la carte vous regardez. Seules les versions de test utilisent encore OpenFreeMap."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا إحصائيات زوّار ولا إشهار. في مرحلة التجربة، الخريطة جاية من OpenFreeMap؛ باش نستضيفوها عندنا قبل الإطلاق."
+            "value": "لا إحصائيات زوّار ولا إشهار. الخريطة جاية من السيرفورات متاعنا: حتى حدّ آخر ما يشوف شنوّة تتفرّج في الخريطة. كان نسخ التجربة مازالت تستعمل OpenFreeMap."
           }
         }
       }

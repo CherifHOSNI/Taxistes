@@ -17,6 +17,7 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import tn.taxistes.android.BuildConfig
+import tn.taxistes.android.ui.AppLanguage
 
 /** Greater Tunis: where most taxis are. */
 val TUNIS = LatLng(36.81, 10.18)
@@ -46,7 +47,7 @@ fun MapLibreView(
             getMapAsync { map ->
                 map.uiSettings.isRotateGesturesEnabled = false
                 map.uiSettings.isTiltGesturesEnabled = false
-                map.setStyle(Style.Builder().fromUri(BuildConfig.MAP_STYLE_URL)) { style -> onReady(map, style) }
+                map.setStyle(Style.Builder().fromUri(mapStyleUrl(BuildConfig.MAP_STYLE_URL, AppLanguage.current()))) { style -> onReady(map, style) }
             }
         }
     }
@@ -72,3 +73,7 @@ fun MapLibreView(
     }
     AndroidView(factory = { mapView }, modifier = modifier)
 }
+
+/** `{lang}` in the style URL becomes `fr`, `ar` or `en`: the self-hosted styles (infra/tiles) have one per language. */
+fun mapStyleUrl(template: String, appLanguage: String): String =
+    template.replace("{lang}", appLanguage.substringBefore('-'))

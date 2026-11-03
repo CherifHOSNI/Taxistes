@@ -4,7 +4,15 @@ import Foundation
 /// UI tests can point the app elsewhere through launch environment variables.
 nonisolated struct AppConfig: Sendable {
     let apiBaseURL: URL
-    let mapStyleURL: URL
+    /// MapLibre style; `{lang}` becomes `fr`, `ar` or `en` (the self-hosted styles of infra/tiles, one per language).
+    let mapStyleTemplate: String
+
+    static let fallbackMapStyle = "https://tiles.openfreemap.org/styles/liberty"
+
+    func mapStyleURL(for language: AppLanguage) -> URL {
+        URL(string: mapStyleTemplate.replacingOccurrences(of: "{lang}", with: language.rawValue))
+            ?? URL(string: Self.fallbackMapStyle)!
+    }
 
     static let current: AppConfig = {
         let env = ProcessInfo.processInfo.environment
@@ -15,6 +23,6 @@ nonisolated struct AppConfig: Sendable {
         }
         return AppConfig(
             apiBaseURL: url("TAXISTES_API_BASE_URL", "TaxistesAPIBaseURL", "http://localhost:8080"),
-            mapStyleURL: url("TAXISTES_MAP_STYLE_URL", "TaxistesMapStyleURL", "https://tiles.openfreemap.org/styles/liberty"))
+            mapStyleTemplate: env["TAXISTES_MAP_STYLE_URL"] ?? info["TaxistesMapStyleURL"] as? String ?? fallbackMapStyle)
     }()
 }

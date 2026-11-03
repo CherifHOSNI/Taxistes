@@ -43,16 +43,17 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       signalements d'un même compte, et donc ses trajets habituels. Le dire clairement sur la page
       « Confidentialité », et décider s'il faut proposer de signaler sans afficher son pseudonyme.
 - [x] **Licence** (Phase 12) : fichier `LICENSE` (texte officiel AGPL v3), comme l'annonce l'OpenAPI.
-- [ ] **Tuiles de carte auto-hébergées (§4)** : `infra/tiles/build.sh` construit l'extrait PMTiles et les styles
-      (Phase 7), et le web sait les lire (`pmtiles://`, `{lang}` dans `MAP_STYLE_URL`). Reste : les servir en
-      production (`/tiles/` dans nginx), mettre à jour la page « Confidentialité », et pointer les apps natives
-      sur les styles auto-hébergés.
+- [x] **Tuiles de carte auto-hébergées (§4)** (Phase 12) : servies par `infra/prod` (`/tiles/` du nginx web), lues
+      par les builds release Android et iOS (`https://taxistes.tn/tiles/styles/{lang}.json`, `pmtiles://` vérifié sur
+      émulateur et simulateur), texte « Pas de pisteurs » mis à jour. Les builds debug gardent OpenFreeMap. Reste :
+      construire les tuiles avec `TILES_URL=https://<domaine>/tiles` sur le serveur.
 - [x] **Secrets de production** : depuis la revue du 2026-10-30 (`docs/security-review.md`), le profil `prod` refuse
       de démarrer sans `TAXISTES_PEPPER`, `TAXISTES_JWT_JWK`, `TAXISTES_EMAIL_KEY`, un vrai mot de passe de base, des
       origines CORS en https et `TAXISTES_TRUST_PROXY=true` ; Swagger est coupé.
-- [ ] **Frontal TLS (déploiement VPS)** : HSTS, IP masquée dans les logs de Caddy, `set_real_ip_from` dans le nginx
-      du web (sinon l'API voit l'adresse du proxy), sauvegardes chiffrées de PostgreSQL hors du VPS. Option :
-      restreindre `/api/v1/admin/**` par IP ou VPN.
+- [x] **Frontal TLS (déploiement VPS)** (Phase 12, `infra/prod`, essayé en local le 2026-11-03) : Caddy (HSTS, aucune
+      adresse ni en-tête ni query string dans ses logs), `set_real_ip_from` dans le nginx du web, `ADMIN_ALLOW` pour
+      `/api/v1/admin/**`, sauvegardes `age` + `rclone` (`backup.sh`), test k6 des limites (`infra/load`). Reste :
+      louer le VPS, les DNS, et choisir où copier les sauvegardes.
 
 ## 🟠 Évolutions déjà décidées, pas encore codées
 
@@ -70,7 +71,7 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [x] **Apps natives alignées sur la Phase 7** (2026-10-30, Android et iOS) : accueil sur le classement, mode
       « saluer un bon taxi » (plaque ou numéro obligatoire), types `polarity=ALL`, équilibre positif / négatif sur la
       fiche taxi, bouton « retirer » masqué après 30 jours. Le toucher d'un point ouvre déjà la fiche du signalement.
-      Reste : les apps lisent encore le style OpenFreeMap (voir « Tuiles de carte auto-hébergées »).
+      Les builds release lisent les tuiles auto-hébergées depuis la Phase 12.
 - [x] **Signalement de contenus par les utilisateurs** (`POST /reports/{id}/flag`) : fait en Phase 6 (backend et
       web). Trois comptes distincts masquent un signalement jusqu'à décision (`TAXISTES_MODERATION_AUTO_HIDE_FLAGS`),
       sauf si un modérateur l'a déjà gardé. Apps Android et iOS faites en Phase 12 (formulaire sur la fiche d'un
@@ -172,6 +173,10 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 - [ ] **CI** :
   - passer `actions/checkout`, `actions/setup-java` et `actions/upload-artifact` en v5 (Node 20 déprécié) ;
   - `ubuntu-latest` bascule vers Ubuntu 26.
+
+- [ ] **SMTP vide** : Compose passe `SPRING_MAIL_HOST=` quand le réglage est vide. Depuis la Phase 12 le backend le
+      traite comme absent (`MailConfig`) et le health check ne dépend plus du SMTP. Toute autre variable
+      optionnelle lue par Spring Boot lui-même pourrait avoir le même piège.
 
 ## 🔵 Pièges connus (à garder en tête en codant)
 
