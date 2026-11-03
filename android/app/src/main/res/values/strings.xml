@@ -324,4 +324,21 @@
     <string name="vehicle_TAXI">Taxi</string>
     <string name="vehicle_COLLECTIVE">Shared taxi</string>
     <string name="vehicle_LOUAGE">Louage</string>
+
+    <!-- Phase 14: evidence -->
+    <string name="evidence_title">Evidence (optional)</string>
+    <string name="evidence_hint">Up to 3 photos, videos (30 s) or PDF documents (5 MB). Never public: moderators check them, then only verified profiles (authority, lawyer…) can see them. Location and device details are removed. Don’t film other passengers.</string>
+    <string name="evidence_add_media">Photo or video</string>
+    <string name="evidence_add_pdf">PDF</string>
+    <string name="evidence_remove">Remove %1$s</string>
+    <string name="evidence_too_long">Too long: %1$d seconds at most.</string>
+    <string name="evidence_too_large">Too large: %1$d MB at most.</string>
+    <string name="evidence_failed">Not sent.</string>
+    <string name="evidence_sent">Sent</string>
+    <string name="evidence_fix">Remove the files marked in red before sending.</string>
+    <string name="evidence_uploading">Sending your files…</string>
+    <string name="evidence_some_failed">Some files were not sent. You can try again now.</string>
+    <string name="evidence_all_sent">Your files were sent. A moderator will check them.</string>
+    <string name="evidence_retry">Try again</string>
+    <string name="evidence_offline">Your files were not kept: evidence can only be sent with a connection, right after the report.</string>
 </resources>

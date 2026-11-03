@@ -32,3 +32,7 @@ suspend fun <T> call(request: suspend () -> Response<T>): T {
     }
     throw ApiError(response.code(), problem)
 }
+
+/** The same error from a raw OkHttp response (binary uploads don't go through Retrofit). */
+fun apiErrorOf(status: Int, body: String?): ApiError =
+    ApiError(status, body?.let { runCatching { problemJson.decodeFromString(Problem.serializer(), it) }.getOrNull() })

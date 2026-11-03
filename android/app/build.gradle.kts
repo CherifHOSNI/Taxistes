@@ -108,6 +108,10 @@ dependencies {
     implementation(libs.maplibre)
     implementation(libs.play.integrity)
     implementation(libs.androidx.work)
+    // evidence videos are re-encoded to 720p before upload (Phase 14)
+    implementation(libs.media3.transformer)
+    implementation(libs.media3.effect)
+    implementation(libs.media3.common)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

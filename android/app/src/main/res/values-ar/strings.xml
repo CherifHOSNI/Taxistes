@@ -328,4 +328,21 @@
     <string name="vehicle_TAXI">تاكسي</string>
     <string name="vehicle_COLLECTIVE">تاكسي جماعي</string>
     <string name="vehicle_LOUAGE">لواج</string>
+
+    <!-- Phase 14: evidence -->
+    <string name="evidence_title">إثباتات (اختياري)</string>
+    <string name="evidence_hint">حتى 3 تصاور، فيديوات (30 ثانية) ولا وثائق PDF (5 ميغا). ما يتنشروش: المراقبين يثبتو فيهم، ومن بعد كان الحسابات الموثّقة (سلطة، محامي…) تنجّم تشوفهم. البلاصة ومعلومات التليفون يتنحّاو. ما تصوّرش ركّاب أخرين.</string>
+    <string name="evidence_add_media">تصويرة ولا فيديو</string>
+    <string name="evidence_add_pdf">PDF</string>
+    <string name="evidence_remove">نحّي %1$s</string>
+    <string name="evidence_too_long">طويل برشا: %1$d ثانية على الأكثر.</string>
+    <string name="evidence_too_large">تقيل برشا: %1$d ميغا على الأكثر.</string>
+    <string name="evidence_failed">ما تبعثش.</string>
+    <string name="evidence_sent">تبعث</string>
+    <string name="evidence_fix">نحّي الملفات اللي بالأحمر قبل ما تبعث.</string>
+    <string name="evidence_uploading">قاعدين نبعثو في الملفات متاعك…</string>
+    <string name="evidence_some_failed">فمّا ملفات ما تبعثوش. تنجّم تعاود توا.</string>
+    <string name="evidence_all_sent">الملفات متاعك تبعثو. مراقب باش يثبّت فيهم.</string>
+    <string name="evidence_retry">عاود</string>
+    <string name="evidence_offline">الملفات متاعك ما تخبّاوش: الإثباتات تتبعث كان بالكونكسيون، طول بعد الإبلاغ.</string>
 </resources>
