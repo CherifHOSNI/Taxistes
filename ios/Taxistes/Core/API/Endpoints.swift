@@ -94,6 +94,12 @@ extension APIClient {
         try await send(APIRequest(method: "POST", path: "api/v1/reports", body: json(report), auth: .optional, attested: true))
     }
 
+    /// One evidence file, raw bytes (Phase 14). No account token: the upload token is the only credential.
+    func uploadEvidence(reportId: UUID, grant: EvidenceUploadGrant, data: Data, mediaType: String) async throws {
+        try await sendWithoutResult(APIRequest(method: "POST", path: "api/v1/reports/\(reportId.uuidString.lowercased())/evidence",
+            body: data, auth: .none, headers: ["Content-Type": mediaType, "X-Evidence-Token": grant.token], timeout: 180))
+    }
+
     /// Signed in only, attested like a report; 204 also when this account already flagged it.
     func flagReport(id: UUID, _ body: FlagRequest) async throws {
         try await sendWithoutResult(APIRequest(method: "POST", path: "api/v1/reports/\(id.uuidString.lowercased())/flag",

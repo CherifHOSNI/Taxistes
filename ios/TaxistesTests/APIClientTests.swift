@@ -67,6 +67,20 @@ struct APIClientTests {
         StubProtocol.requests = []
     }
 
+    @Test func evidenceGoesUpAsRawBytesWithItsTokenAndNoAccountToken() async throws {
+        client.tokens = FakeTokens()
+        StubProtocol.handler = { _ in (201, [:], Data("{}".utf8)) }
+        let report = UUID()
+        try await client.uploadEvidence(reportId: report, grant: EvidenceUploadGrant(token: "tok-1"), data: Data([1, 2, 3]),
+                                        mediaType: "image/jpeg")
+        let request = try #require(StubProtocol.requests.last)
+        #expect(request.url?.path == "/api/v1/reports/\(report.uuidString.lowercased())/evidence")
+        #expect(request.value(forHTTPHeaderField: "X-Evidence-Token") == "tok-1")
+        #expect(request.value(forHTTPHeaderField: "Content-Type") == "image/jpeg")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(request.httpBody == Data([1, 2, 3]))
+    }
+
     @Test func incidentTypesCanAskForAGivenLanguage() async throws {
         StubProtocol.handler = { _ in (200, [:], Data("[]".utf8)) }
         _ = try await client.incidentTypes(language: .fr)

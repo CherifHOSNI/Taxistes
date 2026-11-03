@@ -122,6 +122,15 @@ nonisolated struct ReportCreated: Codable, Sendable {
     var createdAt: Date
     /// Kinds of contact data the server removed from the description (Phase 8); absent from older servers.
     var maskedData: [String]?
+    /// Right to attach evidence (Phase 14): attested app reports only, absent otherwise.
+    var evidenceUpload: EvidenceUploadGrant?
+}
+
+/// Returned with a new report: up to `maxFiles` files with this token, until `expiresAt`.
+nonisolated struct EvidenceUploadGrant: Codable, Sendable {
+    var token: String
+    var expiresAt: Date?
+    var maxFiles: Int?
 }
 
 /// How much a report can be trusted (server view `report_reliability`). Kept as text so a new level never
