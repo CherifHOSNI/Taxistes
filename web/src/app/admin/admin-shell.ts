@@ -10,11 +10,14 @@ import { StaffSession } from './staff-session';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="admin-bar">
-      <strong>{{ 'admin.title' | transloco }}</strong>
+      <strong>{{ (session.isModerator() ? 'admin.title' : 'admin.titleVerified') | transloco }}</strong>
       <nav class="row" [attr.aria-label]="'admin.title' | transloco">
-        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-          {{ 'admin.nav.queue' | transloco }}
-        </a>
+        @if (session.isModerator()) {
+          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            {{ 'admin.nav.queue' | transloco }}
+          </a>
+        }
+        <a routerLink="/admin/evidence" routerLinkActive="active">{{ 'admin.nav.evidence' | transloco }}</a>
         @if (session.isAdmin()) {
           <a routerLink="/admin/staff" routerLinkActive="active">{{ 'admin.nav.staff' | transloco }}</a>
         }

@@ -48,6 +48,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attach one file to a report
+         * @description The raw bytes of one file, with its type in `Content-Type`, and the token returned with the new report (`evidenceUpload.token`) in `X-Evidence-Token`. Only attested Android and iOS apps receive a token. Photos and PDFs up to 5 MB, videos up to 30 MB and 30 s, 3 files per report. Metadata (GPS position, device, author) is removed and the file is encrypted. It is never public: moderators review it, verified profiles see it once accepted. Send it without an Authorization header.
+         */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/recovery/email": {
         parameters: {
             query?: never;
@@ -338,6 +358,40 @@ export interface paths {
          * @description PUBLISH: PENDING or HIDDEN → PUBLISHED. HIDE: PENDING or PUBLISHED → HIDDEN. REMOVE: anything but WITHDRAWN → REMOVED (final). Open flags are upheld by HIDE and REMOVE, dismissed otherwise.
          */
         post: operations["act"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/evidence/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a file: it is detached and deleted (MODERATOR) */
+        post: operations["reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/evidence/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a file: verified profiles can see it once its report is published (MODERATOR) */
+        post: operations["accept"];
         delete?: never;
         options?: never;
         head?: never;
@@ -802,6 +856,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/evidence/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bytes of one file (VERIFIED: accepted files of published reports only)
+         * @description Every call is recorded in the access log. Sent as an attachment, never cached.
+         */
+        get: operations["content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/evidence/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published reports with accepted evidence, latest first (VERIFIED) */
+        get: operations["reports_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/evidence/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published report and its accepted evidence (VERIFIED) */
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/evidence/access-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who opened which file, latest first (ADMIN) */
+        get: operations["accessLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/reports/{id}": {
         parameters: {
             query?: never;
@@ -912,6 +1037,34 @@ export interface components {
             /** @enum {string} */
             level?: "GOVERNORATE" | "DELEGATION" | "MUNICIPALITY" | "SECTOR" | "NEIGHBOURHOOD";
         };
+        /** @description Returned with a new report sent from an attested app: attach up to maxFiles files with POST /reports/{id}/evidence and this token in X-Evidence-Token, until expiresAt. */
+        EvidenceUploadGrant: {
+            token?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int32 */
+            maxFiles?: number;
+            /**
+             * Format: int64
+             * @description Bytes allowed per photo (JPEG, PNG, WebP)
+             */
+            maxPhotoBytes?: number;
+            /**
+             * Format: int64
+             * @description Bytes allowed per PDF document
+             */
+            maxDocumentBytes?: number;
+            /**
+             * Format: int64
+             * @description Bytes allowed per video (MP4, MOV)
+             */
+            maxVideoBytes?: number;
+            /**
+             * Format: int64
+             * @description Seconds allowed per video
+             */
+            maxVideoSeconds?: number;
+        };
         ReportCreatedResponse: {
             /** Format: uuid */
             id?: string;
@@ -929,12 +1082,31 @@ export interface components {
             createdAt?: string;
             /** @description Contact data removed from the description before it was stored, so the app can tell its user; empty when nothing was removed */
             maskedData?: ("NUMBER" | "EMAIL" | "LINK" | "ACCOUNT")[];
+            /** @description Right to attach evidence files; only for reports sent from an attested Android or iOS app, NULL otherwise */
+            evidenceUpload?: components["schemas"]["EvidenceUploadGrant"];
         };
         FlagRequest: {
             /** @enum {string} */
             reason: "FALSE_INFORMATION" | "PERSONAL_DATA" | "OFFENSIVE" | "SPAM" | "OTHER";
             /** @description Seen by moderators only */
             comment?: string;
+        };
+        /** @description A file attached to a report, as stored: metadata removed, encrypted. */
+        EvidenceUploaded: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind?: "PHOTO" | "VIDEO" | "DOCUMENT";
+            mediaType?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** Format: int32 */
+            durationMs?: number;
+            /**
+             * Format: int32
+             * @description Files still allowed on this report
+             */
+            remaining?: number;
         };
         EmailRequest: {
             /** Format: email */
@@ -1059,14 +1231,21 @@ export interface components {
             /** Format: email */
             email: string;
             /** @enum {string} */
-            role: "MODERATOR" | "ADMIN";
+            role: "VERIFIED" | "MODERATOR" | "ADMIN";
+            /**
+             * @description Required for VERIFIED: the organisation the person works for
+             * @example Ministère du Transport
+             */
+            organisation?: string;
         };
         StaffDto: {
             /** Format: uuid */
             id?: string;
             email?: string;
             /** @enum {string} */
-            role?: "MODERATOR" | "ADMIN";
+            role?: "VERIFIED" | "MODERATOR" | "ADMIN";
+            /** @description Who a VERIFIED profile works for */
+            organisation?: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -1084,7 +1263,7 @@ export interface components {
         };
         ModerationActionRequest: {
             /** @enum {string} */
-            action: "PUBLISH" | "HIDE" | "REMOVE" | "DISMISS_FLAGS" | "AUTO_HIDE";
+            action: "PUBLISH" | "HIDE" | "REMOVE" | "DISMISS_FLAGS" | "AUTO_HIDE" | "EVIDENCE_ACCEPTED" | "EVIDENCE_REJECTED";
             /**
              * @description Status the moderator saw; 409 if it changed meanwhile
              * @enum {string}
@@ -1094,7 +1273,7 @@ export interface components {
         };
         ActionDto: {
             /** @enum {string} */
-            action?: "PUBLISH" | "HIDE" | "REMOVE" | "DISMISS_FLAGS" | "AUTO_HIDE";
+            action?: "PUBLISH" | "HIDE" | "REMOVE" | "DISMISS_FLAGS" | "AUTO_HIDE" | "EVIDENCE_ACCEPTED" | "EVIDENCE_REJECTED";
             /** @enum {string} */
             fromStatus?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
             /** @enum {string} */
@@ -1104,6 +1283,27 @@ export interface components {
             staffEmail?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        /** @description One file, for staff and verified profiles; its bytes come from /admin/evidence/{id}/content */
+        EvidenceDto: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind?: "PHOTO" | "VIDEO" | "DOCUMENT";
+            mediaType?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** Format: int32 */
+            durationMs?: number;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED";
+            /** Format: date-time */
+            createdAt?: string;
+            /**
+             * Format: date-time
+             * @description When a moderator accepted it; NULL while PENDING
+             */
+            reviewedAt?: string;
         };
         FlagDto: {
             /** Format: uuid */
@@ -1153,12 +1353,18 @@ export interface components {
             sameReporterReports?: number;
             flags?: components["schemas"]["FlagDto"][];
             history?: components["schemas"]["ActionDto"][];
+            /** @description Attached files, any status */
+            evidence?: components["schemas"]["EvidenceDto"][];
         };
         Span: {
             /** Format: int32 */
             start?: number;
             /** Format: int32 */
             end?: number;
+        };
+        RejectEvidenceRequest: {
+            /** @description Why, for the moderation log */
+            note?: string;
         };
         SetupTokenRequest: {
             token: string;
@@ -1519,6 +1725,11 @@ export interface components {
              * @enum {string}
              */
             vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
+            /**
+             * Format: int32
+             * @description Evidence files attached to it (seen by moderators and verified profiles only)
+             */
+            evidenceCount?: number;
         };
         OwnReportPage: {
             items?: components["schemas"]["OwnReportDto"][];
@@ -1624,6 +1835,11 @@ export interface components {
             hidden?: number;
             /** Format: int64 */
             publishedLast24h?: number;
+            /**
+             * Format: int64
+             * @description Reports with evidence waiting for review
+             */
+            evidence?: number;
         };
         QueueItem: {
             /** Format: uuid */
@@ -1641,6 +1857,11 @@ export interface components {
             attestation?: "PLAY_VERIFIED" | "APP_ATTEST_VERIFIED" | "CAPTCHA_ONLY" | "NONE";
             /** Format: int64 */
             openFlags?: number;
+            /**
+             * Format: int64
+             * @description Attached files waiting for review
+             */
+            pendingEvidence?: number;
             /** @description First characters of the free text, if any */
             excerpt?: string;
             rawPlate?: string;
@@ -1655,6 +1876,64 @@ export interface components {
             size?: number;
             /** Format: int64 */
             totalElements?: number;
+        };
+        /** @description What a verified profile sees of a published report that has accepted evidence. No exact position and nothing about its author. */
+        VerifiedReportDto: {
+            /** Format: uuid */
+            id?: string;
+            incidentType?: string;
+            /**
+             * @description TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif. LOUAGE: shared minibus between towns.
+             * @enum {string}
+             */
+            vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "PUBLISHED" | "HIDDEN" | "REMOVED" | "WITHDRAWN";
+            /** @description As typed by the passenger */
+            rawPlate?: string;
+            rawTaxiNumber?: string;
+            /** @description The taxi it was counted on, if any */
+            taxi?: components["schemas"]["TaxiRefDto"];
+            governorate?: components["schemas"]["AreaDto"];
+            /** @description Municipality or délégation, never finer */
+            area?: components["schemas"]["AreaDto"];
+            /** @description Free text, contact data already removed */
+            description?: string;
+            evidence?: components["schemas"]["EvidenceDto"][];
+        };
+        VerifiedReportPage: {
+            items?: components["schemas"]["VerifiedReportDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+        };
+        /** @description One opening of a file by a staff member or verified profile */
+        EvidenceAccessDto: {
+            /** Format: uuid */
+            evidenceId?: string;
+            /** Format: uuid */
+            reportId?: string;
+            staffEmail?: string;
+            organisation?: string;
+            role?: string;
+            /** Format: date-time */
+            accessedAt?: string;
+        };
+        EvidenceAccessPage: {
+            items?: components["schemas"]["EvidenceAccessDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
         };
         /** @description RFC 9457 problem detail. `code` is a stable key (e.g. `report.area.unknown`); `detail` is already translated into the Accept-Language language. */
         Problem: {
@@ -1809,6 +2088,103 @@ export interface operations {
             };
             /** @description Unknown or not published */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description From evidenceUpload.token of the new report */
+                "X-Evidence-Token"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+                "video/mp4": string;
+                "video/quicktime": string;
+                "application/pdf": string;
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceUploaded"];
+                };
+            };
+            /** @description Empty body (`evidence.empty`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Token missing, wrong or expired (`evidence.token.*`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The report already has its maximum of files (`evidence.limit`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description File too large (`evidence.tooLarge`) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not a JPEG, PNG, WebP, MP4, MOV or PDF, or not what Content-Type says */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Damaged or encrypted file, or a video longer than 30 s */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The evidence store is unreachable; retry after Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2263,6 +2639,15 @@ export interface operations {
                     "application/json": components["schemas"]["StaffSetupLink"];
                 };
             };
+            /** @description A VERIFIED account without its organisation */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description This e-mail already has an account */
             409: {
                 headers: {
@@ -2402,6 +2787,70 @@ export interface operations {
             };
             /** @description The status changed since expectedStatus was read */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RejectEvidenceRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceDto"];
+                };
+            };
+            /** @description Unknown file */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3018,7 +3467,7 @@ export interface operations {
     queue: {
         parameters: {
             query?: {
-                queue?: "PENDING" | "FLAGGED" | "HIDDEN" | "ALL";
+                queue?: "PENDING" | "FLAGGED" | "EVIDENCE" | "HIDDEN" | "ALL";
                 platform?: "IOS" | "ANDROID" | "WEB";
                 page?: number;
                 size?: number;
@@ -3087,6 +3536,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffDto"];
+                };
+            };
+        };
+    };
+    content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file, decrypted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Unknown, or not visible to this account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reports_1: {
+        parameters: {
+            query?: {
+                plate?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifiedReportPage"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifiedReportDto"];
+                };
+            };
+            /** @description Unknown, not published, or without accepted evidence */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accessLog: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceAccessPage"];
                 };
             };
         };

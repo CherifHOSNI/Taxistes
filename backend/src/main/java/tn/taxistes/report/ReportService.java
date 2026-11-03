@@ -21,6 +21,8 @@ import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
 import tn.taxistes.common.TaxistesProperties;
+import tn.taxistes.evidence.EvidenceDtos.EvidenceUploadGrant;
+import tn.taxistes.evidence.EvidenceService;
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.AreaLocator;
@@ -75,10 +77,12 @@ public class ReportService {
 	private final TaxistesProperties props;
 	private final PublicPseudonyms pseudonyms;
 	private final TextMasker masker;
+	private final EvidenceService evidence;
 
 	public ReportService(ReportRepository reports, ReportQueryRepository queries, AreaLocator locator,
 			TaxiService taxiService, IncidentTypeService incidentTypes, Hashing hashing, TaxistesProperties props,
-			PublicPseudonyms pseudonyms, TextMasker masker) {
+			PublicPseudonyms pseudonyms, TextMasker masker, EvidenceService evidence) {
+		this.evidence = evidence;
 		this.reports = reports;
 		this.queries = queries;
 		this.locator = locator;
@@ -126,12 +130,14 @@ public class ReportService {
 		Report report = new Report(ctx.reporterUserId(), installHash(ctx.installId()), taxi,
 				trim(req.taxiNumber()), trim(req.plate()), req.incidentType(), description.text(), occurredAt,
 				stored, mode, placement, status, lang, ctx.platform(), ctx.attestation(), vehicleKind);
-		reports.save(report);
+		reports.saveAndFlush(report);
 		if (taxi != null) {
 			taxiService.countReport(taxi);
 		}
+		EvidenceUploadGrant upload = evidence.grantFor(report.getId(), ctx.platform(), ctx.attestation()).orElse(null);
 		return new ReportCreatedResponse(report.getId(), status, mode, AreaDto.of(placement.area(), lang),
-				AreaDto.of(placement.governorate(), lang), report.getCreatedAt(), List.copyOf(description.kinds()));
+				AreaDto.of(placement.governorate(), lang), report.getCreatedAt(), List.copyOf(description.kinds()),
+				upload);
 	}
 
 	/**
@@ -249,12 +255,13 @@ public class ReportService {
 		String lang = SupportedLocales.contentLocale(locale);
 		Page<Report> result = reports.findByReporterUserIdOrderByCreatedAtDesc(userId, PageRequest.of(page, size));
 		Map<UUID, Reliability> reliability = queries.reliabilityOf(result.stream().map(Report::getId).toList());
+		Map<UUID, Integer> files = evidence.countByReport(result.stream().map(Report::getId).toList());
 		List<OwnReportDto> items = result.stream().map(r -> new OwnReportDto(r.getId(), r.getIncidentTypeCode(),
 				r.getStatus(), r.getOccurredAt(), r.getCreatedAt(), r.getRawTaxiNumber(), r.getRawPlate(),
 				r.getOtherDescription(), AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().area(), lang),
 				r.getLocation() == null ? null : new LatLon(r.getLocation().getY(), r.getLocation().getX()),
 				r.getLocationMode(), r.isWithdrawable() && withdrawalOpen(r), reliability.get(r.getId()),
-				r.getVehicleKind())).toList();
+				r.getVehicleKind(), files.getOrDefault(r.getId(), 0))).toList();
 		return new OwnReportPage(items, page, size, result.getTotalElements());
 	}
 

@@ -55,6 +55,19 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       `/api/v1/admin/**`, sauvegardes `age` + `rclone` (`backup.sh`), test k6 des limites (`infra/load`). Reste :
       louer le VPS, les DNS, et choisir où copier les sauvegardes.
 
+- [ ] **Preuves (Phase 14)** : avant la mise en ligne,
+  - louer le stockage S3 à part (Garage sur un autre serveur, ou un fournisseur compatible S3), créer le bucket et une
+    clé limitée à ce bucket, renseigner `TAXISTES_EVIDENCE_S3_*` et `TAXISTES_EVIDENCE_KEY` (le profil `prod` refuse
+    de démarrer sans) ; prévoir la sauvegarde du bucket chez le fournisseur (`backup.sh` ne copie que la base, qui
+    contient les clés des fichiers) ;
+  - faire valider par le juriste : qui peut obtenir un compte « vérifié », ce qu'il voit (zone, texte, plaque, pas le
+    point exact ni l'auteur), la durée de conservation (12 mois) et la mention dans la page « Confidentialité » ;
+  - les photos et vidéos peuvent montrer d'autres personnes : les modérateurs refusent ces fichiers (pas de floutage
+    automatique) ;
+  - pas d'antivirus sur les PDF : ils sont réécrits (sans scripts ni pièces jointes) et servis en téléchargement avec
+    `Content-Security-Policy: sandbox`. Ajouter ClamAV si des comptes vérifiés externes les ouvrent souvent ;
+  - aucun quota global d'espace : les envois sont bornés par les limites de signalements (20/h par adresse) × 3 fichiers.
+
 ## 🟠 Évolutions déjà décidées, pas encore codées
 
 - [x] **Trois modes de localisation (§9.1–9.8)** : fait en Phase 4 (backend V5/V5_1/V5_2, web, Android).

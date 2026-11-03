@@ -50,6 +50,8 @@ class SecurityConfig {
 				// apps revalidate the gazetteer with HEAD before downloading it
 				.requestMatchers(HttpMethod.HEAD, "/api/v1/areas/bundle").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/reports", "/api/v1/auth/**").permitAll()
+				// evidence uploads carry their own token (X-Evidence-Token), handed out with the new report
+				.requestMatchers(HttpMethod.POST, "/api/v1/reports/*/evidence").permitAll()
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.anyRequest().authenticated())
 			.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));

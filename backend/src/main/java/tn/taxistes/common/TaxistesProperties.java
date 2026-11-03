@@ -4,11 +4,12 @@ import java.time.Duration;
 import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.unit.DataSize;
 
 /** All application-specific settings (bound from the {@code taxistes.*} prefix). */
 @ConfigurationProperties(prefix = "taxistes")
 public record TaxistesProperties(Security security, Reports reports, Auth auth, Attestation attestation, Staff staff,
-		Moderation moderation, Taxis taxis, Retention retention, Rights rights) {
+		Moderation moderation, Taxis taxis, Retention retention, Rights rights, Evidence evidence) {
 
 	public record Security(String pepper, boolean trustProxy, List<String> corsAllowedOrigins, Jwt jwt,
 			String emailKey) {
@@ -99,5 +100,23 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	 * text; until then {@code GET /rights} answers 404 there.
 	 */
 	public record Rights(boolean published) {
+	}
+
+	/**
+	 * Evidence attached to reports (Phase 14). {@code key}: 32 bytes, base64, wrapping the per-file keys.
+	 * {@code uploadWindow}: how long after sending its report an app may still attach files.
+	 * {@code store}: LOCAL (a directory, development) or S3 (any S3-compatible host, production).
+	 */
+	public record Evidence(String key, Duration uploadWindow, int maxFiles, DataSize maxPhoto, DataSize maxDocument,
+			DataSize maxVideo, Duration maxVideoDuration, Store store, String localDir, S3 s3) {
+
+		public enum Store {
+			LOCAL, S3
+		}
+
+		/** {@code pathStyle}: most self-hosted stores (Garage, MinIO, SeaweedFS) need path-style URLs. */
+		public record S3(String endpoint, String region, String bucket, String accessKey, String secretKey,
+				boolean pathStyle) {
+		}
 	}
 }

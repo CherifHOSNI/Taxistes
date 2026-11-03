@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import tn.taxistes.attestation.AttestationResult;
+import tn.taxistes.evidence.EvidenceDtos.EvidenceDto;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
 import tn.taxistes.privacy.PersonalData;
@@ -35,12 +36,13 @@ public final class ModerationDtos {
 	public record StaffSession(String accessToken, Instant expiresAt, StaffDto staff) {
 	}
 
-	public record StaffDto(UUID id, String email, StaffRole role, Instant createdAt, Instant lastLoginAt,
-			boolean disabled, @Schema(description = "Password and authenticator are set") boolean setUp) {
+	public record StaffDto(UUID id, String email, StaffRole role,
+			@Schema(description = "Who a VERIFIED profile works for") String organisation, Instant createdAt,
+			Instant lastLoginAt, boolean disabled, @Schema(description = "Password and authenticator are set") boolean setUp) {
 
 		static StaffDto of(StaffAccount s) {
-			return new StaffDto(s.getId(), s.getEmail(), s.getRole(), s.getCreatedAt(), s.getLastLoginAt(),
-					s.isDisabled(), s.isSetUp());
+			return new StaffDto(s.getId(), s.getEmail(), s.getRole(), s.getOrganisation(), s.getCreatedAt(),
+					s.getLastLoginAt(), s.isDisabled(), s.isSetUp());
 		}
 	}
 
@@ -57,7 +59,9 @@ public final class ModerationDtos {
 			@NotBlank @Size(max = 10) String code) {
 	}
 
-	public record CreateStaffRequest(@NotBlank @Email @Size(max = 254) String email, @NotNull StaffRole role) {
+	public record CreateStaffRequest(@NotBlank @Email @Size(max = 254) String email, @NotNull StaffRole role,
+			@Size(max = 120) @Schema(description = "Required for VERIFIED: the organisation the person works for",
+					example = "Ministère du Transport") String organisation) {
 	}
 
 	@Schema(description = "Hand the token to the person over a trusted channel: it opens /admin/setup once, "
@@ -72,6 +76,8 @@ public final class ModerationDtos {
 		PENDING,
 		/** With open flags, most flagged first. */
 		FLAGGED,
+		/** With evidence waiting for review, oldest first. */
+		EVIDENCE,
 		HIDDEN,
 		ALL
 	}
@@ -81,11 +87,14 @@ public final class ModerationDtos {
 		/** Keep the report as it is and close its open flags. */
 		DISMISS_FLAGS,
 		/** Recorded by the server when enough flags hide a report; cannot be requested. */
-		AUTO_HIDE
+		AUTO_HIDE,
+		/** Recorded by the evidence endpoints (accept, reject); cannot be requested here. */
+		EVIDENCE_ACCEPTED, EVIDENCE_REJECTED
 	}
 
 	public record QueueItem(UUID id, ReportStatus status, String incidentType, Instant occurredAt, Instant createdAt,
 			ClientPlatform platform, AttestationResult attestation, long openFlags,
+			@Schema(description = "Attached files waiting for review") long pendingEvidence,
 			@Schema(description = "First characters of the free text, if any") String excerpt,
 			String rawPlate, String rawTaxiNumber, AreaDto governorate) {
 	}
@@ -111,7 +120,8 @@ public final class ModerationDtos {
 			@Schema(description = "As stored: exact for EXACT, snapped for APPROXIMATE") LatLon point,
 			AreaDto area, AreaDto municipality, AreaDto delegation, AreaDto governorate,
 			@Schema(description = "Other reports from the same account or install, any status") long sameReporterReports,
-			List<FlagDto> flags, List<ActionDto> history) {
+			List<FlagDto> flags, List<ActionDto> history,
+			@Schema(description = "Attached files, any status") List<EvidenceDto> evidence) {
 	}
 
 	public record ModerationActionRequest(
@@ -120,7 +130,8 @@ public final class ModerationDtos {
 			@Size(max = 500) String note) {
 	}
 
-	public record ModerationStats(long pending, long flagged, long hidden, long publishedLast24h) {
+	public record ModerationStats(long pending, long flagged, long hidden, long publishedLast24h,
+			@Schema(description = "Reports with evidence waiting for review") long evidence) {
 	}
 
 	// --- flags ---------------------------------------------------------------------------

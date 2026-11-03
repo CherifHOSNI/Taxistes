@@ -142,6 +142,27 @@ taxistes:
       min-share: ${TAXISTES_TAXIS_BADGE_MIN_SHARE:0.8}
       cancel-severity: ${TAXISTES_TAXIS_BADGE_CANCEL_SEVERITY:4}
       window: ${TAXISTES_TAXIS_BADGE_WINDOW:365d}
+  evidence:
+    # 32 random bytes, base64: wraps the key of every stored file. When empty a key is derived from the pepper
+    # (development only; the prod profile refuses to start).
+    key: ${TAXISTES_EVIDENCE_KEY:}
+    # an app may attach files to its new report for this long (it keeps them until the upload succeeds)
+    upload-window: ${TAXISTES_EVIDENCE_UPLOAD_WINDOW:24h}
+    max-files: 3
+    max-photo: 5MB
+    max-document: 5MB
+    max-video: 30MB
+    max-video-duration: 30s
+    # LOCAL (development) or S3 (production: a separate host or provider)
+    store: ${TAXISTES_EVIDENCE_STORE:LOCAL}
+    local-dir: ${TAXISTES_EVIDENCE_DIR:data/evidence}
+    s3:
+      endpoint: ${TAXISTES_EVIDENCE_S3_ENDPOINT:}
+      region: ${TAXISTES_EVIDENCE_S3_REGION:garage}
+      bucket: ${TAXISTES_EVIDENCE_S3_BUCKET:taxistes-evidence}
+      access-key: ${TAXISTES_EVIDENCE_S3_ACCESS_KEY:}
+      secret-key: ${TAXISTES_EVIDENCE_S3_SECRET_KEY:}
+      path-style: ${TAXISTES_EVIDENCE_S3_PATH_STYLE:true}
   retention:
     # WITHDRAWN and REMOVED reports are deleted this long after the decision.
     closed-reports: ${TAXISTES_RETENTION_CLOSED_REPORTS:30d}

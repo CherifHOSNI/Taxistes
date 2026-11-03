@@ -135,11 +135,21 @@ class StaffAuthService {
 
 	@Transactional
 	public StaffSetupLink create(String email, StaffRole role) {
+		return create(email, role, null);
+	}
+
+	/** A verified profile must say who it works for: the access log shows it next to each file opened. */
+	@Transactional
+	public StaffSetupLink create(String email, StaffRole role, String organisation) {
 		String normalized = normalizeEmail(email);
+		String org = organisation == null || organisation.isBlank() ? null : organisation.strip();
+		if (role == StaffRole.VERIFIED && org == null) {
+			throw ApiException.badRequest("staff.organisation.required");
+		}
 		if (staff.findByEmail(normalized).isPresent()) {
 			throw ApiException.conflict("staff.email.taken");
 		}
-		return newSetupLink(staff.save(new StaffAccount(normalized, role)));
+		return newSetupLink(staff.save(new StaffAccount(normalized, role, org)));
 	}
 
 	/** Forgotten password or lost phone: both factors are wiped and a new link issued. */

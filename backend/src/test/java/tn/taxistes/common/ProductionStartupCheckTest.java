@@ -19,6 +19,30 @@ class ProductionStartupCheckTest {
 			TaxistesProperties.Security.DEFAULT_PEPPER, false, List.of("http://localhost:4200"),
 			new TaxistesProperties.Jwt(""), "");
 
+	static final TaxistesProperties.Evidence S3_EVIDENCE = evidence("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			TaxistesProperties.Evidence.Store.S3, new TaxistesProperties.Evidence.S3("https://s3.example.tn", "garage",
+					"taxistes-evidence", "GK123", "secret", true));
+
+	static final TaxistesProperties.Evidence LOCAL_EVIDENCE = evidence("", TaxistesProperties.Evidence.Store.LOCAL,
+			new TaxistesProperties.Evidence.S3("", "garage", "taxistes-evidence", "", "", true));
+
+	static TaxistesProperties.Evidence evidence(String key, TaxistesProperties.Evidence.Store store,
+			TaxistesProperties.Evidence.S3 s3) {
+		return new TaxistesProperties.Evidence(key, java.time.Duration.ofHours(24), 3, null, null, null, null, store,
+				"data/evidence", s3);
+	}
+
+	@Test
+	void evidenceMustLiveOnAnotherHostOverHttps() {
+		var plainHttp = evidence("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", TaxistesProperties.Evidence.Store.S3,
+				new TaxistesProperties.Evidence.S3("http://garage:3900", "garage", "taxistes-evidence", "", "", true));
+
+		List<String> problems = new ProductionStartupCheck(props(GOOD, plainHttp), prodEnv()).problems();
+
+		assertThat(problems).hasSize(2);
+		assertThat(String.join("\n", problems)).contains("TAXISTES_EVIDENCE_S3_ENDPOINT", "_ACCESS_KEY");
+	}
+
 	@Test
 	void aCompleteProductionConfigurationStarts() {
 		assertThatCode(() -> check(GOOD, prodEnv())).doesNotThrowAnyException();
@@ -29,11 +53,12 @@ class ProductionStartupCheckTest {
 		MockEnvironment env = prodEnv().withProperty("spring.datasource.password", "taxistes")
 				.withProperty("springdoc.swagger-ui.enabled", "true");
 
-		List<String> problems = new ProductionStartupCheck(props(DEV), env).problems();
+		List<String> problems = new ProductionStartupCheck(props(DEV, LOCAL_EVIDENCE), env).problems();
 
-		assertThat(problems).hasSize(7);
+		assertThat(problems).hasSize(9);
 		assertThat(String.join("\n", problems)).contains("TAXISTES_PEPPER", "TAXISTES_JWT_JWK", "TAXISTES_EMAIL_KEY",
-				"DB_PASSWORD", "TAXISTES_TRUST_PROXY", "http://localhost:4200", "Swagger");
+				"DB_PASSWORD", "TAXISTES_TRUST_PROXY", "http://localhost:4200", "Swagger", "TAXISTES_EVIDENCE_KEY",
+				"TAXISTES_EVIDENCE_STORE");
 		assertThatThrownBy(() -> check(DEV, env)).hasMessageStartingWith("Refusing to start under the prod profile");
 	}
 
@@ -52,10 +77,11 @@ class ProductionStartupCheckTest {
 	}
 
 	private static void check(TaxistesProperties.Security security, MockEnvironment env) {
-		new ProductionStartupCheck(props(security), env).afterPropertiesSet();
+		new ProductionStartupCheck(props(security, security == GOOD ? S3_EVIDENCE : LOCAL_EVIDENCE), env)
+				.afterPropertiesSet();
 	}
 
-	private static TaxistesProperties props(TaxistesProperties.Security security) {
-		return new TaxistesProperties(security, null, null, null, null, null, null, null, null);
+	private static TaxistesProperties props(TaxistesProperties.Security security, TaxistesProperties.Evidence evidence) {
+		return new TaxistesProperties(security, null, null, null, null, null, null, null, null, evidence);
 	}
 }

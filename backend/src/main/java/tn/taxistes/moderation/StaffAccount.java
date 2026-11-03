@@ -11,7 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A moderator or administrator. Entirely separate from citizen accounts ({@code app_user}). */
+/** A verified profile, moderator or administrator. Entirely separate from citizen accounts ({@code app_user}). */
 @Entity
 @Table(name = "staff_account")
 class StaffAccount {
@@ -59,13 +59,22 @@ class StaffAccount {
 	@Column(name = "last_login_at")
 	private Instant lastLoginAt;
 
+	/** Who a VERIFIED profile works for, shown in the access log. */
+	@Column(length = 120)
+	private String organisation;
+
 	protected StaffAccount() {
 	}
 
 	StaffAccount(String email, StaffRole role) {
+		this(email, role, null);
+	}
+
+	StaffAccount(String email, StaffRole role, String organisation) {
 		this.id = UUID.randomUUID();
 		this.email = email;
 		this.role = role;
+		this.organisation = organisation;
 		this.createdAt = Instant.now();
 	}
 
@@ -103,6 +112,10 @@ class StaffAccount {
 
 	Instant getDisabledAt() {
 		return disabledAt;
+	}
+
+	String getOrganisation() {
+		return organisation;
 	}
 
 	Instant getLastLoginAt() {
