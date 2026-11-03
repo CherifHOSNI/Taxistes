@@ -67,6 +67,13 @@ struct APIClientTests {
         StubProtocol.requests = []
     }
 
+    @Test func incidentTypesCanAskForAGivenLanguage() async throws {
+        StubProtocol.handler = { _ in (200, [:], Data("[]".utf8)) }
+        _ = try await client.incidentTypes(language: .fr)
+        let request = try #require(StubProtocol.requests.last)
+        #expect(request.value(forHTTPHeaderField: "Accept-Language") == "fr")
+    }
+
     @Test func sendsTheCommonHeadersAndNoTokenOnPublicReads() async throws {
         let tokens = FakeTokens()
         client.tokens = tokens

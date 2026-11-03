@@ -67,7 +67,7 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
       Reste : l'outbox n'est pas visible dans l'app (pas de liste « en attente d'envoi »).
 - [ ] **`GET /taxis/{id}/reports`** (§9.12) : liste paginée et anonymisée (type, jour, zone).
 - [ ] **Profils de chauffeur (§9.13)** : descripteurs uniquement, file de modération. Prochaine migration libre :
-      `V12` (V11 = types de véhicule).
+      `V13` (V11 = types de véhicule, V12 = bagages, course gratuite, PMR).
 - [x] **Louages et taxis collectifs, étape 1** (Phase 12, V11) : chaque signalement porte un type de véhicule (taxi,
       taxi collectif, louage), celui d'un véhicule est celui que donnent la plupart de ses signalements, et trois
       problèmes propres (prix au-dessus du tarif, surnombre, déposé avant la destination). Le compteur et le refus

@@ -397,13 +397,21 @@ class ReportApiIT {
 		String taxiId = taxiIdByPlate(plate);
 		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId)).andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("taxi.notFound"));
+		String smokingId = jdbc.sql("SELECT id::text FROM report WHERE taxi_id = :t::uuid").param("t", taxiId)
+				.query(String.class).single();
+		// the card does not name a taxi whose page is still hidden
+		mvc.perform(get("/api/v1/reports/{id}", smokingId)).andExpect(jsonPath("$.taxi").doesNotExist());
 
 		postFrom("list-" + UUID.randomUUID(), "{\"incidentType\":\"HARASSMENT\",\"plate\":\"" + plate + "\"}");
 		postFrom("list-" + UUID.randomUUID(), "{\"incidentType\":\"COURTEOUS\",\"plate\":\"" + plate + "\"}");
 		postFrom("list-" + UUID.randomUUID(), "{\"incidentType\":\"FAIR_FARE\",\"plate\":\"" + plate + "\"}");
 
+		mvc.perform(get("/api/v1/reports/{id}", smokingId))
+				.andExpect(jsonPath("$.taxi.id").value(taxiId))
+				.andExpect(jsonPath("$.taxi.plate").value(plate.replace(" ", "")));
 		mvc.perform(get("/api/v1/taxis/{id}/reports", taxiId).header("Accept-Language", "fr"))
 				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].taxi.id").value(taxiId))
 				.andExpect(jsonPath("$.totalItems").value(4))
 				.andExpect(jsonPath("$.items", hasSize(4)))
 				// the same public card as GET /reports/{id}: coarse position, no author without an account

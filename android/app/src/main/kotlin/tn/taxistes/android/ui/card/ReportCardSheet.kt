@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
 import tn.taxistes.api.models.FlagRequest
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +52,10 @@ import tn.taxistes.api.models.IncidentTypeDto
 import tn.taxistes.api.models.ReportCardDto
 import java.util.UUID
 import tn.taxistes.android.ui.common.vehicleLabel
+import tn.taxistes.android.ui.taxi.TaxiCard
+import tn.taxistes.android.ui.home.plateOf
+import tn.taxistes.api.models.TaxiRefDto
+import tn.taxistes.api.models.TaxiSummaryDto
 
 /** Anonymised public card: type, date, area (never a quartier), precision. Never free text or reporter. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +90,9 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit, onStats: (String) -> Unit =
                 Text(stringResource(R.string.reliability_hint), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LabelValue(stringResource(R.string.vehicle_label), stringResource(vehicleLabel(r.vehicleKind?.value)))
+                // spaced like on the home ranking ("123 TU 4567", "123 تونس 4567")
+                r.taxi?.plate?.let { Box(Modifier.testTag("card-plate")) { LabelValue(stringResource(R.string.taxi_plate), plateOf(TaxiSummaryDto(plate = it), lang)) } }
+                r.taxi?.taxiNumber?.let { LabelValue(stringResource(R.string.card_taxi_number), it) }
                 LabelValue(stringResource(R.string.card_when), formatDateTime(r.occurredAt, lang))
                 val where = r.area?.name ?: stringResource(R.string.card_unknown_place)
                 val gov = r.governorate?.name?.takeIf { r.area?.level?.value != "GOVERNORATE" && it != r.area?.name }
@@ -96,6 +104,7 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit, onStats: (String) -> Unit =
                     "AREA" -> R.string.location_mode_AREA
                     else -> R.string.location_mode_none
                 }))
+                r.taxi?.let { TaxiSection(it, types, lang) }
                 Text(stringResource(R.string.card_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // the statistics stop at the municipality: a quartier's card points to its governorate
                 val statsArea = if (r.area?.level?.value in setOf("NEIGHBOURHOOD", "SECTOR")) r.governorate else r.area ?: r.governorate
@@ -108,6 +117,33 @@ fun ReportCardSheet(id: UUID, onDismiss: () -> Unit, onStats: (String) -> Unit =
             if (card == null && error == null) Text(stringResource(R.string.common_loading))
         }
     }
+}
+
+/** The taxi's public summary, found through the lookup like a search for it, opened under the card. */
+@Composable
+private fun TaxiSection(ref: TaxiRefDto, types: List<IncidentTypeDto>, lang: String) {
+    val c = container()
+    val scope = rememberCoroutineScope()
+    var taxi by remember { mutableStateOf<TaxiSummaryDto?>(null) }
+    var missing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<Throwable?>(null) }
+    taxi?.let { TaxiCard(it, types, lang); return }
+    if (missing) Text(stringResource(R.string.taxi_ref_missing), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    error?.let { ErrorCard(it) }
+    OutlinedButton(modifier = Modifier.fillMaxWidth().testTag("card-open-taxi"), onClick = {
+        error = null
+        scope.launch {
+            try {
+                val found = call {
+                    if (ref.plate != null) c.taxisApi.lookup(plate = ref.plate) else c.taxisApi.lookup(number = ref.taxiNumber)
+                }
+                taxi = found.matches.orEmpty().firstOrNull { it.id == ref.id }
+                missing = taxi == null
+            } catch (e: Exception) {
+                error = e
+            }
+        }
+    }) { Text(stringResource(R.string.card_open_taxi)) }
 }
 
 private val FLAG_REASONS = listOf(

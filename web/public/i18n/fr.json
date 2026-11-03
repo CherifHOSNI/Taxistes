@@ -203,7 +203,8 @@
     "reliability": "Fiabilité",
     "positive": "Avis positif",
     "author": "Publié par",
-    "anonymous": "Anonyme"
+    "anonymous": "Anonyme",
+    "openTaxi": "Voir la fiche de ce taxi"
   },
   "status": {
     "PENDING": "En attente",

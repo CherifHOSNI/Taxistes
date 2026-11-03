@@ -203,7 +203,8 @@
     "reliability": "المصداقية",
     "positive": "رأي باهي",
     "author": "نشرو",
-    "anonymous": "مجهول"
+    "anonymous": "مجهول",
+    "openTaxi": "شوف صفحة التاكسي هذا"
   },
   "status": {
     "PENDING": "يستنّى",

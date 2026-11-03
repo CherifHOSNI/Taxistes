@@ -144,7 +144,16 @@ nonisolated struct ReportCard: Codable, Sendable {
     var author: String?
     /// TAXI, COLLECTIVE or LOUAGE; nil from older servers
     var vehicleKind: String? = nil
+    /// The taxi, only once its page is public (visibility threshold, plan §9.12)
+    var taxi: TaxiRef? = nil
     var reliabilityLevel: Reliability? { reliability.flatMap(Reliability.init(rawValue:)) }
+}
+
+/// The taxi a public report is about: enough to recognise it and open its page.
+nonisolated struct TaxiRef: Codable, Sendable, Hashable {
+    var id: UUID
+    var plate: String?
+    var taxiNumber: String?
 }
 
 nonisolated struct OwnReport: Codable, Sendable, Identifiable {

@@ -48,6 +48,7 @@ import tn.taxistes.report.ReportDtos.TaxiReportPage;
 import tn.taxistes.security.Hashing;
 import tn.taxistes.taxi.PlateNormalizer;
 import tn.taxistes.taxi.Taxi;
+import tn.taxistes.taxi.TaxiRefDto;
 import tn.taxistes.taxi.TaxiService;
 import tn.taxistes.taxonomy.IncidentTypeService;
 import tn.taxistes.taxonomy.Polarity;
@@ -170,8 +171,11 @@ public class ReportService {
 				.filter(x -> x.getStatus() == ReportStatus.PUBLISHED)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "report.notFound"));
 		String lang = SupportedLocales.contentLocale(locale);
+		Taxi taxi = r.getTaxi();
+		TaxiRefDto taxiRef = taxi != null && taxiService.isVisible(taxi.getId()) ? TaxiRefDto.of(taxi) : null;
 		return card(r, lang, queries.reliabilityOf(List.of(r.getId())),
-				pseudonyms.of(r.getReporterUserId(), lang).map(name -> Map.of(r.getReporterUserId(), name)).orElse(Map.of()));
+				pseudonyms.of(r.getReporterUserId(), lang).map(name -> Map.of(r.getReporterUserId(), name)).orElse(Map.of()),
+				taxiRef);
 	}
 
 	/**
@@ -190,18 +194,20 @@ public class ReportService {
 				polarity == null ? EnumSet.allOf(Polarity.class) : EnumSet.of(polarity), PageRequest.of(page, size));
 		Map<UUID, Reliability> reliability = queries.reliabilityOf(result.stream().map(Report::getId).toList());
 		Map<UUID, String> authors = pseudonyms.of(result.stream().map(Report::getReporterUserId).toList(), lang);
-		return new TaxiReportPage(result.stream().map(r -> card(r, lang, reliability, authors)).toList(), page, size,
+		return new TaxiReportPage(result.stream()
+				.map(r -> card(r, lang, reliability, authors, r.getTaxi() == null ? null : TaxiRefDto.of(r.getTaxi())))
+				.toList(), page, size,
 				result.getTotalElements());
 	}
 
 	private static ReportCardDto card(Report r, String lang, Map<UUID, Reliability> reliability,
-			Map<UUID, String> authors) {
+			Map<UUID, String> authors, TaxiRefDto taxi) {
 		LatLon coarse = r.getLocation() == null ? null
 				: new LatLon(GeoUtils.snap(r.getLocation().getY()), GeoUtils.snap(r.getLocation().getX()));
 		return new ReportCardDto(r.getId(), r.getIncidentTypeCode(), r.getOccurredAt(),
 				AreaDto.of(r.getGovernorate(), lang), AreaDto.of(r.getPlacement().publicArea(), lang), coarse,
 				r.getLocationMode(), r.getCreatedAt(), reliability.get(r.getId()),
-				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()), r.getVehicleKind());
+				r.getReporterUserId() == null ? null : authors.get(r.getReporterUserId()), r.getVehicleKind(), taxi);
 	}
 
 	@Transactional(readOnly = true)

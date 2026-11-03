@@ -16,6 +16,7 @@ import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
 import tn.taxistes.privacy.PersonalData;
+import tn.taxistes.taxi.TaxiRefDto;
 import tn.taxistes.taxonomy.VehicleKind;
 
 /** Request/response shapes of the reports API. */
@@ -62,7 +63,9 @@ public final class ReportDtos {
 					+ "document or other people reporting the same taxi and problem") Reliability reliability,
 			@Schema(description = "The public pseudonym of the author's account; NULL when sent without an account, or "
 					+ "when the account was erased or suspended", example = "Jasmin_Tranquille_42") String author,
-			VehicleKind vehicleKind) {
+			VehicleKind vehicleKind,
+			@Schema(description = "The taxi, only when its page is public (visibility threshold, plan §9.12); NULL "
+					+ "otherwise or when the report names no taxi") TaxiRefDto taxi) {
 	}
 
 	@Schema(description = "Published reports of one taxi, latest first, as public cards")

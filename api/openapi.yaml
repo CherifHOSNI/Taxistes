@@ -2174,6 +2174,24 @@ components:
           - TAXI
           - COLLECTIVE
           - LOUAGE
+        taxi:
+          $ref: "#/components/schemas/TaxiRefDto"
+          description: "The taxi, only when its page is public (visibility threshold,\
+            \ plan §9.12); NULL otherwise or when the report names no taxi"
+    TaxiRefDto:
+      type: object
+      description: "The taxi a public report is about: enough to recognise it and\
+        \ open its page"
+      properties:
+        id:
+          type: string
+          format: uuid
+        plate:
+          type: string
+          example: 123TU4567
+        taxiNumber:
+          type: string
+          example: "42"
     TaxiReportPage:
       type: object
       description: "Published reports of one taxi, latest first, as public cards"

@@ -2577,6 +2577,29 @@
         }
       }
     },
+    "card.openTaxi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this taxi's page"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la fiche de ce taxi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف صفحة التاكسي هذا"
+          }
+        }
+      }
+    },
     "card.positive": {
       "extractionState": "manual",
       "localizations": {
@@ -8898,6 +8921,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "%d%% آراء باهية حسب المصداقية"
+          }
+        }
+      }
+    },
+    "taxiRef.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This taxi's page is not available any more."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fiche de ce taxi n'est plus disponible."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة التاكسي هذا ما عادش موجودة."
           }
         }
       }

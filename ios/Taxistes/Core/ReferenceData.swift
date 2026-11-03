@@ -10,6 +10,8 @@ final class ReferenceData {
 
     @ObservationIgnored private let api: APIClient
     @ObservationIgnored private var loadedLanguage: AppLanguage?
+    /// The latest language asked for: an older request that answers last must not overwrite it.
+    @ObservationIgnored private var requestedLanguage: AppLanguage?
 
     init(api: APIClient) {
         self.api = api
@@ -17,8 +19,11 @@ final class ReferenceData {
 
     func load(for language: AppLanguage, force: Bool = false) async {
         guard force || loadedLanguage != language || incidentTypes.isEmpty else { return }
+        requestedLanguage = language
         do {
-            incidentTypes = try await api.incidentTypes()
+            let types = try await api.incidentTypes(language: language)
+            guard requestedLanguage == language else { return }
+            incidentTypes = types
             loadedLanguage = language
             error = nil
         } catch let error as APIError {
