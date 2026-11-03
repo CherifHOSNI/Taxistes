@@ -503,7 +503,7 @@
       "files": "{{n}} fichier(s)",
       "heading": "Preuves jointes",
       "logged": "Chaque ouverture est enregistrée avec votre compte et votre organisme.",
-      "review": "Vérifiez chaque fichier : acceptez-le s'il concerne l'incident ; refusez-le (il sera supprimé) s'il est hors sujet, illégal ou montre d'autres personnes. La note ci-dessous sert de motif.",
+      "review": "Vérifiez chaque fichier : acceptez-le s'il concerne l'incident ; refusez-le (il sera supprimé) s'il est hors sujet ou illégal. La note ci-dessous sert de motif.",
       "open": "Afficher",
       "openPdf": "Ouvrir le PDF",
       "download": "Télécharger",
@@ -518,6 +518,17 @@
       "status": {
         "PENDING": "À examiner",
         "ACCEPTED": "Acceptée"
+      },
+      "noPreview": "Aperçu impossible dans ce navigateur (photo HEIC) : téléchargez le fichier.",
+      "sha256": "Empreinte SHA-256 du fichier reçu :",
+      "meta": {
+        "takenAt": "Pris le",
+        "position": "Position GPS",
+        "none": "aucune dans le fichier",
+        "device": "Appareil",
+        "software": "Logiciel",
+        "author": "Auteur",
+        "all": "Toutes les métadonnées ({{n}})"
       }
     }
   },

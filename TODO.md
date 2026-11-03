@@ -57,15 +57,21 @@ Référence des sections (§) : le plan d'architecture (`~/.claude/plans/we-arge
 
 - [ ] **Preuves (Phase 14)** : avant la mise en ligne,
   - louer le stockage S3 à part (Garage sur un autre serveur, ou un fournisseur compatible S3), créer le bucket et une
-    clé limitée à ce bucket, renseigner `TAXISTES_EVIDENCE_S3_*` et `TAXISTES_EVIDENCE_KEY` (le profil `prod` refuse
-    de démarrer sans) ; prévoir la sauvegarde du bucket chez le fournisseur (`backup.sh` ne copie que la base, qui
-    contient les clés des fichiers) ;
-  - faire valider par le juriste : qui peut obtenir un compte « vérifié », ce qu'il voit (zone, texte, plaque, pas le
-    point exact ni l'auteur), la durée de conservation (12 mois) et la mention dans la page « Confidentialité » ;
+    clé limitée à ce bucket, renseigner `TAXISTES_EVIDENCE_S3_*` et `TAXISTES_EVIDENCE_KEY`. Sans eux l'API démarre,
+    mais les preuves sont désactivées (aucun droit d'envoi, 503 `evidence.disabled`). Prévoir la sauvegarde du
+    bucket chez le fournisseur (`backup.sh` ne copie que la base, qui contient les clés des fichiers) ;
+  - les fichiers sont gardés tels quels avec leurs métadonnées (date, position GPS, appareil) et leur empreinte
+    SHA-256 (décision du 2026-11-03) : la position peut être celle du passager, plus précise que le point du
+    signalement. Faire valider par le juriste qui peut obtenir un compte « vérifié », ce qu'il voit (métadonnées
+    comprises), la durée de conservation (12 mois) et la mention dans la page « Confidentialité » ;
+  - la validation de chaque fichier par un modérateur est coupée en développement
+    (`TAXISTES_EVIDENCE_REQUIRE_REVIEW=false`) et active en production (`application-prod.yml`) ;
   - les photos et vidéos peuvent montrer d'autres personnes : les modérateurs refusent ces fichiers (pas de floutage
     automatique) ;
-  - pas d'antivirus sur les PDF : ils sont réécrits (sans scripts ni pièces jointes) et servis en téléchargement avec
-    `Content-Security-Policy: sandbox`. Ajouter ClamAV si des comptes vérifiés externes les ouvrent souvent ;
+  - aucun fichier n'est modifié, donc les PDF gardent leurs scripts éventuels : ils sont servis en téléchargement
+    avec `Content-Security-Policy: sandbox`. Ajouter ClamAV si des comptes vérifiés externes les ouvrent souvent ;
+  - le sélecteur de photos d'Android peut retirer la position GPS des photos : l'app demande l'accès à la position
+    des médias, mais ce n'est pas garanti sur toutes les versions ;
   - aucun quota global d'espace : les envois sont bornés par les limites de signalements (20/h par adresse) × 3 fichiers.
 
 ## 🟠 Évolutions déjà décidées, pas encore codées

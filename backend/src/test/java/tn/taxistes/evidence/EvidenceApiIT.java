@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static tn.taxistes.evidence.MediaFixtures.SECRET;
 import static tn.taxistes.evidence.MediaFixtures.contains;
 
 import java.nio.file.Files;
@@ -65,6 +64,7 @@ class EvidenceApiIT {
 
 	@BeforeEach
 	void staff() throws Exception {
+		evidence.requireReview(true); // the production setting; one test turns it off
 		Object service = context.getBean(TestStaff.serviceType());
 		moderator = TestStaff.create(mvc, service, StaffRole.MODERATOR, null);
 		verified = TestStaff.create(mvc, service, StaffRole.VERIFIED, "Ministère du Transport");
@@ -97,7 +97,7 @@ class EvidenceApiIT {
 
 		// the store only holds ciphertext
 		byte[] stored = Files.readAllBytes(storeDir.resolve(storageKey(evidenceId)));
-		assertThat(contains(stored, SECRET)).isFalse();
+		assertThat(contains(stored, "Galaxy S25")).isFalse();
 		assertThat(contains(stored, "JFIF")).isFalse();
 
 		// the author sees a count, nothing more
@@ -111,7 +111,10 @@ class EvidenceApiIT {
 				.andExpect(jsonPath("$.items[*].id", hasItem(report.id())));
 		mvc.perform(get("/api/v1/admin/reports/{id}", report.id()).header("Authorization", moderator.bearer()))
 				.andExpect(jsonPath("$.evidence[0].id").value(evidenceId))
-				.andExpect(jsonPath("$.evidence[0].status").value("PENDING"));
+				.andExpect(jsonPath("$.evidence[0].status").value("PENDING"))
+				.andExpect(jsonPath("$.evidence[0].sha256").value(sha256(photo)))
+				.andExpect(jsonPath("$.evidence[0].metadata.device").value("Samsung Galaxy S25"))
+				.andExpect(jsonPath("$.evidence[0].metadata.latitude").value(org.hamcrest.Matchers.closeTo(36.8065, 1e-4)));
 		byte[] seen = mvc.perform(get("/api/v1/admin/evidence/{id}/content", evidenceId)
 						.header("Authorization", moderator.bearer()))
 				.andExpect(status().isOk())
@@ -119,8 +122,7 @@ class EvidenceApiIT {
 				.andExpect(header().string("Cache-Control", "no-store"))
 				.andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment")))
 				.andReturn().getResponse().getContentAsByteArray();
-		assertThat(seen).isEqualTo(ImageCleaner.clean("image/jpeg", photo));
-		assertThat(contains(seen, SECRET)).isFalse();
+		assertThat(seen).as("kept exactly as sent, metadata included").isEqualTo(photo);
 
 		mvc.perform(get("/api/v1/admin/evidence/{id}/content", evidenceId).header("Authorization", verified.bearer()))
 				.andExpect(status().isNotFound());
@@ -147,6 +149,7 @@ class EvidenceApiIT {
 		mvc.perform(get("/api/v1/admin/evidence/reports/{id}", report.id()).header("Authorization", verified.bearer()))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.evidence[0].id").value(evidenceId))
+				.andExpect(jsonPath("$.evidence[0].metadata.takenAt").value(org.hamcrest.Matchers.startsWith("2026:11:03")))
 				.andExpect(jsonPath("$.point").doesNotExist());
 		mvc.perform(get("/api/v1/admin/evidence/{id}/content", evidenceId).header("Authorization", verified.bearer()))
 				.andExpect(status().isOk());
@@ -169,6 +172,22 @@ class EvidenceApiIT {
 				.andExpect(status().isOk());
 		mvc.perform(get("/api/v1/admin/evidence/{id}/content", evidenceId).header("Authorization", verified.bearer()))
 				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void withoutReviewAFileIsVisibleToVerifiedProfilesAtOnce() throws Exception {
+		evidence.requireReview(false);
+		NewReport report = report("ANDROID", null);
+
+		// declared HEIC, the bytes are a JPEG: still a photo, stored with the type the bytes show
+		String uploaded = mvc.perform(upload(report, "image/heic", MediaFixtures.jpegWithExif()))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.mediaType").value("image/jpeg"))
+				.andReturn().getResponse().getContentAsString();
+
+		mvc.perform(get("/api/v1/admin/evidence/{id}/content", (String) JsonPath.read(uploaded, "$.id"))
+						.header("Authorization", verified.bearer()))
+				.andExpect(status().isOk());
 	}
 
 	@Test
@@ -282,6 +301,10 @@ class EvidenceApiIT {
 		MockHttpServletRequestBuilder request = post("/api/v1/reports/{id}/evidence", report.id())
 				.contentType(type).content(bytes);
 		return report.token() == null ? request : request.header("X-Evidence-Token", report.token());
+	}
+
+	private static String sha256(byte[] bytes) throws Exception {
+		return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
 	}
 
 	private String storageKey(String evidenceId) {

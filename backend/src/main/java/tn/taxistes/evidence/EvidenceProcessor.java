@@ -5,23 +5,29 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.security.DigestOutputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.TaxistesProperties;
+import tn.taxistes.evidence.EvidenceDtos.EvidenceMetadata;
 
 /**
- * From the bytes an app sent to a clean file ready for encryption: size limit per kind, type detected from the
- * content (never trusted from {@code Content-Type}), metadata removed, video duration checked.
+ * From the bytes an app sent to a file ready for encryption: size limit per kind, type detected from the content
+ * (never trusted from {@code Content-Type}), video duration checked, metadata read. The file itself is kept exactly
+ * as received, so its SHA-256 still matches what the passenger's phone holds.
  */
 @Component
 class EvidenceProcessor {
 
-	/** A cleaned file in a temporary directory; delete {@link #dir} once done. */
-	record Processed(EvidenceKind kind, String mediaType, Path file, long size, Integer durationMs, Path dir) {
+	/** A received file in a temporary directory; delete {@link #dir} once done. */
+	record Processed(EvidenceKind kind, String mediaType, Path file, long size, Integer durationMs, String sha256,
+			EvidenceMetadata metadata, Path dir) {
 	}
 
 	private final TaxistesProperties.Evidence config;
@@ -43,7 +49,8 @@ class EvidenceProcessor {
 		Path dir = Files.createTempDirectory("evidence-");
 		try {
 			Path received = dir.resolve("received");
-			long size = copyAtMost(body, received, limit);
+			MessageDigest sha = sha256();
+			long size = copyAtMost(body, received, limit, sha);
 			if (size == 0) {
 				throw new ApiException(HttpStatus.BAD_REQUEST, "evidence.empty");
 			}
@@ -51,15 +58,16 @@ class EvidenceProcessor {
 			try (InputStream in = Files.newInputStream(received)) {
 				head = in.readNBytes(16);
 			}
-			Processed processed = switch (declared) {
-				case PHOTO -> photo(received, head, dir);
-				case VIDEO -> video(received, head, dir);
-				case DOCUMENT -> document(received, head, dir);
-			};
-			if (processed.size() > limit) { // a rewritten PDF can grow a little
-				throw tooLarge();
+			MediaInspector.Inspection inspection = inspect(declared, received, head);
+			Long duration = inspection.durationMs();
+			if (duration != null && duration > config.maxVideoDuration().toMillis() + 500) {
+				// a phone that stops recording at 30 s may write 30.03 s
+				throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "evidence.video.tooLong",
+						config.maxVideoDuration().toSeconds());
 			}
-			return processed;
+			return new Processed(declared, inspection.mediaType(), received, size,
+					duration == null ? null : Math.toIntExact(duration), HexFormat.of().formatHex(sha.digest()),
+					inspection.metadata(), dir);
 		}
 		catch (IOException | RuntimeException e) {
 			deleteQuietly(dir);
@@ -67,62 +75,40 @@ class EvidenceProcessor {
 		}
 	}
 
-	private Processed photo(Path received, byte[] head, Path dir) throws IOException {
-		String type = ImageCleaner.detect(head);
-		if (type == null) {
-			throw mismatch(EvidenceKind.PHOTO);
-		}
-		byte[] clean;
+	private static MediaInspector.Inspection inspect(EvidenceKind kind, Path file, byte[] head) throws IOException {
 		try {
-			clean = ImageCleaner.clean(type, Files.readAllBytes(received));
+			return switch (kind) {
+				case PHOTO -> {
+					String type = MediaInspector.detectPhoto(head);
+					if (type == null) {
+						throw unsupported();
+					}
+					yield MediaInspector.photo(file, type);
+				}
+				case VIDEO -> {
+					String type = MediaInspector.detectVideo(head);
+					if (type == null) {
+						throw unsupported();
+					}
+					yield MediaInspector.video(file, type);
+				}
+				case DOCUMENT -> {
+					if (!MediaInspector.detectPdf(head)) {
+						throw unsupported();
+					}
+					yield MediaInspector.pdf(file);
+				}
+			};
 		}
-		catch (ImageCleaner.InvalidImage e) {
-			throw invalid();
+		catch (MediaInspector.InvalidMedia e) {
+			throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "evidence.file.invalid");
 		}
-		Path out = Files.write(dir.resolve("clean"), clean);
-		return new Processed(EvidenceKind.PHOTO, type, out, clean.length, null, dir);
 	}
 
-	private Processed video(Path received, byte[] head, Path dir) throws IOException {
-		String type = VideoCleaner.detect(head);
-		if (type == null) {
-			throw mismatch(EvidenceKind.VIDEO);
-		}
-		VideoCleaner.Result result;
-		try {
-			result = VideoCleaner.clean(received, type);
-		}
-		catch (VideoCleaner.InvalidVideo e) {
-			throw invalid();
-		}
-		long maxMs = config.maxVideoDuration().toMillis();
-		// a phone that stops recording at 30 s may write 30.03 s
-		if (result.durationMs() > maxMs + 500) {
-			throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "evidence.video.tooLong",
-					config.maxVideoDuration().toSeconds());
-		}
-		Path out = Files.move(received, dir.resolve("clean"), StandardCopyOption.ATOMIC_MOVE);
-		return new Processed(EvidenceKind.VIDEO, type, out, Files.size(out), Math.toIntExact(result.durationMs()), dir);
-	}
-
-	private Processed document(Path received, byte[] head, Path dir) throws IOException {
-		if (!PdfCleaner.detect(head)) {
-			throw mismatch(EvidenceKind.DOCUMENT);
-		}
-		Path out = dir.resolve("clean");
-		try {
-			PdfCleaner.clean(received, out);
-		}
-		catch (PdfCleaner.InvalidPdf e) {
-			throw invalid();
-		}
-		return new Processed(EvidenceKind.DOCUMENT, "application/pdf", out, Files.size(out), null, dir);
-	}
-
-	private long copyAtMost(InputStream in, Path target, long limit) throws IOException {
+	private long copyAtMost(InputStream in, Path target, long limit, MessageDigest sha) throws IOException {
 		byte[] buffer = new byte[64 * 1024];
 		long total = 0;
-		try (OutputStream out = Files.newOutputStream(target)) {
+		try (OutputStream out = new DigestOutputStream(Files.newOutputStream(target), sha)) {
 			int n;
 			while ((n = in.read(buffer)) > 0) {
 				total += n;
@@ -141,12 +127,17 @@ class EvidenceProcessor {
 				config.maxDocument().toMegabytes(), config.maxVideo().toMegabytes());
 	}
 
-	private static ApiException mismatch(EvidenceKind expected) {
+	private static ApiException unsupported() {
 		return new ApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "evidence.type.unsupported");
 	}
 
-	private static ApiException invalid() {
-		return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "evidence.file.invalid");
+	private static MessageDigest sha256() {
+		try {
+			return MessageDigest.getInstance("SHA-256");
+		}
+		catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	static void deleteQuietly(Path dir) {

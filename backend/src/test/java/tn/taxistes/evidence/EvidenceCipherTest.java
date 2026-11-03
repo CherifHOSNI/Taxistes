@@ -23,7 +23,7 @@ class EvidenceCipherTest {
 	static TaxistesProperties props(String key) {
 		return new TaxistesProperties(new TaxistesProperties.Security("test-pepper", false, List.of(),
 				new TaxistesProperties.Jwt(null), null), null, null, null, null, null, null, null, null,
-				new TaxistesProperties.Evidence(key, null, 3, null, null, null, null, null, null, null));
+				new TaxistesProperties.Evidence(key, null, 3, null, null, null, null, null, null, null, true));
 	}
 
 	final EvidenceCipher cipher = new EvidenceCipher(props(Base64.getEncoder().encodeToString(new byte[32])));

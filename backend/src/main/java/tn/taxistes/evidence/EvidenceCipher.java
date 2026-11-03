@@ -94,6 +94,34 @@ class EvidenceCipher {
 		}
 	}
 
+	/** Small values (the file's metadata as JSON) under the file key; random nonce, bound to the evidence id. */
+	byte[] sealSmall(byte[] plain, byte[] fileKey, UUID evidenceId) {
+		try {
+			byte[] iv = new byte[NONCE_BYTES];
+			random.nextBytes(iv);
+			Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+			cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(fileKey, "AES"), new GCMParameterSpec(TAG_BYTES * 8, iv));
+			cipher.updateAAD(("taxistes-evidence-meta:" + evidenceId).getBytes(StandardCharsets.US_ASCII));
+			byte[] ct = cipher.doFinal(plain);
+			return ByteBuffer.allocate(iv.length + ct.length).put(iv).put(ct).array();
+		}
+		catch (GeneralSecurityException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	byte[] openSmall(byte[] sealed, byte[] fileKey, UUID evidenceId) {
+		try {
+			Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+			cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(fileKey, "AES"), new GCMParameterSpec(TAG_BYTES * 8, sealed, 0, NONCE_BYTES));
+			cipher.updateAAD(("taxistes-evidence-meta:" + evidenceId).getBytes(StandardCharsets.US_ASCII));
+			return cipher.doFinal(sealed, NONCE_BYTES, sealed.length - NONCE_BYTES);
+		}
+		catch (GeneralSecurityException e) {
+			throw new IllegalStateException("Cannot decrypt the metadata of evidence " + evidenceId, e);
+		}
+	}
+
 	/** Size of the ciphertext of {@code plainLength} bytes. */
 	static long encryptedLength(long plainLength) {
 		long chunks = Math.max(1, (plainLength + CHUNK - 1) / CHUNK);

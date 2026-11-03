@@ -106,9 +106,11 @@ public record TaxistesProperties(Security security, Reports reports, Auth auth, 
 	 * Evidence attached to reports (Phase 14). {@code key}: 32 bytes, base64, wrapping the per-file keys.
 	 * {@code uploadWindow}: how long after sending its report an app may still attach files.
 	 * {@code store}: LOCAL (a directory, development) or S3 (any S3-compatible host, production).
+	 * {@code requireReview}: a moderator accepts each file before verified profiles see it (production); off, files
+	 * are accepted on arrival (development).
 	 */
 	public record Evidence(String key, Duration uploadWindow, int maxFiles, DataSize maxPhoto, DataSize maxDocument,
-			DataSize maxVideo, Duration maxVideoDuration, Store store, String localDir, S3 s3) {
+			DataSize maxVideo, Duration maxVideoDuration, Store store, String localDir, S3 s3, boolean requireReview) {
 
 		public enum Store {
 			LOCAL, S3

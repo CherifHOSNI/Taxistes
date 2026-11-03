@@ -36,14 +36,15 @@ class EvidenceController {
 	@Operation(summary = "Attach one file to a report",
 			description = "The raw bytes of one file, with its type in `Content-Type`, and the token returned with "
 					+ "the new report (`evidenceUpload.token`) in `X-Evidence-Token`. Only attested Android and iOS "
-					+ "apps receive a token. Photos and PDFs up to 5 MB, videos up to 30 MB and 30 s, 3 files per "
-					+ "report. Metadata (GPS position, device, author) is removed and the file is encrypted. It is "
-					+ "never public: moderators review it, verified profiles see it once accepted. Send it without "
-					+ "an Authorization header.",
+					+ "apps receive a token. Photos (JPEG, PNG, WebP, HEIC) and PDFs up to 5 MB, videos up to 30 MB "
+					+ "and 30 s, 3 files per report. The file is kept as sent, metadata included (date, GPS position, "
+					+ "device: part of the evidence), with its SHA-256, and encrypted. It is never public: verified "
+					+ "profiles see it once accepted. Send it without an Authorization header.",
 			requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true, content = {
 					@Content(mediaType = "image/jpeg", schema = @Schema(type = "string", format = "binary")),
 					@Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")),
 					@Content(mediaType = "image/webp", schema = @Schema(type = "string", format = "binary")),
+					@Content(mediaType = "image/heic", schema = @Schema(type = "string", format = "binary")),
 					@Content(mediaType = "video/mp4", schema = @Schema(type = "string", format = "binary")),
 					@Content(mediaType = "video/quicktime", schema = @Schema(type = "string", format = "binary")),
 					@Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")) }))
@@ -52,9 +53,9 @@ class EvidenceController {
 	@ApiResponse(responseCode = "403", description = "Token missing, wrong or expired (`evidence.token.*`)")
 	@ApiResponse(responseCode = "409", description = "The report already has its maximum of files (`evidence.limit`)")
 	@ApiResponse(responseCode = "413", description = "File too large (`evidence.tooLarge`)")
-	@ApiResponse(responseCode = "415", description = "Not a JPEG, PNG, WebP, MP4, MOV or PDF, or not what Content-Type says")
+	@ApiResponse(responseCode = "415", description = "Not a JPEG, PNG, WebP, HEIC, MP4, MOV or PDF, or not what Content-Type says")
 	@ApiResponse(responseCode = "422", description = "Damaged or encrypted file, or a video longer than 30 s")
-	@ApiResponse(responseCode = "503", description = "The evidence store is unreachable; retry after Retry-After")
+	@ApiResponse(responseCode = "503", description = "Evidence is switched off (`evidence.disabled`) or its store is unreachable")
 	EvidenceUploaded upload(@PathVariable UUID id,
 			@Parameter(description = "From evidenceUpload.token of the new report") @RequestHeader(value = TOKEN_HEADER, required = false) String token,
 			HttpServletRequest request) throws IOException {

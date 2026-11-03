@@ -59,7 +59,7 @@ export interface paths {
         put?: never;
         /**
          * Attach one file to a report
-         * @description The raw bytes of one file, with its type in `Content-Type`, and the token returned with the new report (`evidenceUpload.token`) in `X-Evidence-Token`. Only attested Android and iOS apps receive a token. Photos and PDFs up to 5 MB, videos up to 30 MB and 30 s, 3 files per report. Metadata (GPS position, device, author) is removed and the file is encrypted. It is never public: moderators review it, verified profiles see it once accepted. Send it without an Authorization header.
+         * @description The raw bytes of one file, with its type in `Content-Type`, and the token returned with the new report (`evidenceUpload.token`) in `X-Evidence-Token`. Only attested Android and iOS apps receive a token. Photos (JPEG, PNG, WebP, HEIC) and PDFs up to 5 MB, videos up to 30 MB and 30 s, 3 files per report. The file is kept as sent, metadata included (date, GPS position, device: part of the evidence), with its SHA-256, and encrypted. It is never public: verified profiles see it once accepted. Send it without an Authorization header.
          */
         post: operations["upload"];
         delete?: never;
@@ -1046,7 +1046,7 @@ export interface components {
             maxFiles?: number;
             /**
              * Format: int64
-             * @description Bytes allowed per photo (JPEG, PNG, WebP)
+             * @description Bytes allowed per photo (JPEG, PNG, WebP, HEIC)
              */
             maxPhotoBytes?: number;
             /**
@@ -1091,7 +1091,7 @@ export interface components {
             /** @description Seen by moderators only */
             comment?: string;
         };
-        /** @description A file attached to a report, as stored: metadata removed, encrypted. */
+        /** @description A file attached to a report, stored as sent (metadata included) and encrypted. */
         EvidenceUploaded: {
             /** Format: uuid */
             id?: string;
@@ -1102,6 +1102,8 @@ export interface components {
             sizeBytes?: number;
             /** Format: int32 */
             durationMs?: number;
+            /** @description SHA-256 of the bytes received, hex */
+            sha256?: string;
             /**
              * Format: int32
              * @description Files still allowed on this report
@@ -1301,9 +1303,37 @@ export interface components {
             createdAt?: string;
             /**
              * Format: date-time
-             * @description When a moderator accepted it; NULL while PENDING
+             * @description When it was accepted (by a moderator, or on arrival when review is off); NULL while PENDING
              */
             reviewedAt?: string;
+            /** @description SHA-256 of the file as received, hex: the downloaded file must match it */
+            sha256?: string;
+            /** @description What the file says about itself; only on single-report views */
+            metadata?: components["schemas"]["EvidenceMetadata"];
+        };
+        /** @description Metadata read from the file as received (EXIF, QuickTime/MP4, PDF information). The summary fields are NULL when the file does not carry them: phones and pickers often drop the position. */
+        EvidenceMetadata: {
+            /**
+             * @description When it was taken or created, as the file writes it
+             * @example 2026:11:03 10:41:07 +01:00
+             */
+            takenAt?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            /**
+             * Format: double
+             * @description Metres
+             */
+            altitude?: number;
+            /** @example Apple iPhone 15 */
+            device?: string;
+            software?: string;
+            /** @description PDF author */
+            author?: string;
+            /** @description Every tag read, for the record */
+            tags?: components["schemas"]["MetadataTag"][];
         };
         FlagDto: {
             /** Format: uuid */
@@ -1315,6 +1345,11 @@ export interface components {
             status?: "OPEN" | "UPHELD" | "DISMISSED";
             /** Format: date-time */
             createdAt?: string;
+        };
+        MetadataTag: {
+            directory?: string;
+            name?: string;
+            value?: string;
         };
         /** @description Everything moderators may see. Never shown to the public: free text, raw plate, exact point. */
         ModerationReportDto: {
@@ -1877,7 +1912,7 @@ export interface components {
             /** Format: int64 */
             totalElements?: number;
         };
-        /** @description What a verified profile sees of a published report that has accepted evidence. No exact position and nothing about its author. */
+        /** @description What a verified profile sees of a published report that has accepted evidence: nothing about its author, and not the report's own point (a file's metadata may still hold where it was taken). */
         VerifiedReportDto: {
             /** Format: uuid */
             id?: string;
@@ -2114,6 +2149,7 @@ export interface operations {
                 "image/jpeg": string;
                 "image/png": string;
                 "image/webp": string;
+                "image/heic": string;
                 "video/mp4": string;
                 "video/quicktime": string;
                 "application/pdf": string;
@@ -2165,7 +2201,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Not a JPEG, PNG, WebP, MP4, MOV or PDF, or not what Content-Type says */
+            /** @description Not a JPEG, PNG, WebP, HEIC, MP4, MOV or PDF, or not what Content-Type says */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -2183,7 +2219,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The evidence store is unreachable; retry after Retry-After */
+            /** @description Evidence is switched off (`evidence.disabled`) or its store is unreachable */
             503: {
                 headers: {
                     [name: string]: unknown;

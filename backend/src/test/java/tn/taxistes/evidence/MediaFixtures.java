@@ -22,7 +22,7 @@ import org.apache.pdfbox.pdmodel.interactive.action.PDActionJavaScript;
 /** Small files that carry the metadata the cleaners must remove. */
 final class MediaFixtures {
 
-	/** Text a GPS tag would hold; must never survive cleaning. */
+	/** Text written in the metadata of the fixtures. */
 	static final String SECRET = "GPS 36.80651 10.18149 iPhone SN-ABC123";
 
 	private MediaFixtures() {
@@ -39,20 +39,64 @@ final class MediaFixtures {
 		return image;
 	}
 
-	/** A JPEG with an EXIF segment, a comment, and a trailing "gain map" after the end-of-image marker. */
+	/** A JPEG with a real EXIF block: make, model, date taken and a GPS position (Tunis, 36.8065 N 10.1815 E). */
 	static byte[] jpegWithExif() throws IOException {
 		byte[] plain = encode("jpg");
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		out.write(plain, 0, 2); // SOI
-		segment(out, 0xE1, ("Exif\0\0" + SECRET).getBytes(StandardCharsets.ISO_8859_1));
-		segment(out, 0xFE, SECRET.getBytes(StandardCharsets.ISO_8859_1));
+		byte[] exif = concat("Exif\0\0".getBytes(StandardCharsets.ISO_8859_1), tiff());
+		segment(out, 0xE1, exif);
 		out.write(plain, 2, plain.length - 2);
-		out.write(0xFF);
-		out.write(0xD8);
-		segment(out, 0xE1, ("Exif\0\0" + SECRET).getBytes(StandardCharsets.ISO_8859_1));
-		out.write(0xFF);
-		out.write(0xD9);
 		return out.toByteArray();
+	}
+
+	/**
+	 * Big-endian TIFF: IFD0 (Make, Model, ExifIFD pointer, GPS pointer), Exif IFD (DateTimeOriginal) and GPS IFD
+	 * (N/E references and three rationals each). Offsets are from the start of the TIFF header.
+	 */
+	private static byte[] tiff() {
+		String make = "Samsung\0";
+		String model = "Galaxy S25\0";
+		String taken = "2026:11:03 10:41:07\0";
+		int ifd0 = 8;
+		int ifd0Size = 2 + 4 * 12 + 4;
+		int exifIfd = ifd0 + ifd0Size;
+		int exifSize = 2 + 12 + 4;
+		int gpsIfd = exifIfd + exifSize;
+		int gpsSize = 2 + 4 * 12 + 4;
+		int data = gpsIfd + gpsSize;
+		int makeAt = data;
+		int modelAt = makeAt + make.length();
+		int takenAt = modelAt + model.length();
+		int latAt = takenAt + taken.length();
+		int lonAt = latAt + 24;
+		ByteBuffer b = ByteBuffer.allocate(lonAt + 24);
+		b.put("MM".getBytes(StandardCharsets.US_ASCII)).putShort((short) 42).putInt(ifd0);
+		b.putShort((short) 4);
+		entry(b, 0x010F, 2, make.length(), makeAt);
+		entry(b, 0x0110, 2, model.length(), modelAt);
+		entry(b, 0x8769, 4, 1, exifIfd);
+		entry(b, 0x8825, 4, 1, gpsIfd);
+		b.putInt(0);
+		b.putShort((short) 1);
+		entry(b, 0x9003, 2, taken.length(), takenAt);
+		b.putInt(0);
+		b.putShort((short) 4);
+		b.putShort((short) 1).putShort((short) 2).putInt(2).put(new byte[] { 'N', 0, 0, 0 });
+		entry(b, 2, 5, 3, latAt);
+		b.putShort((short) 3).putShort((short) 2).putInt(2).put(new byte[] { 'E', 0, 0, 0 });
+		entry(b, 4, 5, 3, lonAt);
+		b.putInt(0);
+		b.put(make.getBytes(StandardCharsets.US_ASCII)).put(model.getBytes(StandardCharsets.US_ASCII))
+				.put(taken.getBytes(StandardCharsets.US_ASCII));
+		// 36° 48' 23.4" and 10° 10' 53.4"
+		b.putInt(36).putInt(1).putInt(48).putInt(1).putInt(234).putInt(10);
+		b.putInt(10).putInt(1).putInt(10).putInt(1).putInt(534).putInt(10);
+		return b.array();
+	}
+
+	private static void entry(ByteBuffer b, int tag, int type, int count, int offset) {
+		b.putShort((short) tag).putShort((short) type).putInt(count).putInt(offset);
 	}
 
 	/** A PNG with a tEXt chunk right after IHDR. */
@@ -85,12 +129,18 @@ final class MediaFixtures {
 	 * playable, but every box the cleaner looks at is where a phone puts it.
 	 */
 	static byte[] mp4(long durationMs) {
-		byte[] location = box("©xyz", SECRET.getBytes(StandardCharsets.ISO_8859_1));
+		byte[] iso = "+36.8065+010.1815/".getBytes(StandardCharsets.ISO_8859_1);
+		byte[] location = box("©xyz", concat(new byte[] { 0, (byte) iso.length, 0x15, (byte) 0xc7 }, iso));
 		byte[] trak = box("trak", concat(fullBox("tkhd", 0, new byte[80]), box("udta", location)));
 		byte[] mvhd = mvhd(1000, durationMs);
 		byte[] moov = box("moov", concat(mvhd, trak, box("meta", location), box("udta", location)));
 		byte[] ftyp = box("ftyp", "isom\0\0\2\0isomiso2mp41".getBytes(StandardCharsets.ISO_8859_1));
 		return concat(ftyp, moov, box("mdat", new byte[256]));
+	}
+
+	/** Only the start of a HEIC file: enough for detection. */
+	static byte[] heicHead() {
+		return concat(box("ftyp", "heic\0\0\0\0mif1heic".getBytes(StandardCharsets.ISO_8859_1)), box("meta", new byte[8]));
 	}
 
 	private static byte[] mvhd(long timescale, long durationMs) {

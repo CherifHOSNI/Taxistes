@@ -144,7 +144,7 @@ taxistes:
       window: ${TAXISTES_TAXIS_BADGE_WINDOW:365d}
   evidence:
     # 32 random bytes, base64: wraps the key of every stored file. When empty a key is derived from the pepper
-    # (development only; the prod profile refuses to start).
+    # (development only; in production evidence is then switched off).
     key: ${TAXISTES_EVIDENCE_KEY:}
     # an app may attach files to its new report for this long (it keeps them until the upload succeeds)
     upload-window: ${TAXISTES_EVIDENCE_UPLOAD_WINDOW:24h}
@@ -153,7 +153,11 @@ taxistes:
     max-document: 5MB
     max-video: 30MB
     max-video-duration: 30s
-    # LOCAL (development) or S3 (production: a separate host or provider)
+    # a moderator accepts each file before verified profiles see it; off in development (accepted on arrival),
+    # on in application-prod.yml
+    require-review: ${TAXISTES_EVIDENCE_REQUIRE_REVIEW:false}
+    # LOCAL (development) or S3 (production: a separate host or provider). In production, evidence is switched
+    # off (the API still starts) unless the store is S3 over https and TAXISTES_EVIDENCE_KEY is set.
     store: ${TAXISTES_EVIDENCE_STORE:LOCAL}
     local-dir: ${TAXISTES_EVIDENCE_DIR:data/evidence}
     s3:

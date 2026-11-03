@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /** What a file is, from the passenger's point of view; each kind has its own size limit. */
 public enum EvidenceKind {
-	PHOTO(List.of("image/jpeg", "image/png", "image/webp")),
+	PHOTO(List.of("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif")),
 	VIDEO(List.of("video/mp4", "video/quicktime")),
 	DOCUMENT(List.of("application/pdf"));
 

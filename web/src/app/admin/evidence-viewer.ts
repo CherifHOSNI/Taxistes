@@ -45,7 +45,12 @@ export function megabytes(bytes: number | undefined): number {
       @if (url(); as u) {
         @switch (e.kind) {
           @case ('PHOTO') {
-            <img [src]="u" [alt]="'admin.evidence.kind.PHOTO' | transloco" />
+            @if (previewFailed()) {
+              <!-- HEIC: only Safari draws it; the file itself is fine -->
+              <p class="small muted">{{ 'admin.evidence.noPreview' | transloco }}</p>
+            } @else {
+              <img [src]="u" [alt]="'admin.evidence.kind.PHOTO' | transloco" (error)="previewFailed.set(true)" />
+            }
           }
           @case ('VIDEO') {
             <video [src]="u" controls preload="metadata"></video>
@@ -55,6 +60,42 @@ export function megabytes(bytes: number | undefined): number {
           }
         }
         <p class="small"><a [href]="u" [attr.download]="filename()">{{ 'admin.evidence.download' | transloco }}</a></p>
+      }
+      @if (e.metadata; as m) {
+        <dl class="meta">
+          @if (m.takenAt) {
+            <dt>{{ 'admin.evidence.meta.takenAt' | transloco }}</dt><dd dir="ltr">{{ m.takenAt }}</dd>
+          }
+          @if (m.latitude != null && m.longitude != null) {
+            <dt>{{ 'admin.evidence.meta.position' | transloco }}</dt>
+            <dd dir="ltr">{{ m.latitude | number: '1.5-6' }}, {{ m.longitude | number: '1.5-6' }}
+              @if (m.altitude != null) { · {{ m.altitude | number: '1.0-0' }} m }</dd>
+          } @else {
+            <dt>{{ 'admin.evidence.meta.position' | transloco }}</dt><dd class="muted">{{ 'admin.evidence.meta.none' | transloco }}</dd>
+          }
+          @if (m.device) {
+            <dt>{{ 'admin.evidence.meta.device' | transloco }}</dt><dd dir="ltr">{{ m.device }}</dd>
+          }
+          @if (m.software) {
+            <dt>{{ 'admin.evidence.meta.software' | transloco }}</dt><dd dir="ltr">{{ m.software }}</dd>
+          }
+          @if (m.author) {
+            <dt>{{ 'admin.evidence.meta.author' | transloco }}</dt><dd>{{ m.author }}</dd>
+          }
+        </dl>
+        @if (m.tags?.length) {
+          <details>
+            <summary class="small">{{ 'admin.evidence.meta.all' | transloco: { n: m.tags!.length } }}</summary>
+            <table class="tags small" dir="ltr">
+              @for (t of m.tags; track $index) {
+                <tr><td class="muted">{{ t.directory }}</td><td>{{ t.name }}</td><td>{{ t.value }}</td></tr>
+              }
+            </table>
+          </details>
+        }
+      }
+      @if (e.sha256) {
+        <p class="small muted sha">{{ 'admin.evidence.sha256' | transloco }} <code dir="ltr">{{ e.sha256 }}</code></p>
       }
     </div>
   `,
@@ -75,6 +116,28 @@ export function megabytes(bytes: number | undefined): number {
     .spacer {
       flex: 1;
     }
+    .meta {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+      font-size: 0.9rem;
+    }
+    .meta dt {
+      color: var(--muted);
+    }
+    .meta dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .tags td {
+      padding: 2px 8px 2px 0;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .sha code {
+      overflow-wrap: anywhere;
+    }
   `,
 })
 export class EvidenceViewer implements OnDestroy {
@@ -84,6 +147,7 @@ export class EvidenceViewer implements OnDestroy {
   protected readonly megabytes = megabytes;
 
   protected readonly url = signal<string | null>(null);
+  protected readonly previewFailed = signal(false);
   protected readonly loading = signal(false);
   protected readonly error = signal<unknown>(null);
 
@@ -105,7 +169,14 @@ export class EvidenceViewer implements OnDestroy {
 
   protected filename(): string {
     const e = this.evidence();
-    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/quicktime': 'mov' };
+    const ext = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'image/heic': 'heic',
+      'video/mp4': 'mp4',
+      'video/quicktime': 'mov',
+    };
     return `preuve-${e.id!.slice(0, 8)}.${ext[e.mediaType as keyof typeof ext] ?? 'pdf'}`;
   }
 

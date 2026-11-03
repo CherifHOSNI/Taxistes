@@ -22,6 +22,7 @@
 		<bouncycastle.version>1.80</bouncycastle.version>
 		<awssdk.version>2.55.16</awssdk.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
+		<metadata-extractor.version>2.21.0</metadata-extractor.version>
 	</properties>
 
 	<dependencyManagement>
@@ -136,6 +137,12 @@
 		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>url-connection-client</artifactId>
+		</dependency>
+		<!-- reads EXIF/XMP/QuickTime metadata (date, GPS, device) of photos and videos, kept as evidence -->
+		<dependency>
+			<groupId>com.drewnoakes</groupId>
+			<artifactId>metadata-extractor</artifactId>
+			<version>${metadata-extractor.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.pdfbox</groupId>

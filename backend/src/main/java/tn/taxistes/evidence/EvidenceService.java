@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import tools.jackson.databind.ObjectMapper;
 import tn.taxistes.account.Secrets;
 import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.common.ApiException;
@@ -41,6 +42,7 @@ import tn.taxistes.common.TaxistesProperties;
 import tn.taxistes.evidence.EvidenceDtos.EvidenceAccessDto;
 import tn.taxistes.evidence.EvidenceDtos.EvidenceAccessPage;
 import tn.taxistes.evidence.EvidenceDtos.EvidenceDto;
+import tn.taxistes.evidence.EvidenceDtos.EvidenceMetadata;
 import tn.taxistes.evidence.EvidenceDtos.EvidenceStatus;
 import tn.taxistes.evidence.EvidenceDtos.EvidenceUploadGrant;
 import tn.taxistes.evidence.EvidenceDtos.EvidenceUploaded;
@@ -78,9 +80,17 @@ public class EvidenceService {
 	private final ReportRepository reports;
 	private final TaxistesProperties props;
 	private final TaxistesProperties.Evidence config;
+	private final EvidenceAvailability availability;
+	private final ObjectMapper json;
+	/** From {@code taxistes.evidence.require-review}; a field so tests can flip it. */
+	private boolean requireReview;
 
 	EvidenceService(JdbcClient jdbc, TransactionTemplate tx, EvidenceProcessor processor, EvidenceCipher cipher,
-			EvidenceStore store, ReportRepository reports, TaxistesProperties props) {
+			EvidenceStore store, ReportRepository reports, TaxistesProperties props, EvidenceAvailability availability,
+			ObjectMapper json) {
+		this.availability = availability;
+		this.json = json;
+		this.requireReview = props.evidence().requireReview();
 		this.jdbc = jdbc;
 		this.tx = tx;
 		this.processor = processor;
@@ -101,7 +111,7 @@ public class EvidenceService {
 	public Optional<EvidenceUploadGrant> grantFor(UUID reportId, ClientPlatform platform,
 			AttestationResult attestation) {
 		boolean app = platform == ClientPlatform.ANDROID || platform == ClientPlatform.IOS;
-		if (!app || attestation == null || !(attestation.isApp() || attestation == AttestationResult.NONE)
+		if (!availability.enabled() || !app || attestation == null || !(attestation.isApp() || attestation == AttestationResult.NONE)
 				|| config.maxFiles() <= 0) {
 			return Optional.empty();
 		}
@@ -118,6 +128,7 @@ public class EvidenceService {
 
 	public EvidenceUploaded upload(UUID reportId, String token, String contentType, long contentLength,
 			InputStream body) throws IOException {
+		requireEnabled();
 		EvidenceKind kind = EvidenceKind.ofMediaType(contentType)
 				.orElseThrow(() -> new ApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "evidence.type.unsupported"));
 		if (contentLength > processor.limit(kind)) {
@@ -135,6 +146,16 @@ public class EvidenceService {
 		finally {
 			EvidenceProcessor.deleteQuietly(file.dir());
 		}
+	}
+
+	private void requireEnabled() {
+		if (!availability.enabled()) {
+			throw ApiException.unavailable("evidence.disabled", 3600);
+		}
+	}
+
+	void requireReview(boolean required) {
+		this.requireReview = required;
 	}
 
 	/** Returns the number of files still allowed. {@code lock}: serialise concurrent uploads of one report. */
@@ -183,20 +204,29 @@ public class EvidenceService {
 			log.error("Could not store evidence for report {}", reportId, e);
 			throw ApiException.unavailable("evidence.store.unavailable", 60);
 		}
+		byte[] metadata = file.metadata() == null ? null
+				: cipher.sealSmall(json.writeValueAsBytes(file.metadata()), fileKey.raw(), id);
+		// without review (development), a file is accepted on arrival: verified profiles see it at once
 		jdbc.sql("""
-				INSERT INTO evidence (id, report_id, kind, media_type, size_bytes, duration_ms, storage_key, wrapped_key)
-				VALUES (:id, :report, :kind, :type, :size, :duration, :key, :wrapped)
+				INSERT INTO evidence (id, report_id, kind, media_type, size_bytes, sha256, metadata_enc, duration_ms,
+				                      storage_key, wrapped_key, status, reviewed_at)
+				VALUES (:id, :report, :kind, :type, :size, :sha, :metadata, :duration, :key, :wrapped, :status,
+				        CASE WHEN :status = 'ACCEPTED' THEN now() END)
 				""")
 				.param("id", id)
 				.param("report", reportId)
 				.param("kind", file.kind().name())
 				.param("type", file.mediaType())
 				.param("size", file.size())
+				.param("sha", file.sha256())
+				.param("metadata", metadata)
 				.param("duration", file.durationMs())
 				.param("key", key)
 				.param("wrapped", fileKey.wrapped())
+				.param("status", (requireReview ? EvidenceStatus.PENDING : EvidenceStatus.ACCEPTED).name())
 				.update();
-		return new EvidenceUploaded(id, file.kind(), file.mediaType(), file.size(), file.durationMs(), remaining - 1);
+		return new EvidenceUploaded(id, file.kind(), file.mediaType(), file.size(), file.durationMs(), file.sha256(),
+				remaining - 1);
 	}
 
 	private int countFor(UUID reportId) {
@@ -223,7 +253,7 @@ public class EvidenceService {
 	/** Every file of a report, for moderators. */
 	@Transactional(readOnly = true)
 	public List<EvidenceDto> forModeration(UUID reportId) {
-		return evidenceOf(List.of(reportId), false).getOrDefault(reportId, List.of());
+		return evidenceOf(List.of(reportId), false, true).getOrDefault(reportId, List.of());
 	}
 
 	@Transactional
@@ -300,6 +330,7 @@ public class EvidenceService {
 	 * answer is the same 404 otherwise, so it cannot tell what exists. Logged before a byte is sent.
 	 */
 	public Content open(UUID evidenceId, UUID staffId, StaffRole role) throws IOException {
+		requireEnabled();
 		Row row = row(evidenceId, false);
 		if (role == StaffRole.VERIFIED
 				&& (row.status() != EvidenceStatus.ACCEPTED || row.reportStatus() != ReportStatus.PUBLISHED)) {
@@ -346,24 +377,24 @@ public class EvidenceService {
 				.param("plate", normalized).param("limit", size).param("offset", (long) page * size)
 				.query(UUID.class).list();
 		long total = jdbc.sql("SELECT count(*) " + from).param("plate", normalized).query(Long.class).single();
-		return new VerifiedReportPage(verified(ids, locale), page, size, total);
+		return new VerifiedReportPage(verified(ids, locale, false), page, size, total);
 	}
 
 	@Transactional(readOnly = true)
 	public VerifiedReportDto verifiedReport(UUID reportId, Locale locale) {
-		return verified(List.of(reportId), locale).stream().findFirst()
+		return verified(List.of(reportId), locale, true).stream().findFirst()
 				.filter(r -> r.status() == ReportStatus.PUBLISHED && !r.evidence().isEmpty())
 				.orElseThrow(() -> ApiException.notFound("report.notFound"));
 	}
 
-	private List<VerifiedReportDto> verified(List<UUID> ids, Locale locale) {
+	private List<VerifiedReportDto> verified(List<UUID> ids, Locale locale, boolean withMetadata) {
 		if (ids.isEmpty()) {
 			return List.of();
 		}
 		String lang = SupportedLocales.contentLocale(locale);
 		Map<UUID, Report> byId = reports.findAllById(ids).stream()
 				.collect(Collectors.toMap(Report::getId, Function.identity()));
-		Map<UUID, List<EvidenceDto>> evidence = evidenceOf(ids, true);
+		Map<UUID, List<EvidenceDto>> evidence = evidenceOf(ids, true, withMetadata);
 		return ids.stream().filter(byId::containsKey).map(byId::get).map(r -> new VerifiedReportDto(r.getId(),
 				r.getIncidentTypeCode(), r.getVehicleKind(), r.getOccurredAt(), r.getCreatedAt(), r.getStatus(),
 				r.getRawPlate(), r.getRawTaxiNumber(), r.getTaxi() == null ? null : TaxiRefDto.of(r.getTaxi()),
@@ -371,26 +402,34 @@ public class EvidenceService {
 				r.getOtherDescription(), evidence.getOrDefault(r.getId(), List.of()))).toList();
 	}
 
-	private Map<UUID, List<EvidenceDto>> evidenceOf(List<UUID> reportIds, boolean acceptedOnly) {
+	private Map<UUID, List<EvidenceDto>> evidenceOf(List<UUID> reportIds, boolean acceptedOnly, boolean withMetadata) {
 		Map<UUID, List<EvidenceDto>> result = new LinkedHashMap<>();
 		jdbc.sql("""
-				SELECT id, report_id, kind, media_type, size_bytes, duration_ms, status, created_at, reviewed_at
+				SELECT id, report_id, kind, media_type, size_bytes, duration_ms, status, created_at, reviewed_at, sha256,
+				       wrapped_key, metadata_enc
 				FROM evidence WHERE report_id IN (:ids)""" + (acceptedOnly ? " AND status = 'ACCEPTED'" : "")
 				+ " ORDER BY created_at")
 				.param("ids", reportIds)
 				.query((rs, n) -> result.computeIfAbsent(rs.getObject("report_id", UUID.class),
-						k -> new ArrayList<>()).add(dto(rs)))
+						k -> new ArrayList<>()).add(dto(rs, withMetadata)))
 				.list();
 		return result;
 	}
 
-	private static EvidenceDto dto(ResultSet rs) throws SQLException {
-		int duration = rs.getInt("duration_ms");
+	private EvidenceDto dto(ResultSet rs, boolean withMetadata) throws SQLException {
+		UUID id = rs.getObject("id", UUID.class);
+		Integer duration = rs.getObject("duration_ms", Integer.class);
 		Timestamp reviewed = rs.getTimestamp("reviewed_at");
-		return new EvidenceDto(rs.getObject("id", UUID.class), EvidenceKind.valueOf(rs.getString("kind")),
-				rs.getString("media_type"), rs.getLong("size_bytes"), rs.wasNull() ? null : duration,
-				EvidenceStatus.valueOf(rs.getString("status")), rs.getTimestamp("created_at").toInstant(),
-				reviewed == null ? null : reviewed.toInstant());
+		EvidenceMetadata metadata = null;
+		byte[] sealed = rs.getBytes("metadata_enc");
+		if (withMetadata && sealed != null) {
+			byte[] fileKey = cipher.unwrap(rs.getBytes("wrapped_key"), id);
+			metadata = json.readValue(cipher.openSmall(sealed, fileKey, id), EvidenceMetadata.class);
+		}
+		return new EvidenceDto(id, EvidenceKind.valueOf(rs.getString("kind")), rs.getString("media_type"),
+				rs.getLong("size_bytes"), duration, EvidenceStatus.valueOf(rs.getString("status")),
+				rs.getTimestamp("created_at").toInstant(), reviewed == null ? null : reviewed.toInstant(),
+				rs.getString("sha256"), metadata);
 	}
 
 	@Transactional(readOnly = true)
@@ -417,6 +456,9 @@ public class EvidenceService {
 	 * could not delete stays listed and is retried next time.
 	 */
 	public int cleanup() {
+		if (!availability.enabled()) {
+			return 0; // the store can't be reached: keep the rows, so the files are deleted once it is configured
+		}
 		Instant before = Instant.now().minus(props.retention().reportIdentifiers());
 		List<Object[]> doomed = jdbc.sql("""
 				SELECT e.id, e.storage_key FROM evidence e LEFT JOIN report r ON r.id = e.report_id
@@ -454,6 +496,7 @@ public class EvidenceService {
 			case "image/jpeg" -> ".jpg";
 			case "image/png" -> ".png";
 			case "image/webp" -> ".webp";
+			case "image/heic" -> ".heic";
 			case "video/mp4" -> ".mp4";
 			case "video/quicktime" -> ".mov";
 			case "application/pdf" -> ".pdf";

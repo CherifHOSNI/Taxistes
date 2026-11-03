@@ -29,18 +29,7 @@ class ProductionStartupCheckTest {
 	static TaxistesProperties.Evidence evidence(String key, TaxistesProperties.Evidence.Store store,
 			TaxistesProperties.Evidence.S3 s3) {
 		return new TaxistesProperties.Evidence(key, java.time.Duration.ofHours(24), 3, null, null, null, null, store,
-				"data/evidence", s3);
-	}
-
-	@Test
-	void evidenceMustLiveOnAnotherHostOverHttps() {
-		var plainHttp = evidence("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", TaxistesProperties.Evidence.Store.S3,
-				new TaxistesProperties.Evidence.S3("http://garage:3900", "garage", "taxistes-evidence", "", "", true));
-
-		List<String> problems = new ProductionStartupCheck(props(GOOD, plainHttp), prodEnv()).problems();
-
-		assertThat(problems).hasSize(2);
-		assertThat(String.join("\n", problems)).contains("TAXISTES_EVIDENCE_S3_ENDPOINT", "_ACCESS_KEY");
+				"data/evidence", s3, true);
 	}
 
 	@Test
@@ -55,10 +44,9 @@ class ProductionStartupCheckTest {
 
 		List<String> problems = new ProductionStartupCheck(props(DEV, LOCAL_EVIDENCE), env).problems();
 
-		assertThat(problems).hasSize(9);
+		assertThat(problems).hasSize(7);
 		assertThat(String.join("\n", problems)).contains("TAXISTES_PEPPER", "TAXISTES_JWT_JWK", "TAXISTES_EMAIL_KEY",
-				"DB_PASSWORD", "TAXISTES_TRUST_PROXY", "http://localhost:4200", "Swagger", "TAXISTES_EVIDENCE_KEY",
-				"TAXISTES_EVIDENCE_STORE");
+				"DB_PASSWORD", "TAXISTES_TRUST_PROXY", "http://localhost:4200", "Swagger");
 		assertThatThrownBy(() -> check(DEV, env)).hasMessageStartingWith("Refusing to start under the prod profile");
 	}
 

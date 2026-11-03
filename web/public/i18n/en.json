@@ -503,7 +503,7 @@
       "files": "{{n}} file(s)",
       "heading": "Attached evidence",
       "logged": "Each opening is recorded with your account and organisation.",
-      "review": "Check each file: accept it if it concerns the incident; reject it (it will be deleted) if it is off-topic, illegal or shows other people. The note below is kept as the reason.",
+      "review": "Check each file: accept it if it concerns the incident; reject it (it will be deleted) if it is off-topic or illegal. The note below is kept as the reason.",
       "open": "Show",
       "openPdf": "Open the PDF",
       "download": "Download",
@@ -518,6 +518,17 @@
       "status": {
         "PENDING": "To review",
         "ACCEPTED": "Accepted"
+      },
+      "noPreview": "This browser can't preview it (HEIC photo): download the file.",
+      "sha256": "SHA-256 of the file as received:",
+      "meta": {
+        "takenAt": "Taken",
+        "position": "GPS position",
+        "none": "none in the file",
+        "device": "Device",
+        "software": "Software",
+        "author": "Author",
+        "all": "All metadata ({{n}})"
       }
     }
   },

@@ -1,9 +1,10 @@
 -- Phase 14: evidence (photos, videos, PDF documents) attached to reports.
 -- (The driver profiles of plan §9.13 move to V14.)
 --
--- Files are encrypted by the backend before they reach the store (local disk in development, an S3-compatible
--- host in production). Each file has its own key, wrapped with TAXISTES_EVIDENCE_KEY and kept here: deleting the
--- row makes the stored bytes unreadable even if deleting them from the store failed.
+-- Files are kept exactly as sent, metadata included (date, GPS position, device: part of the evidence), and are
+-- encrypted by the backend before they reach the store (local disk in development, an S3-compatible host in
+-- production). Each file has its own key, wrapped with TAXISTES_EVIDENCE_KEY and kept here: deleting the row makes
+-- the stored bytes unreadable even if deleting them from the store failed.
 
 -- ---------------------------------------------------------------------------
 -- Verified profiles: partner accounts (transport authority, lawyer, police…) created by an administrator.
@@ -30,7 +31,9 @@ CREATE TABLE evidence (
     report_id     uuid REFERENCES report(id) ON DELETE SET NULL,
     kind          varchar(10)  NOT NULL,           -- PHOTO | VIDEO | DOCUMENT
     media_type    varchar(40)  NOT NULL,           -- as detected from the bytes, never as declared
-    size_bytes    bigint       NOT NULL,           -- after metadata removal, before encryption
+    size_bytes    bigint       NOT NULL,           -- as sent, before encryption
+    sha256        varchar(64)  NOT NULL,           -- of the bytes as sent: shows the file was not altered since
+    metadata_enc  bytea,                           -- EXIF/QuickTime/PDF metadata as JSON, AES-GCM with the file key
     duration_ms   integer,                         -- videos only
     storage_key   varchar(80)  NOT NULL UNIQUE,
     wrapped_key   bytea        NOT NULL,           -- AES-GCM(evidence key, file key), bound to the id
