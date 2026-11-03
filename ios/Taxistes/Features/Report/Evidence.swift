@@ -1,4 +1,5 @@
 import AVFoundation
+import ImageIO
 import CoreTransferable
 import Foundation
 import Observation
@@ -32,9 +33,12 @@ final class Attachment: Identifiable {
     let file: URL
     let sizeBytes: Int
     let durationSeconds: Double?
+    /// Type of the original file, sent as is when it fits.
+    let mediaType: String?
     var state = State.waiting
 
-    init(kind: EvidenceKind, name: String, file: URL, sizeBytes: Int, durationSeconds: Double?) {
+    init(kind: EvidenceKind, name: String, file: URL, sizeBytes: Int, durationSeconds: Double?, mediaType: String? = nil) {
+        self.mediaType = mediaType
         self.kind = kind
         self.name = name
         self.file = file
@@ -80,13 +84,16 @@ enum EvidenceFiles {
         if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
             guard let movie = try? await item.loadTransferable(type: PickedMovie.self) else { return nil }
             let seconds = try? await AVURLAsset(url: movie.url).load(.duration).seconds
+            let type = movie.url.pathExtension.lowercased() == "mp4" ? "video/mp4" : "video/quicktime"
             return Attachment(kind: .video, name: movie.url.lastPathComponent, file: movie.url, sizeBytes: size(movie.url),
-                              durationSeconds: seconds)
+                              durationSeconds: seconds, mediaType: type)
         }
+        // the original bytes (HEIC or JPEG), with their EXIF: date, position, device
         guard let data = try? await item.loadTransferable(type: Data.self) else { return nil }
         let file = FileManager.default.temporaryDirectory.appending(path: "evidence-\(UUID().uuidString).img")
         guard (try? data.write(to: file)) != nil else { return nil }
-        return Attachment(kind: .photo, name: "Photo", file: file, sizeBytes: data.count, durationSeconds: nil)
+        return Attachment(kind: .photo, name: "Photo", file: file, sizeBytes: data.count, durationSeconds: nil,
+                          mediaType: photoType(data))
     }
 
     /// A PDF from the Files app: copied while we may read it (security-scoped URL).
@@ -98,29 +105,64 @@ enum EvidenceFiles {
         return Attachment(kind: .document, name: url.lastPathComponent, file: copy, sizeBytes: size(copy), durationSeconds: nil)
     }
 
-    /// What is sent: photos re-encoded as JPEG (upright, no EXIF, so no GPS), videos re-encoded to 720p with
-    /// location metadata filtered out, PDFs as they are. The server removes metadata again whatever we send.
+    /// What is sent: the original whenever it fits, so its metadata (date, GPS position, device) and fingerprint
+    /// are the phone's: they are part of the evidence. A photo over 5 MB is re-encoded as JPEG with its metadata
+    /// copied; a video over 30 MB is re-exported at 720p with its metadata. PDFs are sent as they are.
     static func prepare(_ a: Attachment) async throws -> (Data, String) {
         switch a.kind {
-        case .photo: return (try photo(a.file), "image/jpeg")
+        case .photo:
+            if let type = a.mediaType, a.sizeBytes <= EvidenceLimits.maxPhotoBytes {
+                return (try Data(contentsOf: a.file), type)
+            }
+            return (try photo(a.file), "image/jpeg")
         case .document: return (try Data(contentsOf: a.file), "application/pdf")
-        case .video: return (try await video(a.file), "video/mp4")
+        case .video:
+            if let type = a.mediaType, a.sizeBytes <= EvidenceLimits.maxVideoBytes {
+                return (try Data(contentsOf: a.file), type)
+            }
+            return (try await video(a.file), "video/mp4")
         }
     }
 
+    /// The type of the original bytes, or nil for one the server doesn't take (then it is re-encoded as JPEG).
+    nonisolated static func photoType(_ data: Data) -> String? {
+        let b = [UInt8](data.prefix(12))
+        guard b.count >= 12 else { return nil }
+        if b[0] == 0xFF, b[1] == 0xD8, b[2] == 0xFF { return "image/jpeg" }
+        if b[0] == 0x89, b[1] == 0x50, b[2] == 0x4E, b[3] == 0x47 { return "image/png" }
+        let ascii = { (from: Int) in String(bytes: b[from..<from + 4], encoding: .isoLatin1) ?? "" }
+        if ascii(0) == "RIFF", ascii(8) == "WEBP" { return "image/webp" }
+        if ascii(4) == "ftyp", ["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1"].contains(ascii(8)) {
+            return "image/heic"
+        }
+        return nil
+    }
+
+    /// At most 2048 px, upright, JPEG, with the original's metadata (EXIF, GPS, TIFF) carried over.
     private static func photo(_ file: URL) throws -> Data {
-        guard let image = UIImage(contentsOfFile: file.path) else { throw CocoaError(.fileReadCorruptFile) }
-        let side = max(image.size.width, image.size.height)
-        let scale = min(1, EvidenceLimits.photoMaxSide / side)
-        let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        // drawing applies the orientation, and the JPEG written from the result carries no metadata
-        let upright = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-        var quality: CGFloat = 0.88
+        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { throw CocoaError(.fileReadCorruptFile) }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: EvidenceLimits.photoMaxSide,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        var properties = (CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]) ?? [:]
+        properties[kCGImagePropertyOrientation] = 1 // the pixels are already upright
+        properties[kCGImagePropertyPixelWidth] = nil
+        properties[kCGImagePropertyPixelHeight] = nil
+        var quality = 0.88
         while true {
-            guard let data = upright.jpegData(compressionQuality: quality) else { throw CocoaError(.fileWriteUnknown) }
-            if data.count <= EvidenceLimits.maxPhotoBytes || quality < 0.3 { return data }
+            let data = NSMutableData()
+            guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            properties[kCGImageDestinationLossyCompressionQuality] = quality
+            CGImageDestinationAddImage(destination, image, properties as CFDictionary)
+            guard CGImageDestinationFinalize(destination) else { throw CocoaError(.fileWriteUnknown) }
+            if data.length <= EvidenceLimits.maxPhotoBytes || quality < 0.3 { return data as Data }
             quality -= 0.12
         }
     }
@@ -141,8 +183,8 @@ enum EvidenceFiles {
             throw CocoaError(.fileReadUnsupportedScheme)
         }
         session.shouldOptimizeForNetworkUse = true
-        // drops the location and other identifying metadata items
-        session.metadataItemFilter = .forSharing()
+        // keep the date, position and device of the original: they are part of the evidence
+        session.metadata = (try? await session.asset.load(.metadata)) ?? []
         if #available(iOS 18, *) {
             try await session.export(to: out, as: .mp4)
         } else {
@@ -203,8 +245,10 @@ struct EvidencePickerSection: View {
             }
             if draft.attachments.count < EvidenceLimits.maxFiles {
                 HStack {
+                    // the shared library and the current encoding hand over the original file, metadata included
                     PhotosPicker(selection: $picked, maxSelectionCount: EvidenceLimits.maxFiles - draft.attachments.count,
-                                 matching: .any(of: [.images, .videos])) {
+                                 matching: .any(of: [.images, .videos]), preferredItemEncoding: .current,
+                                 photoLibrary: .shared()) {
                         Label(l.t("evidence.addMedia"), systemImage: "photo.on.rectangle")
                     }
                     .buttonStyle(.secondary)

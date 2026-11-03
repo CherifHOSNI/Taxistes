@@ -3710,19 +3710,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to 3 photos, videos (30 s) or PDF documents (5 MB). Never public: moderators check them, then only verified profiles (authority, lawyer…) can see them. Location and device details are removed. Don’t film other passengers."
+            "value": "Up to 3 photos, videos (30 s) or PDF documents (5 MB). Never public: moderators check them, then only verified profiles (authority, lawyer…) can see them. The date, place and device recorded in each file are kept as proof. Don’t film other passengers."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jusqu’à 3 photos, vidéos (30 s) ou documents PDF (5 Mo). Jamais publiées : les modérateurs les vérifient, puis seuls les profils vérifiés (autorité, avocat…) peuvent les voir. La position et les informations de l’appareil sont retirées. Ne filmez pas d’autres passagers."
+            "value": "Jusqu’à 3 photos, vidéos (30 s) ou documents PDF (5 Mo). Jamais publiées : les modérateurs les vérifient, puis seuls les profils vérifiés (autorité, avocat…) peuvent les voir. La date, le lieu et l’appareil enregistrés dans chaque fichier sont gardés comme preuve. Ne filmez pas d’autres passagers."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حتى 3 تصاور، فيديوات (30 ثانية) ولا وثائق PDF (5 ميغا). ما يتنشروش: المراقبين يثبتو فيهم، ومن بعد كان الحسابات الموثّقة (سلطة، محامي…) تنجّم تشوفهم. البلاصة ومعلومات التليفون يتنحّاو. ما تصوّرش ركّاب أخرين."
+            "value": "حتى 3 تصاور، فيديوات (30 ثانية) ولا وثائق PDF (5 ميغا). ما يتنشروش: المراقبين يثبتو فيهم، ومن بعد كان الحسابات الموثّقة (سلطة، محامي…) تنجّم تشوفهم. التاريخ والبلاصة والجهاز المسجّلين في كل ملف يتخبّاو كإثبات. ما تصوّرش ركّاب أخرين."
           }
         }
       }
