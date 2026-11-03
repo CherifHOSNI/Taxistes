@@ -32,10 +32,11 @@ extension APIClient {
     // MARK: Public reads
 
     /// Problems and praise; the server lists problems only unless asked.
-    func incidentTypes() async throws -> [IncidentType] {
+    /// In the given language rather than the current one, so a slow answer can't come back in another language.
+    func incidentTypes(language: AppLanguage? = nil) async throws -> [IncidentType] {
         try await send(APIRequest(path: "api/v1/incident-types", query: [
             URLQueryItem(name: "polarity", value: "ALL"), URLQueryItem(name: "vehicleKind", value: "ALL"),
-        ]))
+        ], headers: language.map { ["Accept-Language": $0.apiCode] } ?? [:]))
     }
 
     func taxiRanking() async throws -> TaxiRanking {

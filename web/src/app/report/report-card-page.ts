@@ -10,6 +10,7 @@ import { API, FlagReason, PublicApi, ReportCard } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData, typeColor } from '../core/reference-data';
+import { PlateView } from '../shared/plate-view';
 import { ReliabilityBadge } from '../shared/reliability-badge';
 import { Turnstile } from '../shared/turnstile';
 
@@ -19,7 +20,7 @@ const COMMENT_MAX = 500;
 /** Public card: type, date, area (never a quartier), coarse position, the author's pseudonym. Never free text. */
 @Component({
   selector: 'app-report-card-page',
-  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, ReliabilityBadge, Turnstile],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, PlateView, ReliabilityBadge, Turnstile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page page-narrow">
@@ -43,6 +44,14 @@ const COMMENT_MAX = 500;
           <dl class="facts">
             <dt>{{ 'vehicle.label' | transloco }}</dt>
             <dd>{{ 'vehicle.' + (r.vehicleKind ?? 'TAXI') | transloco }}</dd>
+            @if (r.taxi?.plate) {
+              <dt>{{ 'taxi.plate' | transloco }}</dt>
+              <dd data-testid="card-plate"><app-plate [plate]="r.taxi!.plate!" [lang]="lang()" /></dd>
+            }
+            @if (r.taxi?.taxiNumber) {
+              <dt>{{ 'taxi.number' | transloco }}</dt>
+              <dd data-testid="card-number"><bdi>{{ r.taxi!.taxiNumber }}</bdi></dd>
+            }
             <dt>{{ 'card.when' | transloco }}</dt>
             <dd>{{ r.occurredAt | date: 'medium' : undefined : lang() }}</dd>
             <dt>{{ 'card.where' | transloco }}</dt>
@@ -57,6 +66,12 @@ const COMMENT_MAX = 500;
             <dt>{{ 'card.reliability' | transloco }}</dt>
             <dd>{{ 'reliability.' + r.reliability | transloco }} · <span class="muted small">{{ 'reliability.hint' | transloco }}</span></dd>
           </dl>
+          @if (r.taxi; as taxi) {
+            <p>
+              <a class="btn" routerLink="/taxi" [queryParams]="taxi.plate ? { plate: taxi.plate } : { number: taxi.taxiNumber }"
+                data-testid="card-open-taxi">{{ 'card.openTaxi' | transloco }}</a>
+            </p>
+          }
           <p class="alert small">{{ 'card.privacy' | transloco }}</p>
           @if (statsArea(r); as area) {
             <p class="small">

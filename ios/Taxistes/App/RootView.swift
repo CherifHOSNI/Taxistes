@@ -17,6 +17,9 @@ struct RootView: View {
                 MainTabView()
             }
         }
+        // Rebuilt on a language change: UIKit-backed views (tab and navigation bars, lists, text fields) keep
+        // the direction they were created with, so French after Arabic stayed laid out right to left.
+        .id(l.language)
         .environment(\.locale, l.locale)
         .environment(\.layoutDirection, l.language.layoutDirection)
         .tint(Theme.ink)

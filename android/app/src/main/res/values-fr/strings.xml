@@ -31,6 +31,9 @@
     <string name="card_mode">Précision</string>
     <string name="card_unknown_place">Non indiqué</string>
     <string name="card_privacy">Seul le pseudonyme de l\'auteur est affiché, s\'il a un compte. Le texte libre, sa vraie identité et la position exacte ne sont jamais publiés.</string>
+    <string name="card_taxi_number">Numéro du taxi</string>
+    <string name="card_open_taxi">Voir la fiche de ce taxi</string>
+    <string name="taxi_ref_missing">La fiche de ce taxi n\'est plus disponible.</string>
     <string name="report_title">Signaler</string>
     <string name="report_step">Étape %1$d sur %2$d</string>
     <string name="report_taxi_title">Quel taxi ?</string>

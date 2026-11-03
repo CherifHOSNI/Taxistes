@@ -55,6 +55,14 @@ struct ReportCardView: View {
         Card {
             row(l.t("vehicle.label"), l.t("vehicle.\(card.vehicleKind ?? VehicleKind.taxi.rawValue)"))
             Divider()
+            if let plate = card.taxi?.plate {
+                row(l.t("taxi.plate"), Plate.display(plate), leftToRight: true)
+                Divider()
+            }
+            if let number = card.taxi?.taxiNumber {
+                row(l.t("taxi.number"), number, leftToRight: true)
+                Divider()
+            }
             row(l.t("card.when"), card.occurredAt.map(l.dateTime) ?? "—")
             Divider()
             row(l.t("card.where"), place(card))
@@ -62,6 +70,13 @@ struct ReportCardView: View {
             row(l.t("card.author"), card.author ?? l.t("card.anonymous"))
             Divider()
             row(l.t("card.precision"), l.t("precision.\(card.locationMode?.rawValue ?? "NONE")"))
+        }
+        if let taxi = card.taxi {
+            NavigationLink { TaxiRefView(ref: taxi) } label: {
+                Label(l.t("card.openTaxi"), systemImage: "car")
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("card.openTaxi")
         }
         Label(l.t("card.privacy"), systemImage: "lock.shield")
             .font(.footnote).foregroundStyle(Theme.secondary)
@@ -83,11 +98,13 @@ struct ReportCardView: View {
         return names.isEmpty ? l.t("card.unknownPlace") : Array(NSOrderedSet(array: names)).compactMap { $0 as? String }.joined(separator: ", ")
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
+    /// `leftToRight` for plates and numbers, which read the same way in Arabic.
+    private func row(_ label: String, _ value: String, leftToRight: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).font(.subheadline).foregroundStyle(Theme.secondary)
             Spacer()
             Text(value).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink).multilineTextAlignment(.trailing)
+                .environment(\.layoutDirection, leftToRight ? .leftToRight : l.language.layoutDirection)
         }
     }
 

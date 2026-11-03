@@ -1229,6 +1229,17 @@ export interface components {
              * @enum {string}
              */
             vehicleKind?: "TAXI" | "COLLECTIVE" | "LOUAGE";
+            /** @description The taxi, only when its page is public (visibility threshold, plan §9.12); NULL otherwise or when the report names no taxi */
+            taxi?: components["schemas"]["TaxiRefDto"];
+        };
+        /** @description The taxi a public report is about: enough to recognise it and open its page */
+        TaxiRefDto: {
+            /** Format: uuid */
+            id?: string;
+            /** @example 123TU4567 */
+            plate?: string;
+            /** @example 42 */
+            taxiNumber?: string;
         };
         /** @description Published reports of one taxi, latest first, as public cards */
         TaxiReportPage: {
