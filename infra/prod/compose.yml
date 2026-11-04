@@ -50,6 +50,11 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       # the free plan's pooler allows few server connections per project; keep room for backups
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      # Supabase's "automatic RLS" option puts a function (rls_auto_enable) in public, so Flyway finds a non-empty
+      # schema without its history: start the history at version 0 and apply V1… as usual. No effect once the
+      # history table exists.
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SPRING_FLYWAY_BASELINE_VERSION: "0"
       TAXISTES_PEPPER: ${TAXISTES_PEPPER:?set TAXISTES_PEPPER in .env}
       TAXISTES_JWT_JWK: ${TAXISTES_JWT_JWK:?set TAXISTES_JWT_JWK in .env}
       TAXISTES_EMAIL_KEY: ${TAXISTES_EMAIL_KEY:?set TAXISTES_EMAIL_KEY in .env}
