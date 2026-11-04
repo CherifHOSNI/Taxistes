@@ -5,18 +5,26 @@
 #
 # Only Caddy publishes ports. The API and the database are on networks nobody outside can reach, which is
 # what makes TAXISTES_TRUST_PROXY=true safe: every X-Forwarded-For the API sees was written by Caddy or nginx.
+#
+# Database: Supabase by default (DB_HOST … in .env, README.md "Database on Supabase"). The local PostGIS
+# container below only starts with the `localdb` profile (COMPOSE_PROFILES=localdb in .env), to go back to it
+# or to copy its data to Supabase (migrate-to-supabase.sh).
 name: taxistes-prod
 
 services:
   db:
-    image: postgis/postgis:16-3.5
+    # 16/dbdata: the database the API ran on before Supabase. 17/dbdata17: the daily copy of Supabase
+    # (sync-from-supabase.sh), same major version as Supabase so its dumps restore. .env.example explains the switch.
+    image: postgis/postgis:${LOCAL_PG_MAJOR:-16}-3.5
+    profiles: [localdb]
     restart: unless-stopped
     environment:
       POSTGRES_DB: taxistes
       POSTGRES_USER: taxistes
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      # the password the local volume was created with (only used on its first start)
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-${DB_PASSWORD}}
     volumes:
-      - dbdata:/var/lib/postgresql/data
+      - ${LOCAL_DB_VOLUME:-dbdata}:/var/lib/postgresql/data
     networks: [data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U taxistes -d taxistes"]
@@ -31,11 +39,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        # absent unless COMPOSE_PROFILES=localdb
+        required: false
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
-      DB_URL: jdbc:postgresql://db:5432/taxistes
-      DB_USERNAME: taxistes
-      DB_PASSWORD: ${DB_PASSWORD}
+      # Supabase: the Supavisor pooler in *session* mode (port 5432), which is reachable over IPv4 and keeps
+      # server-side prepared statements working (transaction mode, port 6543, does not)
+      DB_URL: jdbc:postgresql://${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-taxistes}?sslmode=${DB_SSLMODE:-disable}
+      DB_USERNAME: ${DB_USERNAME:-taxistes}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      # the free plan's pooler allows few server connections per project; keep room for backups
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${DB_POOL_SIZE:-5}
       TAXISTES_PEPPER: ${TAXISTES_PEPPER:?set TAXISTES_PEPPER in .env}
       TAXISTES_JWT_JWK: ${TAXISTES_JWT_JWK:?set TAXISTES_JWT_JWK in .env}
       TAXISTES_EMAIL_KEY: ${TAXISTES_EMAIL_KEY:?set TAXISTES_EMAIL_KEY in .env}
@@ -130,5 +144,6 @@ networks:
 
 volumes:
   dbdata:
+  dbdata17:
   caddy_data:
   caddy_config:
