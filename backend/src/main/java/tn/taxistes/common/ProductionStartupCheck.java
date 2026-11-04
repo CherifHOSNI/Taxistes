@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
  * would otherwise just log a warning: development secrets, an ephemeral JWT key (everyone signed out at each
  * restart), the default database password, browser origins that are not HTTPS, or a proxy whose client
  * addresses are ignored (every visitor would then share one rate-limit bucket).
+ * Evidence settings don't stop the start: {@code EvidenceAvailability} switches evidence off instead.
  * Attestation settings are checked by {@code AttestationStartupCheck}.
  */
 @Component

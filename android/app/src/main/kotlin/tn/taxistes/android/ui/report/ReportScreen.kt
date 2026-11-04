@@ -97,7 +97,7 @@ fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: 
     val leave = if (ui.positive) onDoneToHome else onDoneToMap
 
     if (ui.queued) {
-        Queued(onAnother = vm::reset, onMap = { vm.reset(); leave() })
+        Queued(evidenceDropped = ui.attachments.isNotEmpty(), onAnother = vm::reset, onMap = { vm.reset(); leave() })
         return
     }
     ui.created?.let { created ->
@@ -108,7 +108,8 @@ fun ReportScreen(startPositive: Boolean, onDoneToMap: () -> Unit, onDoneToHome: 
         }
         Done(ui.positive, created.status?.value == "PUBLISHED", created.area?.name, !created.maskedData.isNullOrEmpty(),
             vm.signedIn, summary, onAnother = vm::reset,
-            onLeave = { vm.reset(); leave() }, onEmergency = onEmergency, onRights = onRights)
+            onLeave = { vm.reset(); leave() }, onEmergency = onEmergency, onRights = onRights,
+            evidence = { EvidenceProgress(ui, vm::uploadAttachments) })
         return
     }
 
@@ -329,12 +330,15 @@ private fun SendStep(ui: ReportUi, vm: ReportViewModel) {
         Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(if (vm.signedIn) R.string.report_linked else R.string.report_anonymous), style = MaterialTheme.typography.bodySmall)
     }
+    EvidencePicker(ui, vm)
+    if (ui.showErrors && ui.attachmentProblem) Text(stringResource(R.string.evidence_fix), color = MaterialTheme.colorScheme.error)
     ui.error?.let { ErrorCard(it) }
 }
 
 @Composable
 private fun Done(positive: Boolean, published: Boolean, area: String?, masked: Boolean, signedIn: Boolean,
-                 summary: ReportSummary?, onAnother: () -> Unit, onLeave: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit) {
+                 summary: ReportSummary?, onAnother: () -> Unit, onLeave: () -> Unit, onEmergency: () -> Unit, onRights: () -> Unit,
+                 evidence: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         Icon(Icons.Default.CheckCircle, null, tint = if (positive) Tokens.Good else Tokens.Success, modifier = Modifier.size(56.dp))
@@ -357,6 +361,7 @@ private fun Done(positive: Boolean, published: Boolean, area: String?, masked: B
         }
         Text(stringResource(if (signedIn) R.string.report_linked else R.string.report_anonymous), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        evidence()
         Button(colors = taxiButton(), onClick = onLeave) {
             Text(stringResource(if (positive) R.string.report_done_home else R.string.report_done_map))
         }
@@ -374,12 +379,15 @@ private fun Done(positive: Boolean, published: Boolean, area: String?, masked: B
 }
 
 @Composable
-private fun Queued(onAnother: () -> Unit, onMap: () -> Unit) {
+private fun Queued(evidenceDropped: Boolean, onAnother: () -> Unit, onMap: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         Icon(Icons.Default.CloudUpload, null, tint = Tokens.Warning, modifier = Modifier.size(56.dp))
         Text(stringResource(R.string.report_queued_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(stringResource(R.string.report_queued_body), textAlign = TextAlign.Center)
+        // the upload right comes with the server's answer: files can't wait in the outbox
+        if (evidenceDropped) Text(stringResource(R.string.evidence_offline), textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall)
         Button(colors = taxiButton(), onClick = onMap) { Text(stringResource(R.string.report_done_map)) }
         OutlinedButton(onClick = onAnother) { Text(stringResource(R.string.report_done_another)) }
     }

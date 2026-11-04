@@ -24,6 +24,8 @@ tags:
 - name: Staff
   description: "Moderator and administrator accounts: password + authenticator app\
     \ (TOTP). Separate from citizen accounts; staff tokens only work under /api/v1/admin."
+- name: Evidence (staff)
+  description: Evidence for verified profiles (VERIFIED) and its review (MODERATOR)
 - name: Areas
   description: "Gazetteer: governorates, délégations, municipalités and quartiers\
     \ (public)"
@@ -31,6 +33,9 @@ tags:
   description: Review queue for staff (MODERATOR or ADMIN)
 - name: Help
   description: Passenger help (public)
+- name: Evidence
+  description: "Photos, videos and PDF documents attached to a report by the app that\
+    \ sent it"
 - name: Auth
   description: "Anonymous device accounts. The device keeps an EC P-256 private key\
     \ (Secure Enclave, Android Keystore or a non-extractable WebCrypto key) and proves\
@@ -179,6 +184,115 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Unknown or not published
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/reports/{id}/evidence:
+    post:
+      tags:
+      - Evidence
+      summary: Attach one file to a report
+      description: "The raw bytes of one file, with its type in `Content-Type`, and\
+        \ the token returned with the new report (`evidenceUpload.token`) in `X-Evidence-Token`.\
+        \ Only attested Android and iOS apps receive a token. Photos (JPEG, PNG, WebP,\
+        \ HEIC) and PDFs up to 5 MB, videos up to 30 MB and 30 s, 3 files per report.\
+        \ The file is kept as sent, metadata included (date, GPS position, device:\
+        \ part of the evidence), with its SHA-256, and encrypted. It is never public:\
+        \ verified profiles see it once accepted. Send it without an Authorization\
+        \ header."
+      operationId: upload
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Evidence-Token
+        in: header
+        description: From evidenceUpload.token of the new report
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+          image/heic:
+            schema:
+              type: string
+              format: binary
+          video/mp4:
+            schema:
+              type: string
+              format: binary
+          video/quicktime:
+            schema:
+              type: string
+              format: binary
+          application/pdf:
+            schema:
+              type: string
+              format: binary
+        required: true
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceUploaded"
+        "400":
+          description: Empty body (`evidence.empty`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: "Token missing, wrong or expired (`evidence.token.*`)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: The report already has its maximum of files (`evidence.limit`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          description: File too large (`evidence.tooLarge`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "415":
+          description: "Not a JPEG, PNG, WebP, HEIC, MP4, MOV or PDF, or not what\
+            \ Content-Type says"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Damaged or encrypted file, or a video longer than 30 s"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Evidence is switched off (`evidence.disabled`) or its store
+            is unreachable
           content:
             application/problem+json:
               schema:
@@ -515,6 +629,12 @@ paths:
               $ref: "#/components/schemas/CreateStaffRequest"
         required: true
       responses:
+        "400":
+          description: A VERIFIED account without its organisation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "409":
           description: This e-mail already has an account
           content:
@@ -646,6 +766,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ModerationReportDto"
+  /api/v1/admin/evidence/{id}/reject:
+    post:
+      tags:
+      - Evidence (staff)
+      summary: "Reject a file: it is detached and deleted (MODERATOR)"
+      operationId: reject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectEvidenceRequest"
+      responses:
+        "404":
+          description: Unknown file
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "204":
+          description: No Content
+  /api/v1/admin/evidence/{id}/accept:
+    post:
+      tags:
+      - Evidence (staff)
+      summary: "Accept a file: verified profiles can see it once its report is published\
+        \ (MODERATOR)"
+      operationId: accept
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: Unknown file
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceDto"
   /api/v1/admin/auth/setup/start:
     post:
       tags:
@@ -1278,6 +1452,7 @@ paths:
           enum:
           - PENDING
           - FLAGGED
+          - EVIDENCE
           - HIDDEN
           - ALL
       - name: platform
@@ -1349,6 +1524,123 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StaffDto"
+  /api/v1/admin/evidence/{id}/content:
+    get:
+      tags:
+      - Evidence (staff)
+      summary: "The bytes of one file (VERIFIED: accepted files of published reports\
+        \ only)"
+      description: "Every call is recorded in the access log. Sent as an attachment,\
+        \ never cached."
+      operationId: content
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "The file, decrypted"
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: "Unknown, or not visible to this account"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/admin/evidence/reports:
+    get:
+      tags:
+      - Evidence (staff)
+      summary: "Published reports with accepted evidence, latest first (VERIFIED)"
+      operationId: reports_1
+      parameters:
+      - name: plate
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifiedReportPage"
+  /api/v1/admin/evidence/reports/{id}:
+    get:
+      tags:
+      - Evidence (staff)
+      summary: One published report and its accepted evidence (VERIFIED)
+      operationId: report
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: "Unknown, not published, or without accepted evidence"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifiedReportDto"
+  /api/v1/admin/evidence/access-log:
+    get:
+      tags:
+      - Evidence (staff)
+      summary: "Who opened which file, latest first (ADMIN)"
+      operationId: accessLog
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceAccessPage"
   /api/v1/me/reports/{id}:
     delete:
       tags:
@@ -1499,6 +1791,36 @@ components:
           - MUNICIPALITY
           - SECTOR
           - NEIGHBOURHOOD
+    EvidenceUploadGrant:
+      type: object
+      description: "Returned with a new report sent from an attested app: attach up\
+        \ to maxFiles files with POST /reports/{id}/evidence and this token in X-Evidence-Token,\
+        \ until expiresAt."
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        maxFiles:
+          type: integer
+          format: int32
+        maxPhotoBytes:
+          type: integer
+          format: int64
+          description: "Bytes allowed per photo (JPEG, PNG, WebP, HEIC)"
+        maxDocumentBytes:
+          type: integer
+          format: int64
+          description: Bytes allowed per PDF document
+        maxVideoBytes:
+          type: integer
+          format: int64
+          description: "Bytes allowed per video (MP4, MOV)"
+        maxVideoSeconds:
+          type: integer
+          format: int64
+          description: Seconds allowed per video
     ReportCreatedResponse:
       type: object
       properties:
@@ -1539,6 +1861,10 @@ components:
             - EMAIL
             - LINK
             - ACCOUNT
+        evidenceUpload:
+          $ref: "#/components/schemas/EvidenceUploadGrant"
+          description: "Right to attach evidence files; only for reports sent from\
+            \ an attested Android or iOS app, NULL otherwise"
     FlagRequest:
       type: object
       properties:
@@ -1557,6 +1883,35 @@ components:
           minLength: 0
       required:
       - reason
+    EvidenceUploaded:
+      type: object
+      description: "A file attached to a report, stored as sent (metadata included)\
+        \ and encrypted."
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - PHOTO
+          - VIDEO
+          - DOCUMENT
+        mediaType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        durationMs:
+          type: integer
+          format: int32
+        sha256:
+          type: string
+          description: "SHA-256 of the bytes received, hex"
+        remaining:
+          type: integer
+          format: int32
+          description: Files still allowed on this report
     EmailRequest:
       type: object
       properties:
@@ -1813,8 +2168,15 @@ components:
         role:
           type: string
           enum:
+          - VERIFIED
           - MODERATOR
           - ADMIN
+        organisation:
+          type: string
+          description: "Required for VERIFIED: the organisation the person works for"
+          example: Ministère du Transport
+          maxLength: 120
+          minLength: 0
       required:
       - email
       - role
@@ -1829,8 +2191,12 @@ components:
         role:
           type: string
           enum:
+          - VERIFIED
           - MODERATOR
           - ADMIN
+        organisation:
+          type: string
+          description: Who a VERIFIED profile works for
         createdAt:
           type: string
           format: date-time
@@ -1865,6 +2231,8 @@ components:
           - REMOVE
           - DISMISS_FLAGS
           - AUTO_HIDE
+          - EVIDENCE_ACCEPTED
+          - EVIDENCE_REJECTED
         expectedStatus:
           type: string
           description: Status the moderator saw; 409 if it changed meanwhile
@@ -1892,6 +2260,8 @@ components:
           - REMOVE
           - DISMISS_FLAGS
           - AUTO_HIDE
+          - EVIDENCE_ACCEPTED
+          - EVIDENCE_REJECTED
         fromStatus:
           type: string
           enum:
@@ -1916,6 +2286,81 @@ components:
         createdAt:
           type: string
           format: date-time
+    EvidenceDto:
+      type: object
+      description: "One file, for staff and verified profiles; its bytes come from\
+        \ /admin/evidence/{id}/content"
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - PHOTO
+          - VIDEO
+          - DOCUMENT
+        mediaType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        durationMs:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+          - PENDING
+          - ACCEPTED
+        createdAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type: string
+          format: date-time
+          description: "When it was accepted (by a moderator, or on arrival when review\
+            \ is off); NULL while PENDING"
+        sha256:
+          type: string
+          description: "SHA-256 of the file as received, hex: the downloaded file\
+            \ must match it"
+        metadata:
+          $ref: "#/components/schemas/EvidenceMetadata"
+          description: What the file says about itself; only on single-report views
+    EvidenceMetadata:
+      type: object
+      description: "Metadata read from the file as received (EXIF, QuickTime/MP4,\
+        \ PDF information). The summary fields are NULL when the file does not carry\
+        \ them: phones and pickers often drop the position."
+      properties:
+        takenAt:
+          type: string
+          description: "When it was taken or created, as the file writes it"
+          example: 2026:11:03 10:41:07 +01:00
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        altitude:
+          type: number
+          format: double
+          description: Metres
+        device:
+          type: string
+          example: Apple iPhone 15
+        software:
+          type: string
+        author:
+          type: string
+          description: PDF author
+        tags:
+          type: array
+          description: "Every tag read, for the record"
+          items:
+            $ref: "#/components/schemas/MetadataTag"
     FlagDto:
       type: object
       properties:
@@ -1941,6 +2386,15 @@ components:
         createdAt:
           type: string
           format: date-time
+    MetadataTag:
+      type: object
+      properties:
+        directory:
+          type: string
+        name:
+          type: string
+        value:
+          type: string
     ModerationReportDto:
       type: object
       description: "Everything moderators may see. Never shown to the public: free\
@@ -2023,6 +2477,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ActionDto"
+        evidence:
+          type: array
+          description: "Attached files, any status"
+          items:
+            $ref: "#/components/schemas/EvidenceDto"
     Span:
       type: object
       properties:
@@ -2032,6 +2491,14 @@ components:
         end:
           type: integer
           format: int32
+    RejectEvidenceRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          description: "Why, for the moderation log"
+          maxLength: 500
+          minLength: 0
     SetupTokenRequest:
       type: object
       properties:
@@ -2636,6 +3103,11 @@ components:
           - TAXI
           - COLLECTIVE
           - LOUAGE
+        evidenceCount:
+          type: integer
+          format: int32
+          description: Evidence files attached to it (seen by moderators and verified
+            profiles only)
     OwnReportPage:
       type: object
       properties:
@@ -2846,6 +3318,10 @@ components:
         publishedLast24h:
           type: integer
           format: int64
+        evidence:
+          type: integer
+          format: int64
+          description: Reports with evidence waiting for review
     QueueItem:
       type: object
       properties:
@@ -2884,6 +3360,10 @@ components:
         openFlags:
           type: integer
           format: int64
+        pendingEvidence:
+          type: integer
+          format: int64
+          description: Attached files waiting for review
         excerpt:
           type: string
           description: "First characters of the free text, if any"
@@ -2907,6 +3387,110 @@ components:
           type: integer
           format: int32
         totalElements:
+          type: integer
+          format: int64
+    VerifiedReportDto:
+      type: object
+      description: "What a verified profile sees of a published report that has accepted\
+        \ evidence: nothing about its author, and not the report's own point (a file's\
+        \ metadata may still hold where it was taken)."
+      properties:
+        id:
+          type: string
+          format: uuid
+        incidentType:
+          type: string
+        vehicleKind:
+          type: string
+          description: "TAXI: taxi individuel (metered). COLLECTIVE: taxi collectif.\
+            \ LOUAGE: shared minibus between towns."
+          enum:
+          - TAXI
+          - COLLECTIVE
+          - LOUAGE
+        occurredAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PUBLISHED
+          - HIDDEN
+          - REMOVED
+          - WITHDRAWN
+        rawPlate:
+          type: string
+          description: As typed by the passenger
+        rawTaxiNumber:
+          type: string
+        taxi:
+          $ref: "#/components/schemas/TaxiRefDto"
+          description: "The taxi it was counted on, if any"
+        governorate:
+          $ref: "#/components/schemas/AreaDto"
+        area:
+          $ref: "#/components/schemas/AreaDto"
+          description: "Municipality or délégation, never finer"
+        description:
+          type: string
+          description: "Free text, contact data already removed"
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceDto"
+    VerifiedReportPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/VerifiedReportDto"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+    EvidenceAccessDto:
+      type: object
+      description: One opening of a file by a staff member or verified profile
+      properties:
+        evidenceId:
+          type: string
+          format: uuid
+        reportId:
+          type: string
+          format: uuid
+        staffEmail:
+          type: string
+        organisation:
+          type: string
+        role:
+          type: string
+        accessedAt:
+          type: string
+          format: date-time
+    EvidenceAccessPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceAccessDto"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
           type: integer
           format: int64
     Problem:

@@ -4,15 +4,17 @@ Docker Compose behind Caddy (TLS by Let's Encrypt). Plan §4 and `docs/security-
 
 ```
 internet ──443──▶ caddy ─┬─ $DOMAIN ──────▶ web (nginx: app, /tiles, /api ─▶ backend)
-                         └─ $API_DOMAIN ──▶ backend (native apps)        backend ─▶ db (internal network)
+                         └─ $API_DOMAIN ──▶ backend (native apps)        backend ─▶ Supabase (TLS)
 ```
 
 | File | What |
 |---|---|
-| `compose.yml` | db, backend, web, caddy. Only Caddy publishes ports; the database network is `internal` |
+| `compose.yml` | backend, web, caddy (+ db, local PostGIS, under the `localdb` profile). Only Caddy publishes ports |
 | `Caddyfile` | TLS, HSTS, no `Server` header, access log without address, headers or query string, optional `ADMIN_ALLOW` |
 | `.env.example` | every setting, to copy to `.env` (`chmod 600`) |
 | `backup.sh` | `pg_dump`, encrypted with `age` for a key kept off the server, copied off the VPS with `rclone` |
+| `migrate-to-supabase.sh` | one-off copy of the local database into an empty Supabase project |
+| `sync-from-supabase.sh` | daily copy of Supabase into the local container, the fallback if Supabase fails |
 | `../load/rate-limits.js` | k6 test of the read latency and of the write caps (staging only) |
 
 ## Install
@@ -49,6 +51,64 @@ docker compose -f infra/prod/compose.yml --env-file infra/prod/.env logs -f back
 
 Updates: `git pull`, then the same `up -d --build`. Flyway migrates the database at start.
 
+## Database on Supabase
+
+The database is a Supabase project on the free plan. Its limits: 500 MB, **paused after 7 days without
+activity** (restart it from the dashboard), **no backup kept by Supabase** (hence `backup.sh`), and the data
+stored outside Tunisia (to be declared to the INPDP, law 2004-63, with the rest of the launch dossier).
+
+1. Create the project, region Paris (`eu-west-3`) or Frankfurt (`eu-central-1`); keep the database password.
+   Do **not** enable PostGIS, `pg_trgm` or `unaccent` in the dashboard: they go into the `extensions` schema
+   there, while our migrations and dumps expect them in `public`, where Flyway or the restore creates them.
+2. **Switch the Data API off**: Dashboard > Settings > Data API (or Integrations > Data API) > disable. Supabase
+   otherwise publishes every table of `public` over REST to anyone holding the project's public key. Migration
+   V14 also takes every right away from the `anon` and `authenticated` roles, as a second lock.
+3. Dashboard > Connect > **Session pooler**: copy the host, port and user (`postgres.<ref>`) into the `DB_*`
+   settings of `.env` (see `.env.example`). Not the direct connection (IPv6 only), not the transaction pooler
+   (port 6543: no prepared statements, which JDBC and Flyway use). Set `SUPABASE_PG_MAJOR` to the server's major
+   version (Settings > Infrastructure).
+4. A new installation simply starts (`up -d --build`): Flyway creates the schema. An installation already
+   running on the local container copies its data with the API stopped:
+
+   ```sh
+   infra/prod/migrate-to-supabase.sh     # refuses a non-empty Supabase database; compares row counts
+   docker compose -f infra/prod/compose.yml --env-file infra/prod/.env up -d --wait backend
+   ```
+
+   The local volume is kept. To go back: `COMPOSE_PROFILES=localdb`, `DB_HOST=db`, `DB_NAME=taxistes`,
+   `DB_USERNAME=taxistes`, `DB_SSLMODE=disable` and the local password (writes made on Supabase meanwhile are
+   then lost unless copied back).
+
+## Daily local copy
+
+`sync-from-supabase.sh` copies Supabase into the local PostGIS container every night: a fallback a day old at
+most if Supabase is paused, down or closes the free plan. It restores into a new database, swaps it in only if the
+whole restore succeeded, and keeps the previous night's copy as `taxistes_prev`.
+
+A dump only restores into the same PostgreSQL major version, so the copy lives in a PostgreSQL 17 container with
+its own volume. After `migrate-to-supabase.sh`, set in `.env`:
+
+```sh
+LOCAL_PG_MAJOR=17            # = SUPABASE_PG_MAJOR
+LOCAL_DB_VOLUME=dbdata17     # the old volume `dbdata` (16) stays as it was on the day of the move
+BACKUP_FROM=local-copy       # backup.sh then dumps the copy: Supabase is downloaded once a day, not twice
+```
+
+Cron, the copy first, then the backup of the copy:
+
+```cron
+0 3 * * *  cd /opt/taxistes && infra/prod/sync-from-supabase.sh >> /var/log/taxistes-sync.log 2>&1
+30 3 * * * cd /opt/taxistes && infra/prod/backup.sh >> /var/log/taxistes-backup.log 2>&1
+```
+
+If the copy fails, `backup.sh` would save the previous night's copy again: watch `/var/log/taxistes-sync.log`
+(or leave `BACKUP_FROM` empty to back up Supabase itself).
+
+To run the API on the copy: `DB_HOST=db`, `DB_PORT=5432`, `DB_NAME=taxistes`, `DB_USERNAME=taxistes`,
+`DB_SSLMODE=disable`, `DB_PASSWORD` = the local password, `COMPOSE_PROFILES=localdb`, then `up -d backend`.
+Writes made on Supabase since the night's copy are not in it. Stop the cron while running on the copy: the sync
+refuses anyway when `DB_HOST=db`.
+
 ## Backups
 
 Create the key pair **on your own computer**, keep `backup.key` there (and a copy somewhere safe), and put only
@@ -64,7 +124,18 @@ Then `rclone config` a remote (any provider, outside the VPS host) and set `BACK
 15 3 * * * cd /opt/taxistes && infra/prod/backup.sh >> /var/log/taxistes-backup.log 2>&1
 ```
 
-Restore (on the server, after copying `backup.key` there for the duration of the restore only):
+Restore (on the server, after copying `backup.key` there for the duration of the restore only). Into
+Supabase, with the client of the server's version (`--clean` drops our tables first):
+
+```sh
+set -a; . infra/prod/.env; set +a
+age -d -i backup.key taxistes-….dump.age \
+  | PGPASSWORD="$DB_PASSWORD" docker run --rm -i -e PGPASSWORD postgres:${SUPABASE_PG_MAJOR}-alpine \
+    pg_restore --clean --if-exists --no-owner --no-privileges \
+    -d "host=$DB_HOST port=$DB_PORT dbname=$DB_NAME user=$DB_USERNAME sslmode=$DB_SSLMODE"
+```
+
+Into the local container:
 
 ```sh
 age -d -i backup.key taxistes-….dump.age \

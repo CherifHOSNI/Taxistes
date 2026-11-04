@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit
 /** Hand-wired dependencies; small enough that a DI framework would add more than it saves. */
 class AppContainer(context: Context) {
 
+    val appContext: Context = context.applicationContext
     val baseUrl: String = BuildConfig.API_BASE_URL
     val settings = Settings(context)
 

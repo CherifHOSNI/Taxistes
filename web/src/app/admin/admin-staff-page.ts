@@ -1,17 +1,20 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { AdminApi, setupUrl } from './admin-api';
-import { StaffDto, StaffRole, StaffSession, StaffSetupLink } from './staff-session';
+import { EvidenceAccessPage, StaffDto, StaffRole, StaffSession, StaffSetupLink } from './staff-session';
+
+const ACCESS_PAGE_SIZE = 50;
 
 @Component({
   selector: 'app-admin-staff-page',
-  imports: [DatePipe, FormsModule, TranslocoPipe, ErrorMessage],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -34,11 +37,19 @@ import { StaffDto, StaffRole, StaffSession, StaffSetupLink } from './staff-sessi
             [placeholder]="'admin.login.email' | transloco" [ngModel]="email()" (ngModelChange)="email.set($event)" />
           <select name="role" class="narrow" [ngModel]="role()" (ngModelChange)="role.set($event)"
             [attr.aria-label]="'admin.staff.role' | transloco">
+            <option value="VERIFIED">{{ 'admin.role.VERIFIED' | transloco }}</option>
             <option value="MODERATOR">{{ 'admin.role.MODERATOR' | transloco }}</option>
             <option value="ADMIN">{{ 'admin.role.ADMIN' | transloco }}</option>
           </select>
-          <button type="submit" class="btn btn-primary" [disabled]="busy() || !email().trim()">{{ 'admin.staff.create' | transloco }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="busy() || !email().trim() || (role() === 'VERIFIED' && !organisation().trim())">{{ 'admin.staff.create' | transloco }}</button>
         </div>
+        @if (role() === 'VERIFIED') {
+          <div class="field">
+            <label for="organisation">{{ 'admin.staff.organisation' | transloco }}</label>
+            <input id="organisation" name="organisation" maxlength="120" [ngModel]="organisation()" (ngModelChange)="organisation.set($event)" />
+            <p class="small muted">{{ 'admin.staff.verifiedHint' | transloco }}</p>
+          </div>
+        }
       </form>
 
       <section class="card">
@@ -46,6 +57,7 @@ import { StaffDto, StaffRole, StaffSession, StaffSetupLink } from './staff-sessi
           <div class="row member">
             <span dir="ltr" class="grow">{{ s.email }}</span>
             <span class="chip">{{ 'admin.role.' + s.role | transloco }}</span>
+            @if (s.organisation) { <span class="small">{{ s.organisation }}</span> }
             @if (s.disabled) {
               <span class="chip chip-REMOVED">{{ 'admin.staff.disabled' | transloco }}</span>
             } @else if (!s.setUp) {
@@ -61,6 +73,29 @@ import { StaffDto, StaffRole, StaffSession, StaffSetupLink } from './staff-sessi
               <button type="button" class="btn btn-small" [class.btn-danger]="!s.disabled" [disabled]="busy()"
                 (click)="toggle(s)">{{ (s.disabled ? 'admin.staff.enable' : 'admin.staff.disable') | transloco }}</button>
             }
+          </div>
+        }
+      </section>
+
+      <section class="card">
+        <h2>{{ 'admin.staff.accessLog' | transloco }}</h2>
+        <p class="small muted">{{ 'admin.staff.accessLogHint' | transloco }}</p>
+        @for (a of accesses(); track $index) {
+          <p class="small">
+            {{ a.accessedAt | date: 'short' : undefined : lang() }} —
+            <span dir="ltr">{{ a.staffEmail }}</span>
+            @if (a.organisation) { ({{ a.organisation }}) }
+            · {{ 'admin.role.' + a.role | transloco }}
+            @if (a.reportId) { · <a [routerLink]="['/admin/reports', a.reportId]">{{ 'admin.staff.accessReport' | transloco }}</a> }
+          </p>
+        } @empty {
+          <p class="muted">{{ 'admin.staff.noAccess' | transloco }}</p>
+        }
+        @if (accessTotal() > accessPageSize) {
+          <div class="row">
+            <button type="button" class="btn btn-small" [disabled]="accessPage() === 0" (click)="loadAccesses(accessPage() - 1)">←</button>
+            <span class="small">{{ accessPage() + 1 }} / {{ accessPages() }}</span>
+            <button type="button" class="btn btn-small" [disabled]="accessPage() + 1 >= accessPages()" (click)="loadAccesses(accessPage() + 1)">→</button>
           </div>
         }
       </section>
@@ -91,12 +126,33 @@ export class AdminStaffPage implements OnInit {
   protected readonly staff = signal<StaffDto[]>([]);
   protected readonly email = signal('');
   protected readonly role = signal<StaffRole>('MODERATOR');
+  protected readonly organisation = signal('');
+  protected readonly accessPageSize = ACCESS_PAGE_SIZE;
+  protected readonly accesses = signal<NonNullable<EvidenceAccessPage['items']>>([]);
+  protected readonly accessPage = signal(0);
+  protected readonly accessTotal = signal(0);
   protected readonly link = signal<StaffSetupLink | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<unknown>(null);
 
   ngOnInit(): void {
     this.reload();
+    this.loadAccesses(0);
+  }
+
+  protected accessPages(): number {
+    return Math.ceil(this.accessTotal() / ACCESS_PAGE_SIZE);
+  }
+
+  protected loadAccesses(page: number): void {
+    this.api.accessLog(page, ACCESS_PAGE_SIZE).subscribe({
+      next: (p) => {
+        this.accesses.set(p.items ?? []);
+        this.accessTotal.set(p.totalItems ?? 0);
+        this.accessPage.set(page);
+      },
+      error: (e: unknown) => this.error.set(e),
+    });
   }
 
   protected url(link: StaffSetupLink): string {
@@ -104,8 +160,9 @@ export class AdminStaffPage implements OnInit {
   }
 
   protected create(): void {
-    this.run(this.api.createStaff(this.email().trim(), this.role()), (l) => {
+    this.run(this.api.createStaff(this.email().trim(), this.role(), this.organisation()), (l) => {
       this.email.set('');
+      this.organisation.set('');
       this.link.set(l);
     });
   }

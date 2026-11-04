@@ -3612,6 +3612,328 @@
         }
       }
     },
+    "evidence.addMedia": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo or video"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo ou vidéo"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصويرة ولا فيديو"
+          }
+        }
+      }
+    },
+    "evidence.addPdf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF"
+          }
+        }
+      }
+    },
+    "evidence.allSent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your files were sent. A moderator will check them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos fichiers ont été envoyés. Un modérateur va les vérifier."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملفات متاعك تبعثو. مراقب باش يثبّت فيهم."
+          }
+        }
+      }
+    },
+    "evidence.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما تبعثش."
+          }
+        }
+      }
+    },
+    "evidence.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to 3 photos, videos (30 s) or PDF documents (5 MB). Never public: moderators check them, then only verified profiles (authority, lawyer…) can see them. The date, place and device recorded in each file are kept as proof. Don’t film other passengers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à 3 photos, vidéos (30 s) ou documents PDF (5 Mo). Jamais publiées : les modérateurs les vérifient, puis seuls les profils vérifiés (autorité, avocat…) peuvent les voir. La date, le lieu et l’appareil enregistrés dans chaque fichier sont gardés comme preuve. Ne filmez pas d’autres passagers."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى 3 تصاور، فيديوات (30 ثانية) ولا وثائق PDF (5 ميغا). ما يتنشروش: المراقبين يثبتو فيهم، ومن بعد كان الحسابات الموثّقة (سلطة، محامي…) تنجّم تشوفهم. التاريخ والبلاصة والجهاز المسجّلين في كل ملف يتخبّاو كإثبات. ما تصوّرش ركّاب أخرين."
+          }
+        }
+      }
+    },
+    "evidence.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your files were not kept: evidence can only be sent with a connection, right after the report."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos fichiers n’ont pas été gardés : les preuves ne s’envoient qu’avec une connexion, juste après le signalement."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملفات متاعك ما تخبّاوش: الإثباتات تتبعث كان بالكونكسيون، طول بعد الإبلاغ."
+          }
+        }
+      }
+    },
+    "evidence.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحّي %@"
+          }
+        }
+      }
+    },
+    "evidence.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاود"
+          }
+        }
+      }
+    },
+    "evidence.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبعث"
+          }
+        }
+      }
+    },
+    "evidence.someFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some files were not sent. You can try again now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers n’ont pas été envoyés. Vous pouvez réessayer maintenant."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فمّا ملفات ما تبعثوش. تنجّم تعاود توا."
+          }
+        }
+      }
+    },
+    "evidence.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidence (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuves (facultatif)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إثباتات (اختياري)"
+          }
+        }
+      }
+    },
+    "evidence.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too large: %lld MB at most."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop lourd : %lld Mo au maximum."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقيل برشا: %lld ميغا على الأكثر."
+          }
+        }
+      }
+    },
+    "evidence.tooLong": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too long: %lld seconds at most."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop longue : %lld secondes au maximum."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طويل برشا: %lld ثانية على الأكثر."
+          }
+        }
+      }
+    },
+    "evidence.uploading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending your files…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi de vos fichiers…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قاعدين نبعثو في الملفات متاعك…"
+          }
+        }
+      }
+    },
     "flag.comment": {
       "extractionState": "manual",
       "localizations": {

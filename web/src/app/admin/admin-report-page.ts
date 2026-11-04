@@ -3,13 +3,15 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Observable, switchMap } from 'rxjs';
 
 import { ReportStatus } from '../api/api';
 import { ErrorMessage } from '../core/error-message';
 import { LanguageService } from '../core/language';
 import { ReferenceData } from '../core/reference-data';
 import { AdminApi } from './admin-api';
-import { ModerationAction, ModerationReport } from './staff-session';
+import { EvidenceViewer } from './evidence-viewer';
+import { EvidenceDto, ModerationAction, ModerationReport } from './staff-session';
 
 /** Which decisions make sense from each status (the server enforces the same rules). */
 function actionsFor(status: ReportStatus | undefined, openFlags: number): ModerationAction[] {
@@ -42,7 +44,7 @@ export function segments(text: string, hints: readonly { start?: number; end?: n
 
 @Component({
   selector: 'app-admin-report-page',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, TranslocoPipe, ErrorMessage, EvidenceViewer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -109,6 +111,28 @@ export function segments(text: string, hints: readonly { start?: number; end?: n
           </section>
         }
 
+        @if (r.evidence?.length) {
+          <section class="card">
+            <h2>{{ 'admin.evidence.heading' | transloco }} ({{ r.evidence!.length }})</h2>
+            <p class="small muted">{{ 'admin.evidence.review' | transloco }}</p>
+            @for (e of r.evidence; track e.id) {
+              <app-evidence-viewer [evidence]="e" />
+              <div class="row evidence-actions">
+                @if (e.status === 'PENDING') {
+                  <button type="button" class="btn btn-small btn-primary" [disabled]="busy()" (click)="accept(e)">
+                    {{ 'admin.evidence.accept' | transloco }}
+                  </button>
+                } @else {
+                  <span class="chip chip-PUBLISHED">{{ 'admin.evidence.status.ACCEPTED' | transloco }}</span>
+                }
+                <button type="button" class="btn btn-small btn-danger" [disabled]="busy()" (click)="reject(e)">
+                  {{ 'admin.evidence.reject' | transloco }}
+                </button>
+              </div>
+            }
+          </section>
+        }
+
         <section class="card">
           <h2>{{ 'admin.report.flags' | transloco }} ({{ r.flags?.length ?? 0 }})</h2>
           @for (f of r.flags; track f.id) {
@@ -166,6 +190,9 @@ export function segments(text: string, hints: readonly { start?: number; end?: n
     .comment {
       overflow-wrap: anywhere;
     }
+    .evidence-actions {
+      margin: 8px 0 12px;
+    }
     mark {
       background: color-mix(in srgb, var(--warning) 30%, white);
       color: inherit;
@@ -195,6 +222,32 @@ export class AdminReportPage implements OnInit {
     this.api.report(this.id()).subscribe({
       next: (r) => this.report.set(r),
       error: (e: unknown) => this.error.set(e),
+    });
+  }
+
+  protected accept(e: EvidenceDto): void {
+    this.evidenceCall(this.api.acceptEvidence(e.id!));
+  }
+
+  /** Rejecting deletes the file: the note (optional) says why, for the log. */
+  protected reject(e: EvidenceDto): void {
+    this.evidenceCall(this.api.rejectEvidence(e.id!, this.note()));
+  }
+
+  private evidenceCall(call: Observable<unknown>): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    call.pipe(switchMap(() => this.api.report(this.id()))).subscribe({
+      next: (updated) => {
+        this.busy.set(false);
+        this.note.set('');
+        this.report.set(updated);
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        this.error.set(e);
+      },
     });
   }
 

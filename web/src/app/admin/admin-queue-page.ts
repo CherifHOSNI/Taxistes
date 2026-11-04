@@ -11,7 +11,7 @@ import { AdminApi } from './admin-api';
 import { ClientPlatform, ModerationStats, Queue, QueueItem } from './staff-session';
 
 const PAGE_SIZE = 25;
-const QUEUES: Queue[] = ['PENDING', 'FLAGGED', 'HIDDEN', 'ALL'];
+const QUEUES: Queue[] = ['PENDING', 'FLAGGED', 'EVIDENCE', 'HIDDEN', 'ALL'];
 const PLATFORMS: ClientPlatform[] = ['WEB', 'ANDROID', 'IOS'];
 
 @Component({
@@ -55,6 +55,9 @@ const PLATFORMS: ClientPlatform[] = ['WEB', 'ANDROID', 'IOS'];
                 <span class="chip" [class]="'chip-' + r.status">{{ 'status.' + r.status | transloco }}</span>
                 @if (r.openFlags) {
                   <span class="chip chip-HIDDEN">{{ 'admin.queue.flags' | transloco: { n: r.openFlags } }}</span>
+                }
+                @if (r.pendingEvidence) {
+                  <span class="chip chip-PENDING">{{ 'admin.queue.evidence' | transloco: { n: r.pendingEvidence } }}</span>
                 }
                 <span class="spacer"></span>
                 <span class="small muted">{{ r.createdAt | date: 'short' : undefined : lang() }}</span>
@@ -151,7 +154,7 @@ export class AdminQueuePage implements OnInit {
   protected count(queue: Queue): number | null {
     const s = this.stats();
     if (!s) return null;
-    return { PENDING: s.pending, FLAGGED: s.flagged, HIDDEN: s.hidden, ALL: null }[queue] ?? null;
+    return { PENDING: s.pending, FLAGGED: s.flagged, EVIDENCE: s.evidence, HIDDEN: s.hidden, ALL: null }[queue] ?? null;
   }
 
   protected pages(): number {

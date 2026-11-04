@@ -1,6 +1,9 @@
 package tn.taxistes.moderation;
 
-/** MODERATOR reviews reports; ADMIN also manages staff accounts. */
+/**
+ * VERIFIED is a partner (transport authority, lawyer, police…) who may only view evidence (Phase 14);
+ * MODERATOR reviews reports and evidence; ADMIN also manages staff accounts. Each role includes the ones before.
+ */
 public enum StaffRole {
-	MODERATOR, ADMIN
+	VERIFIED, MODERATOR, ADMIN
 }

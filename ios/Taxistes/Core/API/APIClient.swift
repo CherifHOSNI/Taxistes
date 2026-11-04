@@ -49,6 +49,8 @@ nonisolated struct APIRequest: Sendable {
     /// Write endpoints carry an App Attest assertion over the body (plan §9.10).
     var attested = false
     var headers: [String: String] = [:]
+    /// Seconds; evidence uploads (a 30 MB video on a slow network) need much longer than JSON calls.
+    var timeout: TimeInterval = 30
 }
 
 /// The one HTTP entry point. Every call carries the language, the install id and the platform,
@@ -112,7 +114,7 @@ final class APIClient {
         }
         var urlRequest = URLRequest(url: components.url!)
         urlRequest.httpMethod = request.method
-        urlRequest.timeoutInterval = 30
+        urlRequest.timeoutInterval = request.timeout
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue(language(), forHTTPHeaderField: "Accept-Language")
         urlRequest.setValue(installId, forHTTPHeaderField: "X-Install-Id")

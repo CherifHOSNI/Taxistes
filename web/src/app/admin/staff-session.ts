@@ -12,13 +12,17 @@ export type StaffRole = NonNullable<StaffDto['role']>;
 export type StaffSessionDto = Schemas['StaffSession'];
 export type StaffSetupLink = Schemas['StaffSetupLink'];
 export type TotpEnrolment = Schemas['TotpEnrolment'];
-export type Queue = 'PENDING' | 'FLAGGED' | 'HIDDEN' | 'ALL';
+export type Queue = 'PENDING' | 'FLAGGED' | 'EVIDENCE' | 'HIDDEN' | 'ALL';
 export type QueueItem = Schemas['QueueItem'];
 export type QueuePage = Schemas['QueuePage'];
 export type ModerationReport = Schemas['ModerationReportDto'];
 export type ModerationAction = NonNullable<Schemas['ModerationActionRequest']['action']>;
 export type ModerationStats = Schemas['ModerationStats'];
 export type ClientPlatform = NonNullable<QueueItem['platform']>;
+export type EvidenceDto = Schemas['EvidenceDto'];
+export type VerifiedReport = Schemas['VerifiedReportDto'];
+export type VerifiedReportPage = Schemas['VerifiedReportPage'];
+export type EvidenceAccessPage = Schemas['EvidenceAccessPage'];
 
 const STORAGE_KEY = 'taxistes.staff';
 
@@ -39,6 +43,8 @@ export class StaffSession {
 
   readonly staff = computed(() => this.state()?.staff ?? null);
   readonly isAdmin = computed(() => this.staff()?.role === 'ADMIN');
+  /** Moderators and administrators; a VERIFIED profile only sees evidence. */
+  readonly isModerator = computed(() => this.staff()?.role === 'MODERATOR' || this.isAdmin());
 
   /** Valid token or null; an expired one is dropped. */
   token(): string | null {

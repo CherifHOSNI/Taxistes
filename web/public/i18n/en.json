@@ -389,11 +389,12 @@
     "nav": {
       "queue": "Queue",
       "staff": "Staff",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "evidence": "Evidence"
     },
     "login": {
       "title": "Staff sign-in",
-      "lead": "For moderators and administrators only.",
+      "lead": "For the moderation team and verified profiles only.",
       "email": "E-mail address",
       "password": "Password",
       "code": "6-digit code from your authenticator app",
@@ -424,7 +425,9 @@
       "allPlatforms": "All sources",
       "refresh": "Refresh",
       "empty": "Nothing to review here.",
-      "flags": "{{n}} open flag(s)"
+      "flags": "{{n}} open flag(s)",
+      "EVIDENCE": "Evidence",
+      "evidence": "{{n}} file(s) to review"
     },
     "attestation": {
       "PLAY_VERIFIED": "Play Integrity verified",
@@ -456,7 +459,9 @@
       "HIDE": "Hide",
       "REMOVE": "Remove",
       "DISMISS_FLAGS": "Keep, dismiss the flags",
-      "AUTO_HIDE": "Hidden after flags"
+      "AUTO_HIDE": "Hidden after flags",
+      "EVIDENCE_ACCEPTED": "Evidence accepted",
+      "EVIDENCE_REJECTED": "Evidence rejected and deleted"
     },
     "flagStatus": {
       "OPEN": "Open",
@@ -465,7 +470,8 @@
     },
     "role": {
       "MODERATOR": "Moderator",
-      "ADMIN": "Administrator"
+      "ADMIN": "Administrator",
+      "VERIFIED": "Verified profile"
     },
     "staff": {
       "title": "Staff accounts",
@@ -479,7 +485,51 @@
       "never": "Never signed in",
       "reset": "New setup link",
       "disable": "Disable",
-      "enable": "Enable"
+      "enable": "Enable",
+      "organisation": "Organisation",
+      "verifiedHint": "A verified profile (authority, lawyer, police…) only sees accepted evidence of published reports.",
+      "accessLog": "Evidence access log",
+      "accessLogHint": "Who opened which file, latest first. Kept for 12 months.",
+      "accessReport": "report",
+      "noAccess": "No access yet."
+    },
+    "titleVerified": "Verified area",
+    "evidence": {
+      "title": "Evidence",
+      "lead": "Published reports whose evidence a moderator accepted. Every opening of a file is recorded.",
+      "plate": "Plate",
+      "search": "Search",
+      "empty": "No report with evidence.",
+      "files": "{{n}} file(s)",
+      "heading": "Attached evidence",
+      "logged": "Each opening is recorded with your account and organisation.",
+      "review": "Check each file: accept it if it concerns the incident; reject it (it will be deleted) if it is off-topic or illegal. The note below is kept as the reason.",
+      "open": "Show",
+      "openPdf": "Open the PDF",
+      "download": "Download",
+      "mb": "MB",
+      "accept": "Accept",
+      "reject": "Reject and delete",
+      "kind": {
+        "PHOTO": "Photo",
+        "VIDEO": "Video",
+        "DOCUMENT": "PDF document"
+      },
+      "status": {
+        "PENDING": "To review",
+        "ACCEPTED": "Accepted"
+      },
+      "noPreview": "This browser can't preview it (HEIC photo): download the file.",
+      "sha256": "SHA-256 of the file as received:",
+      "meta": {
+        "takenAt": "Taken",
+        "position": "GPS position",
+        "none": "none in the file",
+        "device": "Device",
+        "software": "Software",
+        "author": "Author",
+        "all": "All metadata ({{n}})"
+      }
     }
   },
   "home": {

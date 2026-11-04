@@ -42,9 +42,10 @@ class StaffAdminController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(summary = "Create a staff account (ADMIN)", description = "Returns its single-use setup link token.")
+	@ApiResponse(responseCode = "400", description = "A VERIFIED account without its organisation")
 	@ApiResponse(responseCode = "409", description = "This e-mail already has an account")
 	StaffSetupLink create(@Valid @RequestBody CreateStaffRequest body) {
-		return staff.create(body.email(), body.role());
+		return staff.create(body.email(), body.role(), body.organisation());
 	}
 
 	@PostMapping("/{id}/reset")

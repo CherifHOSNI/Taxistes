@@ -46,6 +46,9 @@ final class ReportDraft {
     var areaCode: String?
     var details = ""
 
+    // Step 4: evidence (Phase 14), sent after the report
+    var attachments: [Attachment] = []
+
     static let detailsLimit = 1000
 
     init(prefill: ReportPrefill = ReportPrefill()) {

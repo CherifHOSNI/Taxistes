@@ -17,7 +17,7 @@ class RightsServiceTest {
 
 	static RightsService service(boolean published) {
 		TaxistesProperties props = new TaxistesProperties(null, null, null, null, null, null, null, null,
-				new TaxistesProperties.Rights(published));
+				new TaxistesProperties.Rights(published), null);
 		return new RightsService(props, JsonMapper.builder().build());
 	}
 

@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import tn.taxistes.evidence.EvidenceDtos.EvidenceUploadGrant;
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
@@ -51,7 +52,9 @@ public final class ReportDtos {
 			@Schema(description = "The finest area the report was placed in") AreaDto area,
 			AreaDto governorate, Instant createdAt,
 			@Schema(description = "Contact data removed from the description before it was stored, so the app can "
-					+ "tell its user; empty when nothing was removed") List<PersonalData.Kind> maskedData) {
+					+ "tell its user; empty when nothing was removed") List<PersonalData.Kind> maskedData,
+			@Schema(description = "Right to attach evidence files; only for reports sent from an attested Android or "
+					+ "iOS app, NULL otherwise") EvidenceUploadGrant evidenceUpload) {
 	}
 
 	@Schema(description = "Anonymised public view of one report. Free text is withheld until moderation exists.")
@@ -78,7 +81,8 @@ public final class ReportDtos {
 			@Schema(description = "The picked area, or the finest area containing the point") AreaDto area,
 			LatLon location, LocationMode locationMode,
 			@Schema(description = "The author can still withdraw it: pending or published, and sent less than 30 days ago") boolean withdrawable,
-			Reliability reliability, VehicleKind vehicleKind) {
+			Reliability reliability, VehicleKind vehicleKind,
+			@Schema(description = "Evidence files attached to it (seen by moderators and verified profiles only)") int evidenceCount) {
 	}
 
 	public record OwnReportPage(List<OwnReportDto> items, int page, int size, long totalItems) {

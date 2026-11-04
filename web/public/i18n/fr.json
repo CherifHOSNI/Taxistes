@@ -389,11 +389,12 @@
     "nav": {
       "queue": "File",
       "staff": "Équipe",
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "evidence": "Preuves"
     },
     "login": {
       "title": "Connexion de l'équipe",
-      "lead": "Réservé aux modérateurs et administrateurs.",
+      "lead": "Réservé à l'équipe de modération et aux profils vérifiés.",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "code": "Code à 6 chiffres de votre application d'authentification",
@@ -424,7 +425,9 @@
       "allPlatforms": "Toutes les sources",
       "refresh": "Actualiser",
       "empty": "Rien à examiner ici.",
-      "flags": "{{n}} alerte(s) ouverte(s)"
+      "flags": "{{n}} alerte(s) ouverte(s)",
+      "EVIDENCE": "Preuves",
+      "evidence": "{{n}} preuve(s) à examiner"
     },
     "attestation": {
       "PLAY_VERIFIED": "Vérifié par Play Integrity",
@@ -456,7 +459,9 @@
       "HIDE": "Masquer",
       "REMOVE": "Supprimer",
       "DISMISS_FLAGS": "Garder, classer les alertes",
-      "AUTO_HIDE": "Masqué après des alertes"
+      "AUTO_HIDE": "Masqué après des alertes",
+      "EVIDENCE_ACCEPTED": "Preuve acceptée",
+      "EVIDENCE_REJECTED": "Preuve refusée et supprimée"
     },
     "flagStatus": {
       "OPEN": "Ouverte",
@@ -465,7 +470,8 @@
     },
     "role": {
       "MODERATOR": "Modérateur",
-      "ADMIN": "Administrateur"
+      "ADMIN": "Administrateur",
+      "VERIFIED": "Profil vérifié"
     },
     "staff": {
       "title": "Comptes de l'équipe",
@@ -479,7 +485,51 @@
       "never": "Jamais connecté",
       "reset": "Nouveau lien d'activation",
       "disable": "Désactiver",
-      "enable": "Réactiver"
+      "enable": "Réactiver",
+      "organisation": "Organisme",
+      "verifiedHint": "Un profil vérifié (autorité, avocat, police…) ne voit que les preuves acceptées des signalements publiés.",
+      "accessLog": "Journal des consultations de preuves",
+      "accessLogHint": "Qui a ouvert quel fichier, du plus récent au plus ancien. Conservé 12 mois.",
+      "accessReport": "signalement",
+      "noAccess": "Aucune consultation."
+    },
+    "titleVerified": "Espace vérifié",
+    "evidence": {
+      "title": "Preuves",
+      "lead": "Signalements publiés dont un modérateur a accepté les preuves. Chaque ouverture de fichier est enregistrée.",
+      "plate": "Plaque",
+      "search": "Chercher",
+      "empty": "Aucun signalement avec preuves.",
+      "files": "{{n}} fichier(s)",
+      "heading": "Preuves jointes",
+      "logged": "Chaque ouverture est enregistrée avec votre compte et votre organisme.",
+      "review": "Vérifiez chaque fichier : acceptez-le s'il concerne l'incident ; refusez-le (il sera supprimé) s'il est hors sujet ou illégal. La note ci-dessous sert de motif.",
+      "open": "Afficher",
+      "openPdf": "Ouvrir le PDF",
+      "download": "Télécharger",
+      "mb": "Mo",
+      "accept": "Accepter",
+      "reject": "Refuser et supprimer",
+      "kind": {
+        "PHOTO": "Photo",
+        "VIDEO": "Vidéo",
+        "DOCUMENT": "Document PDF"
+      },
+      "status": {
+        "PENDING": "À examiner",
+        "ACCEPTED": "Acceptée"
+      },
+      "noPreview": "Aperçu impossible dans ce navigateur (photo HEIC) : téléchargez le fichier.",
+      "sha256": "Empreinte SHA-256 du fichier reçu :",
+      "meta": {
+        "takenAt": "Pris le",
+        "position": "Position GPS",
+        "none": "aucune dans le fichier",
+        "device": "Appareil",
+        "software": "Logiciel",
+        "author": "Auteur",
+        "all": "Toutes les métadonnées ({{n}})"
+      }
     }
   },
   "home": {

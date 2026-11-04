@@ -322,4 +322,21 @@
     <string name="vehicle_TAXI">Taxi</string>
     <string name="vehicle_COLLECTIVE">Taxi collectif</string>
     <string name="vehicle_LOUAGE">Louage</string>
+
+    <!-- Phase 14: evidence -->
+    <string name="evidence_title">Preuves (facultatif)</string>
+    <string name="evidence_hint">Jusqu’à 3 photos, vidéos (30 s) ou documents PDF (5 Mo). Jamais publiées : les modérateurs les vérifient, puis seuls les profils vérifiés (autorité, avocat…) peuvent les voir. La date, le lieu et l’appareil enregistrés dans chaque fichier sont gardés comme preuve. Ne filmez pas d’autres passagers.</string>
+    <string name="evidence_add_media">Photo ou vidéo</string>
+    <string name="evidence_add_pdf">PDF</string>
+    <string name="evidence_remove">Retirer %1$s</string>
+    <string name="evidence_too_long">Trop longue : %1$d secondes au maximum.</string>
+    <string name="evidence_too_large">Trop lourd : %1$d Mo au maximum.</string>
+    <string name="evidence_failed">Non envoyé.</string>
+    <string name="evidence_sent">Envoyé</string>
+    <string name="evidence_fix">Retirez les fichiers signalés en rouge avant d’envoyer.</string>
+    <string name="evidence_uploading">Envoi de vos fichiers…</string>
+    <string name="evidence_some_failed">Certains fichiers n’ont pas été envoyés. Vous pouvez réessayer maintenant.</string>
+    <string name="evidence_all_sent">Vos fichiers ont été envoyés. Un modérateur va les vérifier.</string>
+    <string name="evidence_retry">Réessayer</string>
+    <string name="evidence_offline">Vos fichiers n’ont pas été gardés : les preuves ne s’envoient qu’avec une connexion, juste après le signalement.</string>
 </resources>

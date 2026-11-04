@@ -56,7 +56,13 @@ class StaffSecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers(HttpMethod.POST, "/api/v1/admin/auth/login", "/api/v1/admin/auth/setup/**").permitAll()
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-				.requestMatchers("/api/v1/admin/staff", "/api/v1/admin/staff/**").hasRole(StaffRole.ADMIN.name())
+				.requestMatchers("/api/v1/admin/staff", "/api/v1/admin/staff/**", "/api/v1/admin/evidence/access-log")
+					.hasRole(StaffRole.ADMIN.name())
+				.requestMatchers(HttpMethod.POST, "/api/v1/admin/evidence/*/accept", "/api/v1/admin/evidence/*/reject")
+					.hasRole(StaffRole.MODERATOR.name())
+				// verified profiles: their own session and the evidence, nothing of the moderation queue
+				.requestMatchers("/api/v1/admin/me", "/api/v1/admin/auth/logout", "/api/v1/admin/evidence/**")
+					.hasRole(StaffRole.VERIFIED.name())
 				.anyRequest().hasRole(StaffRole.MODERATOR.name()))
 			.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
 				.decoder(decoder(jwtSigningKey, jdbc))
@@ -103,18 +109,22 @@ class StaffSecurityConfig {
 				.single() > 0;
 	}
 
-	/** ADMIN implies MODERATOR. */
+	/** ADMIN implies MODERATOR, which implies VERIFIED. */
 	private static JwtAuthenticationConverter roles() {
 		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
 		converter.setJwtGrantedAuthoritiesConverter(jwt -> {
 			List<GrantedAuthority> authorities = new ArrayList<>();
-			String role = jwt.getClaimAsString(StaffAuthService.ROLE_CLAIM);
-			if (StaffRole.ADMIN.name().equals(role)) {
-				authorities.add(new SimpleGrantedAuthority("ROLE_" + StaffRole.ADMIN.name()));
-				authorities.add(new SimpleGrantedAuthority("ROLE_" + StaffRole.MODERATOR.name()));
+			StaffRole role;
+			try {
+				role = StaffRole.valueOf(String.valueOf(jwt.getClaimAsString(StaffAuthService.ROLE_CLAIM)));
 			}
-			else if (StaffRole.MODERATOR.name().equals(role)) {
-				authorities.add(new SimpleGrantedAuthority("ROLE_" + StaffRole.MODERATOR.name()));
+			catch (IllegalArgumentException e) {
+				return authorities;
+			}
+			for (StaffRole r : StaffRole.values()) {
+				if (r.ordinal() <= role.ordinal()) {
+					authorities.add(new SimpleGrantedAuthority("ROLE_" + r.name()));
+				}
 			}
 			return authorities;
 		});

@@ -99,7 +99,7 @@ struct ReportFlowView: View {
                     if sending { ProgressView().tint(Theme.onPrimary) } else { Text(l.t("report.submit.send")) }
                 }
                 .buttonStyle(.primary)
-                .disabled(sending || draft.request == nil)
+                .disabled(sending || draft.request == nil || draft.attachments.contains { $0.tooLong || $0.tooLarge })
                 .accessibilityIdentifier("report.send")
             }
         }
@@ -301,6 +301,7 @@ struct ReviewStepView: View {
             Label(l.t("report.details.hint"), systemImage: "lock")
                 .font(.footnote).foregroundStyle(Theme.secondary)
         }
+        EvidencePickerSection(draft: draft)
     }
 
     private var taxi: String {
@@ -386,10 +387,15 @@ struct ReportDoneView: View {
                     }
                     Text(session.isSignedIn ? l.t("report.done.linked") : l.t("report.done.anonymous"))
                         .font(.footnote).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
+                    EvidenceProgressSection(attachments: draft.attachments, report: created)
                 case .queued:
                     Image(systemName: "tray.and.arrow.up.fill").font(.system(size: 56)).foregroundStyle(Theme.warning)
                     Text(l.t("report.queued.title")).font(.title2.bold()).foregroundStyle(Theme.ink)
                     Text(l.t("report.queued.body")).font(.body).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
+                    // the upload right comes with the server's answer: files can't wait in the outbox
+                    if !draft.attachments.isEmpty {
+                        Text(l.t("evidence.offline")).font(.footnote).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
+                    }
                 }
                 VStack(spacing: 10) {
                     Button(l.t("common.done")) { dismiss() }

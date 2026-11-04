@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.taxistes.attestation.AttestationResult;
 import tn.taxistes.common.ApiException;
 import tn.taxistes.common.SupportedLocales;
+import tn.taxistes.evidence.EvidenceService;
 import tn.taxistes.geo.AdminAreaLevel;
 import tn.taxistes.geo.AreaDto;
 import tn.taxistes.geo.LatLon;
@@ -53,11 +54,13 @@ class ModerationService {
 	private final ReportRepository reports;
 	private final TaxiService taxis;
 	private final JdbcClient jdbc;
+	private final EvidenceService evidence;
 
-	ModerationService(ReportRepository reports, TaxiService taxis, JdbcClient jdbc) {
+	ModerationService(ReportRepository reports, TaxiService taxis, JdbcClient jdbc, EvidenceService evidence) {
 		this.reports = reports;
 		this.taxis = taxis;
 		this.jdbc = jdbc;
+		this.evidence = evidence;
 	}
 
 	@Transactional(readOnly = true)
@@ -66,12 +69,14 @@ class ModerationService {
 		String where = switch (queue) {
 			case PENDING -> "r.status = 'PENDING'";
 			case FLAGGED -> "EXISTS (SELECT 1 FROM report_flag f WHERE f.report_id = r.id AND f.status = 'OPEN')";
+			case EVIDENCE -> "r.status <> 'WITHDRAWN' AND EXISTS (SELECT 1 FROM evidence e WHERE e.report_id = r.id "
+					+ "AND e.status = 'PENDING')";
 			case HIDDEN -> "r.status = 'HIDDEN'";
 			case ALL -> "r.status <> 'WITHDRAWN'";
 		} + (platform == null ? "" : " AND r.client_platform = :platform");
 		String order = switch (queue) {
 			// oldest first: whoever waited longest gets an answer first
-			case PENDING -> "r.created_at ASC";
+			case PENDING, EVIDENCE -> "r.created_at ASC";
 			case FLAGGED -> "open_flags DESC, r.created_at ASC";
 			case HIDDEN, ALL -> "r.created_at DESC";
 		};
@@ -79,7 +84,8 @@ class ModerationService {
 				SELECT r.id, r.status, r.incident_type_code, r.occurred_at, r.created_at, r.client_platform,
 				       r.attestation_result, left(r.other_description, %d) AS excerpt, r.raw_plate, r.raw_taxi_number,
 				       g.code AS g_code, g.name_en, g.name_fr, g.name_ar,
-				       (SELECT count(*) FROM report_flag f WHERE f.report_id = r.id AND f.status = 'OPEN') AS open_flags
+				       (SELECT count(*) FROM report_flag f WHERE f.report_id = r.id AND f.status = 'OPEN') AS open_flags,
+				       (SELECT count(*) FROM evidence e WHERE e.report_id = r.id AND e.status = 'PENDING') AS pending_evidence
 				FROM report r LEFT JOIN admin_area g ON g.id = r.governorate_id
 				WHERE %s
 				ORDER BY %s
@@ -111,11 +117,13 @@ class ModerationService {
 				  count(*) FILTER (WHERE status = 'PENDING') AS pending,
 				  count(*) FILTER (WHERE status = 'HIDDEN') AS hidden,
 				  count(*) FILTER (WHERE status = 'PUBLISHED' AND created_at > now() - interval '24 hours') AS recent,
-				  (SELECT count(DISTINCT report_id) FROM report_flag WHERE status = 'OPEN') AS flagged
+				  (SELECT count(DISTINCT report_id) FROM report_flag WHERE status = 'OPEN') AS flagged,
+				  (SELECT count(DISTINCT e.report_id) FROM evidence e JOIN report r ON r.id = e.report_id
+				   WHERE e.status = 'PENDING' AND r.status <> 'WITHDRAWN') AS evidence
 				FROM report
 				""")
 				.query((rs, n) -> new ModerationStats(rs.getLong("pending"), rs.getLong("flagged"),
-						rs.getLong("hidden"), rs.getLong("recent")))
+						rs.getLong("hidden"), rs.getLong("recent"), rs.getLong("evidence")))
 				.single();
 	}
 
@@ -139,7 +147,7 @@ class ModerationService {
 				}
 				yield from;
 			}
-			case AUTO_HIDE -> throw ApiException.badRequest("moderation.action.invalid");
+			case AUTO_HIDE, EVIDENCE_ACCEPTED, EVIDENCE_REJECTED -> throw ApiException.badRequest("moderation.action.invalid");
 		};
 		FlagStatus flagOutcome = to == ReportStatus.HIDDEN || to == ReportStatus.REMOVED ? FlagStatus.UPHELD
 				: FlagStatus.DISMISSED;
@@ -241,7 +249,7 @@ class ModerationService {
 				r.getOtherDescription(), PersonalData.nameHints(r.getOtherDescription()), r.getRawPlate(),
 				r.getRawTaxiNumber(), r.getLocationMode(), point,
 				AreaDto.of(p.area(), lang), AreaDto.of(p.municipality(), lang), AreaDto.of(p.delegation(), lang),
-				AreaDto.of(p.governorate(), lang), sameReporterReports(r), flags, history);
+				AreaDto.of(p.governorate(), lang), sameReporterReports(r), flags, history, evidence.forModeration(r.getId()));
 	}
 
 	/** How prolific the author is, without saying who: same account, or same install when anonymous. */
@@ -274,6 +282,7 @@ class ModerationService {
 				rs.getString("incident_type_code"), instant(rs, "occurred_at"), instant(rs, "created_at"),
 				platform == null ? null : ClientPlatform.valueOf(platform),
 				attestation == null ? null : AttestationResult.valueOf(attestation), rs.getLong("open_flags"),
+				rs.getLong("pending_evidence"),
 				rs.getString("excerpt"), rs.getString("raw_plate"), rs.getString("raw_taxi_number"), governorate);
 	}
 

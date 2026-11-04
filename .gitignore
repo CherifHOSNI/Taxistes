@@ -6,6 +6,8 @@
 ### Backend (Maven) ###
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
+# encrypted evidence files of the development store (Phase 14)
+backend/data/
 
 ### Web (Angular) ###
 web/node_modules/
